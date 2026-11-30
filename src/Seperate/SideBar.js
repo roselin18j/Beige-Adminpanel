@@ -61,6 +61,8 @@ import Dashboard from "../Dashboard";
 
 import OrdersList from "../Biege/Orders/OrdersList";
 import Returnsrefunds from "../Biege/Returns/ViewReturns";
+import PaymentManagement from "../Biege/Payment/PaymentManagement";
+import Customer from "../Biege/Customers/Customers";
 
 
 
@@ -263,7 +265,11 @@ function SideBar() {
     { label: "SubAdmin Details", to: "/view-subadmin", module: "SUB_ADMIN", active: isSubAdminPage },
     { label: "Orders", to: "/orderslist", module: "ORDERS", active: pathname === "/orderslist" },
     { label: "Returns-refunds", to: "/returns-refunds", module: "RETURNS", active: pathname === "/returns-refunds" },
+    { label: "Payments", to: "/payment-management", module: "PAYMENTS", active: pathname === "/payment-management" },
+    { label: "Customers", to: "/customers", module: "CUSTOMERS", active: pathname === "/customers" },
   ];
+
+
 
 
   const linkBase =
@@ -557,6 +563,11 @@ function SideBar() {
           <Route path="/orderslist" element={<OrdersList />} />
 
           <Route path="/returns-refunds" element={<Returnsrefunds />} />
+
+
+          <Route path="/payment-management" element={<PaymentManagement />} />
+
+          <Route path="/customers" element={<Customer />} />
 
 
           <Route path="*" element={<Navigate to="/dashboard" replace />} />

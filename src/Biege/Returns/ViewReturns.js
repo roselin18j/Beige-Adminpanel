@@ -73,9 +73,8 @@ const statusColors = {
 
 const renderStatus = (value) => (
   <span
-    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold tracking-wide ${
-      statusColors[value] || "bg-[#eef0f6] text-[#7f8ba5]"
-    }`}
+    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold tracking-wide ${statusColors[value] || "bg-[#eef0f6] text-[#7f8ba5]"
+      }`}
   >
     <span className="h-1.5 w-1.5 rounded-full bg-current" />
     {value?.replaceAll("_", " ") || "N/A"}
@@ -266,9 +265,12 @@ function ViewReturns() {
   const [receiveValues, setReceiveValues] = useState(initialReceiveValues);
   const [refundValues, setRefundValues] = useState(initialRefundValues);
 
-  // ------------------------------------------------
-  // GET RETURNS
-  // ------------------------------------------------
+
+  console.log('selectedReturn---------', selectedReturn)
+
+
+
+
 
   const getReturns = useCallback(async () => {
     try {
@@ -571,21 +573,74 @@ function ViewReturns() {
     setPickupValues({ ...initialPickupValues });
   };
 
+  // const handleSchedulePickup = async (e) => {
+  //   e.preventDefault();
+
+  //   // const {
+  //   //   courierName,
+  //   //   pickupDate,
+  //   //   trackingNumber,
+  //   //   trackingUrl,
+  //   //   notes,
+  //   // } = pickupValues;
+
+  //   // if (!courierName.trim() || !pickupDate) {
+  //   //   toast.error("Courier name and pickup date are required");
+  //   //   return;
+  //   // }
+
+  //   try {
+  //     setSubmitting(true);
+
+  //     const response = await makeApiRequest({
+  //       url: `schedule-return-pickup/${selectedReturn._id}`,
+  //       method: "POST",
+  //       // data: {
+  //       //   courierName: courierName.trim(),
+  //       //   pickupDate,
+  //       //   trackingNumber: trackingNumber.trim(),
+  //       //   trackingUrl: trackingUrl.trim(),
+  //       //   notes: notes.trim(),
+  //       // },
+  //     });
+
+  //     console.log("schedule-return-pickup", response);
+
+  //     if (response?.status) {
+  //       toast.success(
+  //         response.message || "Return pickup scheduled"
+  //       );
+
+  //       setShowPickupModal(false);
+  //       setPickupValues({ ...initialPickupValues });
+
+  //       await refreshReturn(selectedReturn._id);
+  //     } else {
+  //       toast.error(
+  //         response?.message || "Failed to schedule pickup"
+  //       );
+  //     }
+  //   } catch (error) {
+  //     console.error("Schedule pickup error:", error);
+
+  //     toast.error(
+  //       error?.response?.data?.message ||
+  //       "Failed to schedule pickup"
+  //     );
+  //   } finally {
+  //     setSubmitting(false);
+  //   }
+  // };
+
+  // ------------------------------------------------
+  // RECEIVE RETURN
+  // ------------------------------------------------
+
+
   const handleSchedulePickup = async (e) => {
     e.preventDefault();
 
-    const {
-      courierName,
-      pickupDate,
-      trackingNumber,
-      trackingUrl,
-      notes,
-    } = pickupValues;
-
-    if (!courierName.trim() || !pickupDate) {
-      toast.error("Courier name and pickup date are required");
-      return;
-    }
+    const { pickupDate, notes } = pickupValues;
 
     try {
       setSubmitting(true);
@@ -594,10 +649,8 @@ function ViewReturns() {
         url: `schedule-return-pickup/${selectedReturn._id}`,
         method: "POST",
         data: {
-          courierName: courierName.trim(),
-          pickupDate,
-          trackingNumber: trackingNumber.trim(),
-          trackingUrl: trackingUrl.trim(),
+          courierName: "Shiprocket",
+          ...(pickupDate ? { pickupDate } : {}), 
           notes: notes.trim(),
         },
       });
@@ -605,34 +658,26 @@ function ViewReturns() {
       console.log("schedule-return-pickup", response);
 
       if (response?.status) {
-        toast.success(
-          response.message || "Return pickup scheduled"
-        );
+        toast.success(response.message || "Return pickup scheduled");
 
         setShowPickupModal(false);
         setPickupValues({ ...initialPickupValues });
 
         await refreshReturn(selectedReturn._id);
       } else {
-        toast.error(
-          response?.message || "Failed to schedule pickup"
-        );
+        toast.error(response?.message || "Failed to schedule pickup");
       }
     } catch (error) {
       console.error("Schedule pickup error:", error);
 
       toast.error(
-        error?.response?.data?.message ||
-        "Failed to schedule pickup"
+        error?.response?.data?.message || "Failed to schedule pickup"
       );
     } finally {
       setSubmitting(false);
     }
   };
 
-  // ------------------------------------------------
-  // RECEIVE RETURN
-  // ------------------------------------------------
 
   const openReceiveModal = (row) => {
     setSelectedReturn(row);
@@ -1318,6 +1363,7 @@ function ViewReturns() {
         >
           <div className="space-y-6">
 
+
             {/* BASIC DETAILS */}
 
             <div className="rounded-xl border border-[#e9ebf3] p-4">
@@ -1522,20 +1568,19 @@ function ViewReturns() {
 
               <div className="flex flex-wrap items-center gap-3">
                 <span
-                  className={`rounded-full px-3 py-1 text-xs font-bold ${
-                    (selectedReturn.eligibility?.eligible ??
+                  className={`rounded-full px-3 py-1 text-xs font-bold ${(selectedReturn.eligibility?.eligible ??
                     selectedReturn.isEligible)
-                      ? "bg-[#e1f6ea] text-[#1f9d62]"
-                      : "bg-[#fdeaea] text-[#d64550]"
-                  }`}
+                    ? "bg-[#e1f6ea] text-[#1f9d62]"
+                    : "bg-[#fdeaea] text-[#d64550]"
+                    }`}
                 >
                   {(selectedReturn.eligibility?.eligible ??
-                  selectedReturn.isEligible) === true
+                    selectedReturn.isEligible) === true
                     ? "ELIGIBLE"
                     : (selectedReturn.eligibility?.eligible ??
                       selectedReturn.isEligible) === false
-                    ? "NOT ELIGIBLE"
-                    : "NOT CHECKED"}
+                      ? "NOT ELIGIBLE"
+                      : "NOT CHECKED"}
                 </span>
 
                 <span className="text-xs text-[#7f8ba5]">
@@ -1559,8 +1604,8 @@ function ViewReturns() {
                     {selectedReturn.isOpened === true
                       ? "Yes"
                       : selectedReturn.isOpened === false
-                      ? "No"
-                      : "N/A"}
+                        ? "No"
+                        : "N/A"}
                   </p>
                 </div>
               </div>
@@ -1606,6 +1651,9 @@ function ViewReturns() {
 
             {/* PICKUP INFORMATION */}
 
+
+
+
             {selectedReturn.pickup && (
               <div className="rounded-xl border border-[#e9ebf3] p-4">
                 <h4 className="mb-3 font-bold text-[#1f2a4a]">
@@ -1625,8 +1673,8 @@ function ViewReturns() {
                     <p className={detailValue}>
                       {selectedReturn.pickup.pickupDate
                         ? new Date(
-                            selectedReturn.pickup.pickupDate
-                          ).toLocaleDateString()
+                          selectedReturn.pickup.pickupDate
+                        ).toLocaleDateString()
                         : "N/A"}
                     </p>
                   </div>
@@ -1656,6 +1704,15 @@ function ViewReturns() {
                 </div>
               </div>
             )}
+
+
+
+
+
+
+
+
+
 
             {/* INSPECTION INFORMATION */}
 
@@ -1735,8 +1792,8 @@ function ViewReturns() {
                     <p className={detailValue}>
                       {selectedReturn.refund.processedAt
                         ? new Date(
-                            selectedReturn.refund.processedAt
-                          ).toLocaleString()
+                          selectedReturn.refund.processedAt
+                        ).toLocaleString()
                         : "Not processed"}
                     </p>
                   </div>
@@ -1823,7 +1880,7 @@ function ViewReturns() {
 
       {/* SCHEDULE PICKUP MODAL */}
 
-      {showPickupModal && selectedReturn && (
+      {/* {showPickupModal && selectedReturn && (
         <form onSubmit={handleSchedulePickup}>
           <Modal
             title="Schedule Return Pickup"
@@ -1956,7 +2013,63 @@ function ViewReturns() {
             </div>
           </Modal>
         </form>
+      )} */}
+
+
+
+
+      {showPickupModal && selectedReturn && (
+        <form onSubmit={handleSchedulePickup}>
+          <Modal
+            title="Schedule Return Pickup"
+            size="max-w-2xl"
+            onClose={closePickupModal}
+            disabled={submitting}
+            footer={
+              <>
+                <button
+                  type="button"
+                  className={btnOutline}
+                  onClick={closePickupModal}
+                  disabled={submitting}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className={btnPrimary}
+                  disabled={submitting}
+                >
+                  {submitting
+                    ? "Allocating..."
+                    : "Allocate & Schedule Pickup"}
+                </button>
+              </>
+            }
+          >
+            <div className="rounded-xl bg-[#f0e5d3] p-5">
+              <p className="font-bold text-[#6f533b]">
+                Return: {selectedReturn.returnId || selectedReturn._id}
+              </p>
+
+              <p className="mt-2 text-sm text-[#7f8ba5]">
+                Click the button below to automatically allocate a courier
+                and schedule the return pickup.
+              </p>
+            </div>
+          </Modal>
+        </form>
       )}
+
+
+
+
+
+
+
+
+
 
       {/* RECEIVE RETURN MODAL */}
 

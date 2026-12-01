@@ -63,6 +63,11 @@ import OrdersList from "../Biege/Orders/OrdersList";
 import Returnsrefunds from "../Biege/Returns/ViewReturns";
 import PaymentManagement from "../Biege/Payment/PaymentManagement";
 import Customer from "../Biege/Customers/Customers";
+import Reviews from "../Biege/Review/ReviewsManagement";
+
+
+
+
 
 
 
@@ -267,6 +272,8 @@ function SideBar() {
     { label: "Returns-refunds", to: "/returns-refunds", module: "RETURNS", active: pathname === "/returns-refunds" },
     { label: "Payments", to: "/payment-management", module: "PAYMENTS", active: pathname === "/payment-management" },
     { label: "Customers", to: "/customers", module: "CUSTOMERS", active: pathname === "/customers" },
+    { label: "Reviews", to: "/reviews", module: "REVIEWS", active: pathname === "/reviews" },
+
   ];
 
 
@@ -568,6 +575,7 @@ function SideBar() {
           <Route path="/payment-management" element={<PaymentManagement />} />
 
           <Route path="/customers" element={<Customer />} />
+          <Route path="/reviews" element={<Reviews />} />
 
 
           <Route path="*" element={<Navigate to="/dashboard" replace />} />

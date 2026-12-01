@@ -462,7 +462,7 @@ const Customers = () => {
       setActionLoading(true);
 
       const response = await makeApiRequest({
-        url: `customers/${customerId}/privacy/${type}`,
+        url: `customers/${encodeURIComponent(customerId)}/privacy/${type}`,
         method: "POST",
         data: {},
       });
@@ -476,10 +476,10 @@ const Customers = () => {
           : "Customer deletion request submitted")
       );
 
-      if (payload?.downloadUrl) {
-        window.open(payload.downloadUrl, "_blank");
-      } else if (payload?.fileUrl) {
-        window.open(payload.fileUrl, "_blank");
+      const downloadUrl = payload?.downloadUrl || payload?.fileUrl;
+      if (downloadUrl) {
+        const downloadWindow = window.open(downloadUrl, "_blank", "noopener,noreferrer");
+        if (!downloadWindow) window.location.assign(downloadUrl);
       }
     } catch (error) {
       console.error("Privacy request error:", error);

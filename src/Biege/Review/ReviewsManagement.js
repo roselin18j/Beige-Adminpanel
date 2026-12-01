@@ -334,12 +334,19 @@ const FILTER_CONFIG = {
 
 const buildQuery = (filters, tab) => {
     const params = new URLSearchParams();
+    const tabStatus = {
+        pending: "PENDING",
+        approved: "APPROVED",
+        rejected: "REJECTED",
+    }[tab];
 
     if (filters.search.trim()) {
         params.set("search", filters.search.trim());
     }
 
-    if (filters.status) {
+    if (tabStatus) {
+        params.set("status", tabStatus);
+    } else if (filters.status) {
         params.set("status", filters.status);
     }
 
@@ -1128,8 +1135,8 @@ const ReviewsManagement = () => {
                             type="button"
                             onClick={() => setActiveTab(key)}
                             className={`inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-[10px] px-[18px] py-[9px] text-[13px] font-semibold transition ${active
-                                    ? "bg-[#6f533b] text-white shadow-[0_6px_14px_rgba(111,83,59,0.2)]"
-                                    : "text-[#5a432f] hover:bg-[#fff9ef]"
+                                ? "bg-[#6f533b] text-white shadow-[0_6px_14px_rgba(111,83,59,0.2)]"
+                                : "text-[#5a432f] hover:bg-[#fff9ef]"
                                 }`}
                         >
                             {label}
@@ -1504,7 +1511,6 @@ const ReviewsManagement = () => {
                 </Modal>
             )}
 
-            {/* ================= REJECT MODAL ================= */}
 
             {showRejectModal && rejectReview && (
                 <Modal
@@ -1523,7 +1529,7 @@ const ReviewsManagement = () => {
                                 disabled={actionLoading}
                                 onClick={() => {
                                     setShowRejectModal(false);
-                                    setRejectReview(null);
+                                    setRejectReview(null);  
                                 }}
                             >
                                 Cancel

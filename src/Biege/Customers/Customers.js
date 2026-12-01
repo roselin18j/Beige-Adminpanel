@@ -469,17 +469,42 @@ const Customers = () => {
 
       const payload = getPayload(response);
 
-      toast.success(
-        payload?.message ||
-        (isExport
-          ? "Customer data export requested"
-          : "Customer deletion request submitted")
-      );
+      if (isExport) {
+        if (!payload?.requestId || !payload?.downloadUrl) {
+          throw new Error("The server did not return the export request details");
+        }
 
-      const downloadUrl = payload?.downloadUrl || payload?.fileUrl;
-      if (downloadUrl) {
-        const downloadWindow = window.open(downloadUrl, "_blank", "noopener,noreferrer");
-        if (!downloadWindow) window.location.assign(downloadUrl);
+        let exportStatus = "PENDING";
+        for (let attempt = 0; attempt < 120; attempt += 1) {
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+          const statusResponse = await makeApiRequest({
+            url: `customers/privacy/export/${encodeURIComponent(payload.requestId)}/status`,
+            method: "GET",
+          });
+          const statusPayload = getPayload(statusResponse);
+          exportStatus = statusPayload?.status;
+
+          if (exportStatus === "COMPLETED") break;
+          if (exportStatus === "REJECTED") {
+            throw new Error(statusPayload?.message || "The server could not prepare this customer export");
+          }
+        }
+
+        if (exportStatus !== "COMPLETED") {
+          throw new Error("Export is taking longer than expected. Please try again shortly.");
+        }
+
+        toast.success("Customer data export is ready");
+        // Download through a hidden frame so the customer page stays open and
+        // no about:blank tab is created. The endpoint responds with attachment
+        // headers, which trigger the browser's normal file download flow.
+        const downloadFrame = document.createElement("iframe");
+        downloadFrame.hidden = true;
+        downloadFrame.src = payload.downloadUrl;
+        document.body.appendChild(downloadFrame);
+        window.setTimeout(() => downloadFrame.remove(), 60_000);
+      } else {
+        toast.success(payload?.message || "Customer deletion request submitted");
       }
     } catch (error) {
       console.error("Privacy request error:", error);

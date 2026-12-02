@@ -241,8 +241,8 @@ const num = (value) =>
         : Number(value);
 
 const getId = (value) =>
-    typeof value === "object"
-        ? value?._id
+    value && typeof value === "object"
+        ? value._id || (typeof value.toString === "function" ? value.toString() : value)
         : value;
 
 const getCustomerName = (row) => {
@@ -272,8 +272,14 @@ const getCustomerEmail = (row) =>
 
 const getCustomerPhone = (row) =>
     row.userId?.phone ||
+    row.userId?.mobile ||
+    row.userId?.mobilenumber ||
     row.customer?.phone ||
+    row.customer?.mobile ||
+    row.customer?.mobilenumber ||
     row.user?.phone ||
+    row.user?.mobile ||
+    row.user?.mobilenumber ||
     row.customerPhone ||
     "";
 

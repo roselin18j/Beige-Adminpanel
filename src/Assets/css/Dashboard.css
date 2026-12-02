@@ -707,14 +707,6 @@ textarea{
   }
 }
 
-label {
-  pointer-events: none;
-}
-
-label {
-  cursor: default;
-}
-
 /* Style the button */
 #scrollToTopBtn {
   position: fixed;

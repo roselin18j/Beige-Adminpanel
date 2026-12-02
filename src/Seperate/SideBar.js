@@ -64,7 +64,7 @@ import Returnsrefunds from "../Biege/Returns/ViewReturns";
 import PaymentManagement from "../Biege/Payment/PaymentManagement";
 import Customer from "../Biege/Customers/Customers";
 import Reviews from "../Biege/Review/ReviewsManagement";
-
+import Marketing from "../Biege/Marketing/MarketManagement"
 
 
 
@@ -260,21 +260,22 @@ function SideBar() {
   const isWarehouse = pathname === "/warehouse";
 
 
-  const menuItems = [
-    { label: "Dashboard", to: "/dashboard", module: null, active: pathname === "/dashboard" },
-    { label: "Product Details", to: "/view-product", module: "PRODUCT", active: isProductPage },
-    { label: "Categories Details", to: "/view-categories", module: "CATEGORY", active: isCategoryPage },
-    { label: "Collections", to: "/collections", module: "COLLECTION", active: isCollection },
-    { label: "Inventory", to: "/inventory", module: "INVENTORY", active: isInventory },
-    { label: "Warehouse", to: "/warehouse", module: "WAREHOUSE", active: isWarehouse },
-    { label: "SubAdmin Details", to: "/view-subadmin", module: "SUB_ADMIN", active: isSubAdminPage },
-    { label: "Orders", to: "/orderslist", module: "ORDERS", active: pathname === "/orderslist" },
-    { label: "Returns-refunds", to: "/returns-refunds", module: "RETURNS", active: pathname === "/returns-refunds" },
-    { label: "Payments", to: "/payment-management", module: "PAYMENTS", active: pathname === "/payment-management" },
-    { label: "Customers", to: "/customers", module: "CUSTOMERS", active: pathname === "/customers" },
-    { label: "Reviews", to: "/reviews", module: "REVIEWS", active: pathname === "/reviews" },
-
-  ];
+  const menuItems =
+    [
+      { label: "Dashboard", to: "/dashboard", module: null, active: pathname === "/dashboard" },
+      { label: "Product Details", to: "/view-product", module: "PRODUCT", active: isProductPage },
+      { label: "Categories Details", to: "/view-categories", module: "CATEGORY", active: isCategoryPage },
+      { label: "Collections", to: "/collections", module: "COLLECTION", active: isCollection },
+      { label: "Inventory", to: "/inventory", module: "INVENTORY", active: isInventory },
+      { label: "Warehouse", to: "/warehouse", module: "WAREHOUSE", active: isWarehouse },
+      { label: "SubAdmin Details", to: "/view-subadmin", module: "SUB_ADMIN", active: isSubAdminPage },
+      { label: "Orders", to: "/orderslist", module: "ORDERS", active: pathname === "/orderslist" },
+      { label: "Returns-refunds", to: "/returns-refunds", module: "RETURNS", active: pathname === "/returns-refunds" },
+      { label: "Payments", to: "/payment-management", module: "PAYMENTS", active: pathname === "/payment-management" },
+      { label: "Customers", to: "/customers", module: "CUSTOMERS", active: pathname === "/customers" },
+      { label: "Reviews", to: "/reviews", module: "REVIEWS", active: pathname === "/reviews" },
+      { label: "Marketing", to: "/marketing", module: "MARKETING", active: pathname === "/marketing" },
+    ];
 
 
 
@@ -576,6 +577,7 @@ function SideBar() {
 
           <Route path="/customers" element={<Customer />} />
           <Route path="/reviews" element={<Reviews />} />
+          <Route path="/marketing" element={< Marketing />} />
 
 
           <Route path="*" element={<Navigate to="/dashboard" replace />} />

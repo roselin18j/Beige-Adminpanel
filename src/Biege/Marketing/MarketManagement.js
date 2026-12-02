@@ -1475,6 +1475,7 @@ const EMPTY_OFFER = {
     minItems: "",
     bundlePrice: "",
     bundleProducts: [],
+    applicableProducts: [],
     applicableCategories: [],
     validFrom: "",
     validTo: "",
@@ -1543,6 +1544,7 @@ const OffersTab = () => {
             validFrom: toInputDate(offer.validFrom),
             validTo: toInputDate(offer.validTo),
             bundleProducts: (offer.bundleProducts || []).map(getId),
+            applicableProducts: (offer.applicableProducts || []).map(getId),
             applicableCategories: (offer.applicableCategories || []).map(getId),
         });
         setShowForm(true);
@@ -1584,6 +1586,21 @@ const OffersTab = () => {
                 toast.error("Percentage cannot be more than 100");
                 return;
             }
+
+            if (form.minItems && (!Number.isInteger(num(form.minItems)) || num(form.minItems) < 1)) {
+                toast.error("Minimum items must be a positive whole number");
+                return;
+            }
+
+            if (form.target === "CATEGORY" && form.applicableCategories.length === 0) {
+                toast.error("Select at least one category");
+                return;
+            }
+
+            if (form.target === "PRODUCTS" && form.applicableProducts.length === 0) {
+                toast.error("Select at least one product");
+                return;
+            }
         }
 
         if (!form.validFrom || !form.validTo) {
@@ -1609,6 +1626,10 @@ const OffersTab = () => {
             applicableCategories:
                 !isBundle && form.target === "CATEGORY"
                     ? form.applicableCategories
+                    : undefined,
+            applicableProducts:
+                !isBundle && form.target === "PRODUCTS"
+                    ? form.applicableProducts
                     : undefined,
             validFrom: form.validFrom,
             validTo: form.validTo,
@@ -2043,6 +2064,16 @@ const OffersTab = () => {
                                 options={categories}
                                 selected={form.applicableCategories}
                                 onChange={(value) => setField("applicableCategories", value)}
+                            />
+                        )}
+
+                        {!isBundle && form.target === "PRODUCTS" && (
+                            <MultiPicker
+                                label="Products"
+                                options={products}
+                                selected={form.applicableProducts}
+                                onChange={(value) => setField("applicableProducts", value)}
+                                hint="The discount applies to these selected products."
                             />
                         )}
 

@@ -7,7 +7,6 @@ export const makeApiRequest = async (params) => {
     const method = params.method.toUpperCase();
 
     const getToken = localStorage.getItem("token");
-    console.log('getToken', getToken)
 
     const headers = {};
 

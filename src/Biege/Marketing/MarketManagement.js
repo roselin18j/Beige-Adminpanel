@@ -1458,11 +1458,11 @@ const OFFER_TYPES = {
 };
 
 const OFFER_TARGETS = {
-    SKINAI_ROUTINE: "Full SkinAI routine",
-    LOOKAI_KIT: "LookAI look kit",
+  //  SKINAI_ROUTINE: "Full SkinAI routine",
+ //   LOOKAI_KIT: "LookAI look kit",
     CATEGORY: "Selected categories",
     PRODUCTS: "Selected products",
-    CART: "Entire cart",
+  //  CART: "Entire cart",
 };
 
 const EMPTY_OFFER = {

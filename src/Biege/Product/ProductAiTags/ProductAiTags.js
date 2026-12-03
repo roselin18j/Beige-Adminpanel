@@ -136,14 +136,20 @@ const ProductAiTags = () => {
       (product) => product.type === aiMode
     );
   }, [products, aiMode, isWizard, wizardProductId]);
-  // FILTER AI TAGS BASED ON SKIN AI / LOOK AI
+
+
   const filteredTags = useMemo(() => {
-    return aiTags.filter(
-      (tag) => tag.product?.type === aiMode
-    );
+    return aiTags.filter((tag) => {
+      const productType =
+        tag.product?.type ||
+        tag.productType ||
+        "";
+
+      return productType === aiMode;
+    });
   }, [aiTags, aiMode]);
 
-  // RESET FORM
+
   const resetForm = () => {
     setForm({
       ...getEmptyAiTagForm(),

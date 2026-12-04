@@ -19,17 +19,16 @@ Update relative import paths if your folder structure differs. Each feature impo
 Add the parent component to your admin route/sidebar:
 `<ContentManagement />`
 
-## API contract used by this frontend
-The backend routes below are assumed by the UI. Change the URL strings in the relevant component if your backend uses different paths.
+## Backend API contract
+The admin CMS uses routes registered in `Backend/routes/adminRoute.js` under the `/admin` prefix:
 
-- `GET content/landing-page`
-- `PUT content/landing-page` with `{ sections: [...] }`
-- `GET content/banners`, `POST content/banners`, `PUT content/banners/:id`, `DELETE content/banners/:id`
-- `GET content/blogs?search=...`, `POST content/blogs`, `PUT content/blogs/:id`, `DELETE content/blogs/:id`
-- `GET content/pages`, `POST content/pages`, `PUT content/pages/:id`
-- `GET content/media?search=...`, `POST content/media/upload` (multipart field `image`), `DELETE content/media/:id`
+- `GET /admin/landing-page`, `PUT /admin/landing-page` with `{ sections: [...] }`
+- `GET /admin/get-banners`, `POST /admin/create-banner`, `PUT /admin/update-banner/:id`, `DELETE /admin/delete-banner/:id`
+- `GET /admin/get-blogs?search=...`, `POST /admin/create-blog`, `PUT /admin/update-blog/:id`, `DELETE /admin/delete-blog/:id`
+- `GET /admin/get-pages`, `POST /admin/create-page`, `PUT /admin/update-page/:id`
+- `GET /admin/get-media?search=...`, `POST /admin/upload-media` (multipart field `image`), `DELETE /admin/delete-media/:id`
 
-The endpoints are frontend assumptions, not verified existing backend routes. The code expects API responses to return arrays directly or under `data`, `items`, `banners`, `blogs`, `pages`, `sections`, or `media`.
+The shared Axios client uses `REACT_APP_API_BASE_URL` (default `http://localhost:4000/admin`) and sends the admin session cookie.
 
 ## Notes
 - Blog and static page content use a textarea so this works without an additional editor dependency. Replace it with TipTap/React Quill if you need rich text formatting.

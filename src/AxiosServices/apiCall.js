@@ -50,13 +50,7 @@ export const makeApiRequest = async (params) => {
 
       case "POST":
 
-        response = await axios.post(
-          apiUrl,
-          params.data,
-          requestConfig
-        );
-
-        console.log('response', response)
+        response = await axios.post(apiUrl, params.data, requestConfig);
 
         break;
 

@@ -65,6 +65,7 @@ import PaymentManagement from "../Biege/Payment/PaymentManagement";
 import Customer from "../Biege/Customers/Customers";
 import Reviews from "../Biege/Review/ReviewsManagement";
 import Marketing from "../Biege/Marketing/MarketManagement"
+import ContentManagement from "../Biege/ContentMangement/ContentManagement"
 
 
 
@@ -275,6 +276,8 @@ function SideBar() {
       { label: "Customers", to: "/customers", module: "CUSTOMERS", active: pathname === "/customers" },
       { label: "Reviews", to: "/reviews", module: "REVIEWS", active: pathname === "/reviews" },
       { label: "Marketing", to: "/marketing", module: "MARKETING", active: pathname === "/marketing" },
+      { label: "CMS", to: "/content-management", module: "CMS", active: pathname === "/content-management" },
+
     ];
 
 
@@ -579,6 +582,7 @@ function SideBar() {
           <Route path="/reviews" element={<Reviews />} />
           <Route path="/marketing" element={< Marketing />} />
 
+          <Route path="/content-management" element={< ContentManagement />} />
 
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
 

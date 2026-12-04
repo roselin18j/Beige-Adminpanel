@@ -3,7 +3,7 @@ import DataTable from "react-data-table-component";
 import { toast } from "react-toastify";
 import { FaPlus, FaSyncAlt, FaEdit, FaTrash, FaImage } from "react-icons/fa";
 import { makeApiRequest } from "../../AxiosServices/apiCall";
-import { btnPrimary, btnOutline, actBase, inputCls, labelCls, getPayload, getArray, statusBadge, dateTime, CmsModal, PageHeader, TableCard, theme } from "./cmsStyles";
+import { btnPrimary, btnOutline, actBase, inputCls, labelCls, getPayload, fetchAllCmsRecords, statusBadge, dateTime, CmsModal, PageHeader, TableCard, theme } from "./cmsStyles";
 
 const emptyForm = { title: "", desktopImage: "", mobileImage: "", link: "", startDate: "", endDate: "", displayOrder: 1, status: "ACTIVE" };
 const tableCustomStyles = { headRow: { style: { backgroundColor: theme.headBg, minHeight: "50px" } }, headCells: { style: { fontSize: "12px", fontWeight: "700", color: theme.headText, textTransform: "uppercase" } }, rows: { style: { minHeight: "72px", fontSize: "13px", color: theme.navy } }, pagination: { style: { borderTop: `1px solid ${theme.border}` } } };
@@ -19,8 +19,8 @@ const Banners = () => {
     const fetchBanners = useCallback(async () => {
         setLoading(true);
         try {
-            const response = await makeApiRequest({ url: "get-banners", method: "GET" });
-            setBanners(getArray(getPayload(response), ["banners", "items", "data"]));
+            const records = await fetchAllCmsRecords("get-banners", makeApiRequest, ["banners", "items", "data"]);
+            setBanners(records);
         } catch (error) { console.error("Banner fetch error:", error); toast.error(error?.response?.data?.message || "Unable to load banners"); }
         finally { setLoading(false); }
     }, []);

@@ -22,6 +22,30 @@ export const getArray = (payload, keys = ["items", "data", "banners", "blogs", "
     for (const key of keys) if (Array.isArray(payload?.[key])) return payload[key];
     return [];
 };
+
+// CMS list endpoints return at most 100 records per request. Fetch every page
+// so the table's client-side pagination and the media grid see the full result.
+export async function fetchAllCmsRecords(url, request, keys) {
+    const separator = url.includes("?") ? "&" : "?";
+    const pageSize = 100;
+    const firstResponse = await request({
+        url: `${url}${separator}page=1&limit=${pageSize}`,
+        method: "GET",
+    });
+    const firstPayload = getPayload(firstResponse);
+    const records = getArray(firstPayload, keys);
+    const totalPages = Math.max(Number(firstResponse?.pagination?.totalPages) || 1, 1);
+
+    for (let page = 2; page <= totalPages; page += 1) {
+        const response = await request({
+            url: `${url}${separator}page=${page}&limit=${pageSize}`,
+            method: "GET",
+        });
+        records.push(...getArray(getPayload(response), keys));
+    }
+
+    return records;
+}
 export const dateTime = (value) => {
     if (!value) return "—";
     const date = new Date(value);

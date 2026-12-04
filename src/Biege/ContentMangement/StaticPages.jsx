@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useState } from "react";
 import DataTable from "react-data-table-component";
 import { toast } from "react-toastify";
-import { FaSyncAlt, FaEdit } from "react-icons/fa";
+import { FaSyncAlt, FaEdit, FaTrash } from "react-icons/fa";
 import { makeApiRequest } from "../../AxiosServices/apiCall";
-import { btnPrimary, btnOutline, actBase, inputCls, labelCls, getPayload, getArray, statusBadge, CmsModal, PageHeader, TableCard, theme } from "./cmsStyles";
+import { btnPrimary, btnOutline, actBase, inputCls, labelCls, getPayload, fetchAllCmsRecords, statusBadge, CmsModal, PageHeader, TableCard, theme } from "./cmsStyles";
 
 const pageTypes = ["ABOUT", "FAQ", "PRIVACY_POLICY", "TERMS", "SHIPPING", "RETURNS", "AI_DISCLAIMER"];
 const emptyForm = { title: "", slug: "", pageType: "ABOUT", content: "", seoTitle: "", seoDescription: "", status: "PUBLISHED" };
@@ -11,16 +11,17 @@ const tableCustomStyles = { headRow: { style: { backgroundColor: theme.headBg, m
 
 const StaticPages = () => {
     const [pages, setPages] = useState([]); const [loading, setLoading] = useState(false); const [saving, setSaving] = useState(false); const [editing, setEditing] = useState(null); const [showModal, setShowModal] = useState(false); const [form, setForm] = useState(emptyForm);
-    const fetchPages = useCallback(async () => { setLoading(true); try { const response = await makeApiRequest({ url: "get-pages", method: "GET" }); setPages(getArray(getPayload(response), ["pages", "items", "data"])); } catch (error) { console.error("Static pages fetch error:", error); toast.error(error?.response?.data?.message || "Unable to load static pages"); } finally { setLoading(false); } }, []);
+    const fetchPages = useCallback(async () => { setLoading(true); try { setPages(await fetchAllCmsRecords("get-pages", makeApiRequest, ["pages", "items", "data"])); } catch (error) { console.error("Static pages fetch error:", error); toast.error(error?.response?.data?.message || "Unable to load static pages"); } finally { setLoading(false); } }, []);
     useEffect(() => { fetchPages(); }, [fetchPages]);
     const openEdit = (row) => { setEditing(row); setForm({ ...emptyForm, ...row }); setShowModal(true); };
     const updateForm = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
     const handleSave = async (e) => { e.preventDefault(); setSaving(true); try { const response = await makeApiRequest({ url: editing ? `update-page/${editing._id}` : "create-page", method: editing ? "PUT" : "POST", data: form }); toast.success(getPayload(response)?.message || "Page saved successfully"); setShowModal(false); await fetchPages(); } catch (error) { console.error("Static page save error:", error); toast.error(error?.response?.data?.message || "Unable to save page"); } finally { setSaving(false); } };
+    const handleDelete = async (row) => { if (!window.confirm(`Delete page "${row.title}"?`)) return; try { const response = await makeApiRequest({ url: `delete-page/${row._id}`, method: "DELETE" }); toast.success(getPayload(response)?.message || "Page deleted successfully"); await fetchPages(); } catch (error) { toast.error(error?.response?.data?.message || "Unable to delete page"); } };
     const columns = [
         { name: "Page", selector: (row) => row.title || "", sortable: true, minWidth: "210px", cell: (row) => <div><p className="font-bold text-[#6f533b]">{row.title}</p><p className="text-[11px] text-[#7f8ba5]">/{row.slug}</p></div> },
         { name: "Page Type", selector: (row) => row.pageType || "—", sortable: true, minWidth: "170px", cell: (row) => <span className="text-xs font-semibold text-[#5a432f]">{String(row.pageType || "—").replaceAll("_", " ")}</span> },
         { name: "Status", cell: (row) => statusBadge(row.status) },
-        { name: "Actions", cell: (row) => <button type="button" onClick={() => openEdit(row)} className={`${actBase} bg-[#f0e5d3] text-[#6f533b]`}><FaEdit /> Edit Page</button> },
+        { name: "Actions", minWidth: "160px", cell: (row) => <div className="flex gap-1.5"><button type="button" onClick={() => openEdit(row)} className={`${actBase} bg-[#f0e5d3] text-[#6f533b]`}><FaEdit /> Edit Page</button><button type="button" onClick={() => handleDelete(row)} aria-label={`Delete ${row.title}`} className={`${actBase} bg-[#fdeaea] text-[#d64550]`}><FaTrash /></button></div> },
     ];
     return <div>
         <PageHeader title="Static Pages" description="Edit the informational pages displayed on the Beige website." action={<button type="button" onClick={fetchPages} disabled={loading} className={btnOutline}><FaSyncAlt className={loading ? "animate-spin" : ""} /> Refresh</button>} />

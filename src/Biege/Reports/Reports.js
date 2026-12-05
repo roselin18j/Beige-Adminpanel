@@ -445,7 +445,7 @@ function StatCard({ card, value }) {
   );
 }
 
-function Reports() {
+function Reports({ canExport = false }) {
   const initialDates = getDefaultDates();
 
   const [activeReport, setActiveReport] = useState("sales");
@@ -792,7 +792,7 @@ function Reports() {
           )}
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        {canExport && <div className="flex flex-wrap gap-2">
           <button
             type="button"
             className={btnGhost}
@@ -812,7 +812,7 @@ function Reports() {
             <i className="fa fa-file-excel mr-2"></i>
             Export Excel
           </button>
-        </div>
+        </div>}
       </div>
 
       <div className="mb-3.5 flex flex-wrap items-center gap-2.5">

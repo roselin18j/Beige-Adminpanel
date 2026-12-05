@@ -206,8 +206,8 @@ function SideBar() {
     return allowedModules.includes(module);
   };
 
-  const canEdit = (module) => role === "SUPER_ADMIN" ||
-    modulePermissions.some((permission) => permission.module === module && permission.edit);
+  const hasPermission = (module, action) => role === "SUPER_ADMIN" ||
+    modulePermissions.some((permission) => permission.module === module && permission[action] === true);
 
   const logOut = async () => {
     try {
@@ -691,9 +691,9 @@ function SideBar() {
 
           <Route path="/content-management" element={<ContentManagement />} />
 
-          <Route path="/shades" element={<ShadeLibrary canEdit={canEdit("SHADES")} />} />
+          <Route path="/shades" element={<ShadeLibrary canEdit={hasPermission("SHADES", "edit")} />} />
           <Route path="/notifications" element={<NotificationManagement />} />
-          <Route path="/reports" element={<Reports />} />
+          <Route path="/reports" element={<Reports canExport={hasPermission("REPORTS", "export")} />} />
           <Route path="/settings" element={<Settings />} />
          
           <Route path="/auditlog" element={<Auditlog />} />

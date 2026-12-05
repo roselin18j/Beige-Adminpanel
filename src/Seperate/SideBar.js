@@ -69,6 +69,7 @@ import ContentManagement from "../Biege/ContentMangement/ContentManagement";
 import NotificationManagement from "../Biege/Notifications/NotificationManagement";
 import Reports from "../Biege/Reports/Reports";
 import Settings from "../Biege/Settings/Settings";
+import LookRecipeBuilder from "../Biege/LookAI/LookRecipeBuilder";
 import ShadeLibrary from "../Biege/Shades/ShadeLibrary";
 import Auditlog from "../Biege/AuditLog/AuditLog";
 
@@ -345,6 +346,12 @@ function SideBar() {
       to: "/content-management",
       module: "CMS",
       active: pathname === "/content-management",
+    },
+    {
+      label: "Look recipes",
+      to: "/look-recipes",
+      module: "LOOK_AI",
+      active: pathname === "/look-recipes",
     },
     {
       label: "Shades",
@@ -691,6 +698,9 @@ function SideBar() {
 
           <Route path="/content-management" element={<ContentManagement />} />
 
+          <Route path="/look-recipes" element={<LookRecipeBuilder
+            canCreate={hasPermission("LOOK_AI", "create")} canEdit={hasPermission("LOOK_AI", "edit")}
+          />} />
           <Route path="/shades" element={<ShadeLibrary canEdit={hasPermission("SHADES", "edit")} />} />
           <Route path="/notifications" element={<NotificationManagement />} />
           <Route path="/reports" element={<Reports canExport={hasPermission("REPORTS", "export")} />} />

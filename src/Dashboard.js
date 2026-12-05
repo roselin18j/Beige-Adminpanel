@@ -1,12 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { makeApiRequest } from "./AxiosServices/apiCall";
 
 const dashboardCards = [
   {
-    module: "PRODUCT",
     title: "Total Products",
-    description: "Manage your products",
     icon: "fa-box",
     color: "#5269cb",
     background: "#e9edff",
@@ -14,9 +12,7 @@ const dashboardCards = [
     route: "/view-product",
   },
   {
-    module: "CATEGORY",
     title: "Categories",
-    description: "Manage product categories",
     icon: "fa-tags",
     color: "#23965e",
     background: "#e4f7ed",
@@ -24,9 +20,7 @@ const dashboardCards = [
     route: "/view-categories",
   },
   {
-    module: "COLLECTION",
     title: "Collections",
-    description: "Manage product collections",
     icon: "fa-layer-group",
     color: "#218cac",
     background: "#e1f4fb",
@@ -34,9 +28,7 @@ const dashboardCards = [
     route: "/collections",
   },
   {
-    module: "INVENTORY",
     title: "Total Inventory",
-    description: "Monitor available stock",
     icon: "fa-warehouse",
     color: "#d49322",
     background: "#fff3dc",
@@ -44,9 +36,7 @@ const dashboardCards = [
     route: "/inventory",
   },
   {
-    module: "INVENTORY",
     title: "Low Stock Items",
-    description: "Products requiring restocking",
     icon: "fa-exclamation-triangle",
     color: "#d74c4c",
     background: "#fde9e9",
@@ -54,9 +44,7 @@ const dashboardCards = [
     route: "/inventory",
   },
   {
-    module: "INVENTORY",
     title: "Out of Stock",
-    description: "Products with no available stock",
     icon: "fa-ban",
     color: "#73788b",
     background: "#eeeeF3",
@@ -64,9 +52,7 @@ const dashboardCards = [
     route: "/inventory",
   },
   {
-    module: "WAREHOUSE",
     title: "Warehouses",
-    description: "Manage warehouse locations",
     icon: "fa-building",
     color: "#7953c7",
     background: "#f0e9ff",
@@ -74,9 +60,7 @@ const dashboardCards = [
     route: "/warehouse",
   },
   {
-    module: "SUB_ADMIN",
     title: "Sub Admins",
-    description: "Manage admin accounts",
     icon: "fa-users",
     color: "#3d4654",
     background: "#e8ebef",
@@ -85,231 +69,176 @@ const dashboardCards = [
   },
 ];
 
-const getResponseBody = (response) => {
-  return response?.data?.status !== undefined ? response.data : response;
-};
+const number = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
+const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 });
+const day = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" });
+const dateLabel = (value) => day.format(new Date(`${value}T00:00:00+05:30`));
 
-function Dashboard() {
-  const navigate = useNavigate();
+const kpis = [
+  ["paidRevenue", "Paid revenue", rupees],
+  ["orders", "Orders", number],
+  ["averageOrderValue", "Average paid order", rupees],
+  ["newCustomers", "New customers", number],
+  ["skinScans", "Saved SkinAI assessments", number],
+  ["makeupScans", "Saved LookAI assessments", number],
+];
 
-  const [role, setRole] = useState("");
-  const [permissions, setPermissions] = useState([]);
-  const [stats, setStats] = useState({});
+const actions = [
+  ["dispatches", "Pending dispatch", "/orderslist"],
+  ["lowStockItems", "Low stock", "/inventory"],
+  ["returns", "Return requests", "/returns-refunds"],
+  ["reviews", "Reviews awaiting moderation", "/reviews"],
+  ["flags", "Flagged AI assessments"],
+];
+
+function Trend({ title, rows, format = number, dates = false }) {
+  if (!rows) return null;
+  const maximum = Math.max(1, ...rows.map(({ value }) => value));
+  return (
+    <section className="rounded-xl border bg-white p-4">
+      <h2 className="mb-3 text-lg font-semibold">{title}</h2>
+      {!rows.length && <p className="text-sm text-slate-500">No activity in this period.</p>}
+      <ul className="max-h-72 space-y-3 overflow-y-auto">
+        {rows.map(({ label, value }) => (
+          <li key={label} className="text-sm">
+            <div className="flex justify-between gap-2">
+              <span>{dates ? dateLabel(label) : label}</span>
+              <span className="font-medium">{format.format(value)}</span>
+            </div>
+            <div aria-hidden="true" className="mt-1 h-1.5 rounded bg-[#f2e9e0]">
+              <div className="h-full rounded bg-[#6f533b]" style={{ width: `${100 * value / maximum}%` }} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export default function Dashboard() {
+  const [range, setRange] = useState({ period: "30" });
+  const [period, setPeriod] = useState("30");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    let cancelled = false;
+    let active = true;
+    setLoading(true);
+    setError("");
+    const query = new URLSearchParams(range);
+    makeApiRequest({ url: `dashboard?${query}`, method: "GET" })
+      .then(({ data }) => { if (active) setDashboard(data); })
+      .catch((failure) => {
+        if (active) setError(failure.response?.data?.message || "Unable to load the dashboard.");
+      }).finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [range]);
 
-    const fetchDashboard = async () => {
-      try {
-        setLoading(true);
-        setError("");
-
-        const response = await makeApiRequest({
-          url: "dashboard",
-          method: "GET",
-        });
-
-        console.log('response--------------', response)
-
-        const result = getResponseBody(response);
-
-        if (result?.status !== true) {
-          throw new Error(result?.message || "Unable to load dashboard.");
-        }
-
-        if (cancelled) return;
-
-        setRole(result.data?.role || "");
-
-        setPermissions(
-          Array.isArray(result.data?.permissions) ? result.data.permissions : []
-        );
-
-        setStats(result.data?.stats || {});
-      } catch (error) {
-        if (!cancelled) {
-          console.error("Dashboard Error:", error);
-
-          setError(
-            error.response?.data?.message ||
-              error.message ||
-              "Unable to load dashboard."
-          );
-        }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
-    };
-
-    fetchDashboard();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const hasModuleAccess = (module) => {
-    if (role === "SUPER_ADMIN") {
-      return true;
+  function choosePeriod(value) {
+    setPeriod(value);
+    if (value !== "custom") setRange({ period: value });
+    else if (dashboard?.range) {
+      setFrom(dashboard.range.from);
+      setTo(dashboard.range.to);
     }
-
-    return permissions.some((permission) => {
-      if (typeof permission === "string") {
-        return permission === module;
-      }
-
-      return (
-        permission?.module === module &&
-        (permission?.view === true || permission?.edit === true)
-      );
-    });
-  };
-
-  const visibleCards = dashboardCards.filter(
-    (card) => hasModuleAccess(card.module) && stats[card.statKey] !== undefined
-  );
-
-
-  if (loading) {
-    return (
-      <div className="px-5 py-24 text-center">
-        <div
-          className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-[#e3c8cc] border-t-[#e98d9d]"
-          role="status"
-        >
-          <span className="sr-only">Loading...</span>
-        </div>
-        <p className="mt-3 text-sm text-[#8791a5]">Loading dashboard...</p>
-      </div>
-    );
   }
 
-
-  if (error) {
-    return (
-      <div className="px-4 py-6">
-        <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => window.location.reload()}
-          className="rounded-md bg-[#e98d9d] px-[18px] py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#d97589]"
-        >
-          Try Again
-        </button>
-      </div>
-    );
-  }
-
+  const stats = dashboard?.stats || {};
+  const charts = dashboard?.charts || {};
+  const actionCounts = dashboard?.actions || {};
+  const visibleKPIs = kpis.filter(([key]) => typeof stats[key] === "number");
+  const visibleCards = dashboardCards.filter(({ statKey }) => typeof stats[statKey] === "number");
+  const visibleActions = actions.filter(([key]) => typeof actionCounts[key] === "number");
 
   return (
-    <div className="min-h-screen bg-[#f5f5f5] p-4 sm:p-7">
-      {/* Header */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h3 className="mb-1.5 text-[28px] font-bold text-[#000]">
-            Dashboard
-          </h3>
-          <p className="text-sm text-[#000]">
-            Welcome back! Here's your business overview.
-          </p>
-        </div>
-
-        <div className="rounded-lg bg-[#6f533b] px-4 py-2.5 text-[13px] font-semibold text-[#fff]">
-          <i className="fa fa-user-shield mr-2"></i>
-          {role === "SUPER_ADMIN" ? "Super Admin" : "Admin"}
-        </div>
+    <section className="min-h-screen bg-[#f5f5f5] p-4 sm:p-7">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <h1 className="text-3xl font-bold text-[#26334a]">Dashboard</h1>
+        <form className="flex flex-wrap items-end gap-3"
+          onSubmit={(event) => { event.preventDefault(); setRange({ period, from, to }); }}>
+          <label className="text-sm">Period
+            <select className="ml-2 rounded border bg-white p-2" value={period} onChange={(event) => choosePeriod(event.target.value)}>
+              <option value="1">Today</option>
+              <option value="7">Last 7 days</option>
+              <option value="30">Last 30 days</option>
+              <option value="custom">Custom</option>
+            </select>
+          </label>
+          {period === "custom" && (
+            <>
+              <label className="text-sm">From
+                <input aria-label="From date" className="ml-2 rounded border p-2" type="date" required value={from} max={to || undefined} onChange={(event) => setFrom(event.target.value)} />
+              </label>
+              <label className="text-sm">To
+                <input aria-label="To date" className="ml-2 rounded border p-2" type="date" required value={to} min={from || undefined} onChange={(event) => setTo(event.target.value)} />
+              </label>
+              <button type="submit" className="rounded bg-[#6f533b] px-3 py-2 text-sm text-white">Apply</button>
+            </>
+          )}
+        </form>
       </div>
-
-      {/* Welcome Banner */}
-      <div className="mb-8 flex items-center justify-between rounded-[15px] bg-[#6f533b] px-[35px] py-[30px] text-white shadow-[0_4px_20px_rgba(0,0,0,0.1)]">
-        <div>
-          <span className="text-[11px] font-bold tracking-[2px] opacity-75">
-            BEIGE ADMIN PANEL
-          </span>
-
-          <h4 className="mt-2.5 text-2xl font-bold">Business Overview</h4>
-
-          <p className="text-sm text-white/80">
-            Monitor your business activities and manage your modules from one
-            place.
-          </p>
-        </div>
-
-        <div className="hidden pr-5 text-[60px] opacity-30 sm:block">
-          <i className="fa fa-chart-line"></i>
-        </div>
-      </div>
-
-      {/* Section Heading */}
-      <div className="mb-5 flex items-center justify-between">
-        <div>
-          <h5 className="mb-1 text-xl font-bold text-black">Overview</h5>
-          <p className="text-sm text-[#8791a5]">Quick summary of your business</p>
-        </div>
-
-        <span className="text-sm text-[#8791a5]">
-          {visibleCards.length} available sections
-        </span>
-      </div>
-
-      {/* Dashboard Cards */}
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-        {visibleCards.map((card) => (
-          <div
-            key={card.statKey}
-            onClick={() => navigate(card.route)}
-            className="h-full cursor-pointer rounded-[13px] border border-[#edf0f5] bg-white p-[23px] shadow-[0_3px_12px_rgba(30,40,70,0.035)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_9px_24px_rgba(30,40,70,0.09)]"
-          >
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="mb-3 text-sm text-[#7e899b]">{card.title}</p>
-
-                <h2 className="mb-[7px] text-[30px] font-bold text-[#26334a]">
-                  {Number(stats[card.statKey]).toLocaleString("en-IN")}
-                </h2>
-
-                <span className="text-xs text-[#9aa2b1]">{card.description}</span>
-              </div>
-
-              <div
-                className="flex h-[52px] w-[52px] min-w-[52px] items-center justify-center rounded-xl text-[21px]"
-                style={{ background: card.background, color: card.color }}
-              >
-                <i className={`fa ${card.icon}`}></i>
-              </div>
-            </div>
-
-            <div className="mt-[22px] flex justify-between border-t border-[#f0f1f5] pt-[15px] text-[13px] font-semibold">
-              <span className="text-black">View Details</span>
-              <i className="fa fa-arrow-right"></i>
-            </div>
+      {loading && <p role="status" className="mb-3 text-sm">Loading dashboard…</p>}
+      {error && <p role="alert" className="mb-3 rounded bg-red-50 p-3 text-red-700">{error}</p>}
+      {dashboard && (
+        <>
+          {visibleKPIs.length > 0 && (
+            <section className="mb-5" aria-label="Period totals">
+              <p className="mb-2 text-sm text-slate-600">
+                {dateLabel(dashboard.range.from)} – {dateLabel(dashboard.range.to)} IST
+              </p>
+              <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {visibleKPIs.map(([key, label, format]) => (
+                  <div key={key} className="rounded-xl border bg-white p-4">
+                    <dt className="text-sm text-slate-600">{label}</dt>
+                    <dd className="mt-2 text-2xl font-semibold">{format.format(stats[key])}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+          {visibleActions.length > 0 && (
+            <section className="mb-5 rounded-xl border bg-white p-4">
+              <h2 className="mb-3 text-lg font-semibold">Needs attention</h2>
+              <ul className="space-y-2 text-sm">
+                {visibleActions.map(([key, label, to]) => (
+                  <li key={key} className="flex items-center justify-between">
+                    {to ? <Link to={to} className="text-[#6f533b] underline">{label}</Link> : <span>{label}</span>}
+                    <strong>{number.format(actionCounts[key])}</strong>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          <div className="mb-5 grid gap-4 lg:grid-cols-2">
+            <Trend title="Paid revenue by day" rows={charts.revenue} format={rupees} dates />
+            <Trend title="Orders by status" rows={charts.orders} />
+            <Trend title="Top products by units sold" rows={charts.products} />
+            <Trend title="Saved AI assessments by day" rows={charts.scans} dates />
           </div>
-        ))}
-      </div>
-
-      {/* No Permissions */}
-      {visibleCards.length === 0 && (
-        <div className="mt-5 rounded-[13px] bg-white px-5 py-[55px] text-center">
-          <i className="fa fa-lock fa-3x mb-3 text-gray-500"></i>
-
-          <h5 className="text-xl font-bold text-black">No Dashboard Access</h5>
-
-          <p className="text-sm text-[#8791a5]">
-            No dashboard modules have been assigned to your account. Please
-            contact your Super Admin.
-          </p>
-        </div>
+          {visibleCards.length > 0 && (
+            <section>
+              <h2 className="mb-3 text-lg font-semibold">Catalog and operations</h2>
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {visibleCards.map((card) => (
+                  <Link key={card.statKey} to={card.route} className="flex items-center justify-between rounded-xl border bg-white p-4 text-[#26334a] no-underline hover:border-[#6f533b]">
+                    <div>
+                      <span className="text-sm">{card.title}</span>
+                      <strong className="block text-2xl">{number.format(stats[card.statKey])}</strong>
+                    </div>
+                    <i aria-hidden="true" className={`fa ${card.icon} rounded p-3`} style={{ background: card.background, color: card.color }} />
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+          {visibleKPIs.length === 0 && visibleCards.length === 0 && visibleActions.length === 0 && (
+            <p className="rounded bg-white p-4">Your account has no dashboard metrics assigned.</p>
+          )}
+        </>
       )}
-
-    </div>
+    </section>
   );
 }
-
-export default Dashboard;

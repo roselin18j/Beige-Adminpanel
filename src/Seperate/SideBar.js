@@ -64,14 +64,12 @@ import Returnsrefunds from "../Biege/Returns/ViewReturns";
 import PaymentManagement from "../Biege/Payment/PaymentManagement";
 import Customer from "../Biege/Customers/Customers";
 import Reviews from "../Biege/Review/ReviewsManagement";
-import Marketing from "../Biege/Marketing/MarketManagement"
-import ContentManagement from "../Biege/ContentMangement/ContentManagement"
-
-
-
-
-
-
+import Marketing from "../Biege/Marketing/MarketManagement";
+import ContentManagement from "../Biege/ContentMangement/ContentManagement";
+import NotificationManagement from "../Biege/Notifications/NotificationManagement";
+import Reports from "../Biege/Reports/Reports";
+import Settings from "../Biege/Settings/Settings";
+import Auditlog from "../Biege/AuditLog/AuditLog";
 
 
 function AddProductStep() {
@@ -152,13 +150,10 @@ function EditProductStep() {
   return <ProductPageLayout>{content}</ProductPageLayout>;
 }
 
-
 function EditProductRedirect() {
   const { id } = useParams();
   return <Navigate to={`/edit-product/${id}/product`} replace />;
 }
-
-
 
 function SideBar() {
   const location = useLocation();
@@ -206,7 +201,6 @@ function SideBar() {
     return allowedModules.includes(module);
   };
 
-
   const logOut = async () => {
     try {
       await makeApiRequest({
@@ -220,7 +214,6 @@ function SideBar() {
       window.location.href = "/";
     }
   };
-
 
   const isProductPage =
     pathname === "/view-product" ||
@@ -260,28 +253,122 @@ function SideBar() {
 
   const isWarehouse = pathname === "/warehouse";
 
+  const menuItems = [
+    {
+      label: "Dashboard",
+      to: "/dashboard",
+      module: null,
+      active: pathname === "/dashboard",
+    },
+    {
+      label: "Product Details",
+      to: "/view-product",
+      module: "PRODUCT",
+      active: isProductPage,
+    },
+    {
+      label: "Categories Details",
+      to: "/view-categories",
+      module: "CATEGORY",
+      active: isCategoryPage,
+    },
+    {
+      label: "Collections",
+      to: "/collections",
+      module: "COLLECTION",
+      active: isCollection,
+    },
+    {
+      label: "Inventory",
+      to: "/inventory",
+      module: "INVENTORY",
+      active: isInventory,
+    },
+    {
+      label: "Warehouse",
+      to: "/warehouse",
+      module: "WAREHOUSE",
+      active: isWarehouse,
+    },
+    {
+      label: "SubAdmin Details",
+      to: "/view-subadmin",
+      module: "SUB_ADMIN",
+      active: isSubAdminPage,
+    },
+    {
+      label: "Orders",
+      to: "/orderslist",
+      module: "ORDERS",
+      active: pathname === "/orderslist",
+    },
+    {
+      label: "Returns-refunds",
+      to: "/returns-refunds",
+      module: "RETURNS",
+      active: pathname === "/returns-refunds",
+    },
+    {
+      label: "Payments",
+      to: "/payment-management",
+      module: "PAYMENTS",
+      active: pathname === "/payment-management",
+    },
+    {
+      label: "Customers",
+      to: "/customers",
+      module: "CUSTOMERS",
+      active: pathname === "/customers",
+    },
+    {
+      label: "Reviews",
+      to: "/reviews",
+      module: "REVIEWS",
+      active: pathname === "/reviews",
+    },
+    {
+      label: "Marketing",
+      to: "/marketing",
+      module: "MARKETING",
+      active: pathname === "/marketing",
+    },
+    {
+      label: "CMS",
+      to: "/content-management",
+      module: "CMS",
+      active: pathname === "/content-management",
+    },
+    {
+      label: "Notifications",
+      to: "/notifications",
+      module: "NOTIFICATIONS",
+      active: pathname === "/notifications",
+    },
 
-  const menuItems =
-    [
-      { label: "Dashboard", to: "/dashboard", module: null, active: pathname === "/dashboard" },
-      { label: "Product Details", to: "/view-product", module: "PRODUCT", active: isProductPage },
-      { label: "Categories Details", to: "/view-categories", module: "CATEGORY", active: isCategoryPage },
-      { label: "Collections", to: "/collections", module: "COLLECTION", active: isCollection },
-      { label: "Inventory", to: "/inventory", module: "INVENTORY", active: isInventory },
-      { label: "Warehouse", to: "/warehouse", module: "WAREHOUSE", active: isWarehouse },
-      { label: "SubAdmin Details", to: "/view-subadmin", module: "SUB_ADMIN", active: isSubAdminPage },
-      { label: "Orders", to: "/orderslist", module: "ORDERS", active: pathname === "/orderslist" },
-      { label: "Returns-refunds", to: "/returns-refunds", module: "RETURNS", active: pathname === "/returns-refunds" },
-      { label: "Payments", to: "/payment-management", module: "PAYMENTS", active: pathname === "/payment-management" },
-      { label: "Customers", to: "/customers", module: "CUSTOMERS", active: pathname === "/customers" },
-      { label: "Reviews", to: "/reviews", module: "REVIEWS", active: pathname === "/reviews" },
-      { label: "Marketing", to: "/marketing", module: "MARKETING", active: pathname === "/marketing" },
-      { label: "CMS", to: "/content-management", module: "CMS", active: pathname === "/content-management" },
+    {
+      label: "Reports",
+      to: "/reports",
+      module: "REPORTS",
+      active: pathname === "/reports",
+    },
 
-    ];
+    {
+      label: "Settings",
+      to: "/settings",
+      module: "SETTINGS",
+      active: pathname === "/settings",
+    },
 
 
+        {
+      label: "Auditlog",
+      to: "/auditlog",
+      module: "AUDIT_LOG",
+      active: pathname === "/auditlog",
+    },
 
+
+  ];
 
   const linkBase =
     "mx-2.5 flex items-center rounded-full px-4 py-[15px] text-[15px] leading-none text-black no-underline transition";
@@ -310,8 +397,9 @@ function SideBar() {
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-[220px] overflow-y-auto bg-[#f0e5d3] pb-6 transition-transform duration-200 lg:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"
-          }`}
+        className={`fixed inset-y-0 left-0 z-50 w-[220px] overflow-y-auto bg-[#f0e5d3] pb-6 transition-transform duration-200 lg:translate-x-0 ${
+          mobileOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
       >
         {/* Logo + mobile close */}
         <div className="mb-3 flex items-center justify-between px-3 md:px-[5px] pb-2 pt-4">
@@ -347,10 +435,11 @@ function SideBar() {
                 <li key={item.to}>
                   <Link
                     to={item.to}
-                    className={`${linkBase} ${item.active
-                      ? "bg-[#6f533b] font-medium shadow-[0_4px_10px_rgba(233,138,155,0.3)] text-white"
-                      : "hover:bg-white/40"
-                      }`}
+                    className={`${linkBase} ${
+                      item.active
+                        ? "bg-[#6f533b] font-medium shadow-[0_4px_10px_rgba(233,138,155,0.3)] text-white"
+                        : "hover:bg-white/40"
+                    }`}
                   >
                     {item.label}
                   </Link>
@@ -575,17 +664,21 @@ function SideBar() {
 
           <Route path="/returns-refunds" element={<Returnsrefunds />} />
 
-
           <Route path="/payment-management" element={<PaymentManagement />} />
 
           <Route path="/customers" element={<Customer />} />
           <Route path="/reviews" element={<Reviews />} />
-          <Route path="/marketing" element={< Marketing />} />
+          <Route path="/marketing" element={<Marketing />} />
 
-          <Route path="/content-management" element={< ContentManagement />} />
+          <Route path="/content-management" element={<ContentManagement />} />
+
+          <Route path="/notifications" element={<NotificationManagement />} />
+          <Route path="/reports" element={<Reports />} />
+          <Route path="/settings" element={<Settings />} />
+         
+          <Route path="/auditlog" element={<Auditlog />} />
 
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
-
         </Routes>
       </main>
     </div>

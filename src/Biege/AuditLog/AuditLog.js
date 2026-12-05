@@ -1,0 +1,1052 @@
+
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import DataTable from "react-data-table-component";
+import { toast } from "react-toastify";
+import {
+  FaHistory,
+  FaSearch,
+  FaEye,
+  FaSyncAlt,
+  FaTimes,
+  FaFilter,
+  FaUserShield,
+  FaCalendarAlt,
+  FaGlobe,
+  FaInfoCircle,
+} from "react-icons/fa";
+import { makeApiRequest } from "../../AxiosServices/apiCall";
+
+
+const MODULES = [
+  "PRODUCT",
+  "CATEGORY",
+  "COLLECTION",
+  "INVENTORY",
+  "WAREHOUSE",
+  "ORDERS",
+  "RETURNS",
+  "PAYMENTS",
+  "CUSTOMERS",
+  "MARKETING",
+  "COUPON",
+  "OFFERS",
+  "CONTENT",
+  "CMS",
+  "NOTIFICATIONS",
+  "REPORTS",
+  "SETTINGS",
+  "ADMIN",
+  "AUDIT_LOG",
+];
+
+const ACTIONS = [
+  "CREATE",
+  "UPDATE",
+  "DELETE",
+  "REFUND",
+  "RULE_CHANGE",
+  "SETTING_CHANGE",
+  "EXPORT",
+  "LOGIN",
+  "LOGOUT",
+];
+
+
+const unwrapResponse = (response) => {
+  let result = response?.data ?? response;
+
+  if (result?.data !== undefined) {
+    result = result.data;
+  }
+
+  return result || {};
+};
+
+const formatDate = (date) => {
+  if (!date) return "-";
+
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) return "-";
+
+  return parsedDate.toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
+
+const formatValue = (value) => {
+  if (value === null || value === undefined) return "-";
+
+  if (typeof value === "string") return value;
+
+  return JSON.stringify(value, null, 2);
+};
+
+const getActionColor = (action) => {
+  switch (String(action || "").toUpperCase()) {
+    case "CREATE":
+      return "bg-green-100 text-green-700";
+
+    case "UPDATE":
+      return "bg-blue-100 text-blue-700";
+
+    case "DELETE":
+      return "bg-red-100 text-red-700";
+
+    case "REFUND":
+      return "bg-orange-100 text-orange-700";
+
+    case "EXPORT":
+      return "bg-purple-100 text-purple-700";
+
+    case "SETTING_CHANGE":
+    case "RULE_CHANGE":
+      return "bg-amber-100 text-amber-700";
+
+    case "LOGIN":
+      return "bg-emerald-100 text-emerald-700";
+
+    case "LOGOUT":
+      return "bg-gray-100 text-gray-700";
+
+    default:
+      return "bg-gray-100 text-gray-700";
+  }
+};
+
+
+const customStyles = {
+  table: {
+    style: {
+      minHeight: "68px",
+      backgroundColor: "#ffffff",
+    },
+  },
+
+  headRow: {
+    style: {
+      backgroundColor: "#f0e5d3",
+      borderBottom: "1px solid #e9ebf3",
+      minHeight: "52px",
+    },
+  },
+
+  headCells: {
+    style: {
+      color: "#6f533b",
+      fontSize: "13px",
+      fontWeight: "700",
+      paddingLeft: "16px",
+      paddingRight: "16px",
+    },
+  },
+
+  rows: {
+    style: {
+      minHeight: "62px",
+      fontSize: "13px",
+      color: "#1f2a4a",
+      borderBottom: "1px solid #f0f0f0",
+      "&:hover": {
+        backgroundColor: "#fff9ef",
+      },
+    },
+  },
+
+  cells: {
+    style: {
+      paddingLeft: "16px",
+      paddingRight: "16px",
+    },
+  },
+
+  pagination: {
+    style: {
+      borderTop: "1px solid #e9ebf3",
+      color: "#5a432f",
+      minHeight: "56px",
+    },
+  },
+};
+
+
+const AuditLog = () => {
+
+  const [logs, setLogs] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const [totalRows, setTotalRows] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [perPage, setPerPage] = useState(10);
+
+  const [searchText, setSearchText] = useState("");
+
+  const [filters, setFilters] = useState({
+    user: "",
+    module: "",
+    action: "",
+    fromDate: "",
+    toDate: "",
+  });
+
+  const [appliedFilters, setAppliedFilters] = useState({
+    user: "",
+    module: "",
+    action: "",
+    fromDate: "",
+    toDate: "",
+    search: "",
+  });
+
+  const [selectedLog, setSelectedLog] = useState(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
+
+
+  const fetchAuditLogs = useCallback(async () => {
+    try {
+      setLoading(true);
+
+      const query = new URLSearchParams({
+        page: String(currentPage),
+        limit: String(perPage),
+      });
+
+      if (appliedFilters.user) {
+        query.append("user", appliedFilters.user);
+      }
+
+      if (appliedFilters.module) {
+        query.append("module", appliedFilters.module);
+      }
+
+      if (appliedFilters.action) {
+        query.append("action", appliedFilters.action);
+      }
+
+      if (appliedFilters.fromDate) {
+        query.append("fromDate", appliedFilters.fromDate);
+      }
+
+      if (appliedFilters.toDate) {
+        query.append("toDate", appliedFilters.toDate);
+      }
+
+      if (appliedFilters.search) {
+        query.append("search", appliedFilters.search);
+      }
+
+      const response = await makeApiRequest({
+        url: `audit-logs?${query.toString()}`,
+        method: "GET",
+      });
+
+      const result = unwrapResponse(response);
+
+      if (result.status === false) {
+        throw new Error(result.message || "Failed to fetch audit logs");
+      }
+
+      const records =
+        result.logs ||
+        result.auditLogs ||
+        result.items ||
+        [];
+
+      setLogs(Array.isArray(records) ? records : []);
+
+      setTotalRows(
+        Number(
+          result.totalRows ??
+          result.total ??
+          result.pagination?.total ??
+          0
+        )
+      );
+    } catch (error) {
+      console.error("Fetch audit logs error:", error);
+
+      setLogs([]);
+      setTotalRows(0);
+
+      toast.error(
+        error?.message || "Unable to fetch audit logs"
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [currentPage, perPage, appliedFilters]);
+
+  useEffect(() => {
+    fetchAuditLogs();
+  }, [fetchAuditLogs]);
+
+  // ================= FILTER HANDLERS =================
+
+  const handleFilterChange = (e) => {
+    const { name, value } = e.target;
+
+    setFilters((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleSearch = () => {
+    setCurrentPage(1);
+
+    setAppliedFilters({
+      ...filters,
+      search: searchText.trim(),
+    });
+  };
+
+  const handleResetFilters = () => {
+    const emptyFilters = {
+      user: "",
+      module: "",
+      action: "",
+      fromDate: "",
+      toDate: "",
+    };
+
+    setFilters(emptyFilters);
+    setSearchText("");
+    setCurrentPage(1);
+
+    setAppliedFilters({
+      ...emptyFilters,
+      search: "",
+    });
+  };
+
+  const handleRefresh = () => {
+    fetchAuditLogs();
+  };
+
+  // ================= VIEW AUDIT DETAILS =================
+
+  const handleViewDetails = async (row) => {
+    try {
+      setSelectedLog(row);
+      setShowDetails(true);
+      setDetailLoading(true);
+
+      if (!row?._id) return;
+
+      const response = await makeApiRequest({
+        url: `audit-logs/${row._id}`,
+        method: "GET",
+      });
+
+      const result = unwrapResponse(response);
+
+      if (result.status === false) {
+        throw new Error(
+          result.message || "Unable to fetch audit details"
+        );
+      }
+
+      const detail =
+        result.log ||
+        result.auditLog ||
+        result;
+
+      setSelectedLog(detail);
+    } catch (error) {
+      console.error("Audit detail error:", error);
+
+      toast.error(
+        error?.message || "Unable to fetch audit details"
+      );
+    } finally {
+      setDetailLoading(false);
+    }
+  };
+
+  const closeDetails = () => {
+    setShowDetails(false);
+    setSelectedLog(null);
+  };
+
+  // ================= TABLE COLUMNS =================
+
+  const columns = useMemo(
+    () => [
+      {
+        name: "S.No",
+        width: "75px",
+        cell: (row, index) => (
+          <span className="font-semibold text-[#6f533b]">
+            {(currentPage - 1) * perPage + index + 1}
+          </span>
+        ),
+      },
+
+      {
+        name: "DATE & TIME",
+        minWidth: "175px",
+        selector: (row) => row.createdAt,
+        sortable: true,
+        cell: (row) => (
+          <div className="flex flex-col gap-1">
+            <span className="font-medium text-[#1f2a4a]">
+              {formatDate(row.createdAt)}
+            </span>
+          </div>
+        ),
+      },
+
+      {
+        name: "USER",
+        minWidth: "180px",
+        cell: (row) => (
+          <div className="flex items-center gap-2">
+            <div className="w-9 h-9 rounded-full bg-[#f0e5d3] flex items-center justify-center text-[#6f533b]">
+              <FaUserShield />
+            </div>
+
+            <div className="flex flex-col">
+              <span className="font-semibold text-[#1f2a4a]">
+                {row.adminName ||
+                  row.userName ||
+                  row.admin?.name ||
+                  "Unknown User"}
+              </span>
+
+              <span className="text-xs text-[#7f8ba5]">
+                {row.adminEmail ||
+                  row.userEmail ||
+                  row.admin?.email ||
+                  "-"}
+              </span>
+            </div>
+          </div>
+        ),
+      },
+
+      {
+        name: "MODULE",
+        minWidth: "130px",
+        selector: (row) => row.module,
+        sortable: true,
+        cell: (row) => (
+          <span className="px-3 py-1 rounded-full bg-[#f5f6fb] text-[#5a432f] text-xs font-semibold">
+            {row.module || "-"}
+          </span>
+        ),
+      },
+
+      {
+        name: "ACTION",
+        minWidth: "125px",
+        selector: (row) => row.action,
+        sortable: true,
+        cell: (row) => (
+          <span
+            className={`px-3 py-1 rounded-full text-xs font-bold ${getActionColor(
+              row.action
+            )}`}
+          >
+            {row.action || "-"}
+          </span>
+        ),
+      },
+
+      {
+        name: "DESCRIPTION",
+        minWidth: "220px",
+        selector: (row) => row.description,
+        cell: (row) => (
+          <span
+            className="text-[#5a432f] max-w-[250px] truncate"
+            title={row.description}
+          >
+            {row.description || "-"}
+          </span>
+        ),
+      },
+
+      {
+        name: "IP ADDRESS",
+        minWidth: "140px",
+        selector: (row) => row.ipAddress,
+        cell: (row) => (
+          <span className="text-[#7f8ba5] text-xs">
+            {row.ipAddress || "-"}
+          </span>
+        ),
+      },
+
+      {
+        name: "ACTION",
+        width: "100px",
+        center: true,
+        cell: (row) => (
+          <button
+            type="button"
+            onClick={() => handleViewDetails(row)}
+            className="w-9 h-9 rounded-lg bg-[#f0e5d3] text-[#6f533b] hover:bg-[#6f533b] hover:text-white transition flex items-center justify-center"
+            title="View audit details"
+          >
+            <FaEye />
+          </button>
+        ),
+      },
+    ],
+    [currentPage, perPage]
+  );
+
+  // ================= STATISTICS =================
+
+  const todayCount = logs.filter((item) => {
+    if (!item.createdAt) return false;
+
+    return (
+      new Date(item.createdAt).toDateString() ===
+      new Date().toDateString()
+    );
+  }).length;
+
+  // ================= UI =================
+
+  return (
+    <div className="w-full p-4 md:p-6 bg-[#f8f8fb] min-h-screen">
+
+      {/* ================= HEADER ================= */}
+
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+
+        <div>
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-xl bg-[#f0e5d3] text-[#6f533b] flex items-center justify-center text-xl">
+              <FaHistory />
+            </div>
+
+            <div>
+              <h2 className="text-xl md:text-2xl font-bold text-[#5a432f]">
+                Audit Log
+              </h2>
+
+              <p className="text-sm text-[#7f8ba5]">
+                Monitor and track all admin activities
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span className="px-3 py-2 rounded-lg bg-green-100 text-green-700 text-xs font-semibold">
+            READ ONLY
+          </span>
+
+          <button
+            type="button"
+            onClick={handleRefresh}
+            disabled={loading}
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#6f533b] text-white hover:bg-[#5a432f] transition disabled:opacity-50"
+          >
+            <FaSyncAlt className={loading ? "animate-spin" : ""} />
+            Refresh
+          </button>
+        </div>
+
+      </div>
+
+      {/* ================= STAT CARDS ================= */}
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+
+        <div className="bg-white rounded-xl border border-[#e9ebf3] p-5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-[#7f8ba5]">
+                Total Activities
+              </p>
+
+              <h3 className="text-2xl font-bold text-[#1f2a4a] mt-2">
+                {totalRows.toLocaleString("en-IN")}
+              </h3>
+            </div>
+
+            <div className="w-12 h-12 rounded-xl bg-[#f0e5d3] text-[#6f533b] flex items-center justify-center text-xl">
+              <FaHistory />
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl border border-[#e9ebf3] p-5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-[#7f8ba5]">
+                Today's Activities
+              </p>
+
+              <h3 className="text-2xl font-bold text-[#1f2a4a] mt-2">
+                {todayCount}
+              </h3>
+            </div>
+
+            <div className="w-12 h-12 rounded-xl bg-[#e8f0ff] text-[#1f2a4a] flex items-center justify-center text-xl">
+              <FaCalendarAlt />
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      {/* ================= FILTER SECTION ================= */}
+
+      <div className="bg-white rounded-xl border border-[#e9ebf3] shadow-sm p-4 md:p-5 mb-6">
+
+        <div className="flex items-center gap-2 mb-4">
+          <FaFilter className="text-[#6f533b]" />
+
+          <h3 className="font-bold text-[#5a432f]">
+            Filter Audit Logs
+          </h3>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+
+          {/* Search */}
+
+          <div className="xl:col-span-2">
+            <label className="block text-sm font-semibold text-[#5a432f] mb-2">
+              Search
+            </label>
+
+            <div className="relative">
+              <FaSearch className="absolute left-3 top-3.5 text-[#7f8ba5]" />
+
+              <input
+                type="text"
+                value={searchText}
+                onChange={(e) => setSearchText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") handleSearch();
+                }}
+                placeholder="Search user or description..."
+                className="w-full pl-10 pr-3 py-3 rounded-lg border border-[#e9ebf3] bg-[#f5f6fb] text-sm outline-none focus:border-[#6f533b]"
+              />
+            </div>
+          </div>
+
+          {/* User */}
+
+          <div>
+            <label className="block text-sm font-semibold text-[#5a432f] mb-2">
+              User
+            </label>
+
+            <input
+              type="text"
+              name="user"
+              value={filters.user}
+              onChange={handleFilterChange}
+              placeholder="Admin name or email"
+              className="w-full px-3 py-3 rounded-lg border border-[#e9ebf3] bg-[#f5f6fb] text-sm outline-none focus:border-[#6f533b]"
+            />
+          </div>
+
+          {/* Module */}
+
+          <div>
+            <label className="block text-sm font-semibold text-[#5a432f] mb-2">
+              Module
+            </label>
+
+            <select
+              name="module"
+              value={filters.module}
+              onChange={handleFilterChange}
+              className="w-full px-3 py-3 rounded-lg border border-[#e9ebf3] bg-[#f5f6fb] text-sm outline-none focus:border-[#6f533b]"
+            >
+              <option value="">All Modules</option>
+
+              {MODULES.map((module) => (
+                <option key={module} value={module}>
+                  {module.replaceAll("_", " ")}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Action */}
+
+          <div>
+            <label className="block text-sm font-semibold text-[#5a432f] mb-2">
+              Action
+            </label>
+
+            <select
+              name="action"
+              value={filters.action}
+              onChange={handleFilterChange}
+              className="w-full px-3 py-3 rounded-lg border border-[#e9ebf3] bg-[#f5f6fb] text-sm outline-none focus:border-[#6f533b]"
+            >
+              <option value="">All Actions</option>
+
+              {ACTIONS.map((action) => (
+                <option key={action} value={action}>
+                  {action.replaceAll("_", " ")}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* From Date */}
+
+          <div>
+            <label className="block text-sm font-semibold text-[#5a432f] mb-2">
+              From Date
+            </label>
+
+            <input
+              type="date"
+              name="fromDate"
+              value={filters.fromDate}
+              onChange={handleFilterChange}
+              className="w-full px-3 py-3 rounded-lg border border-[#e9ebf3] bg-[#f5f6fb] text-sm outline-none focus:border-[#6f533b]"
+            />
+          </div>
+
+          {/* To Date */}
+
+          <div>
+            <label className="block text-sm font-semibold text-[#5a432f] mb-2">
+              To Date
+            </label>
+
+            <input
+              type="date"
+              name="toDate"
+              value={filters.toDate}
+              min={filters.fromDate || undefined}
+              onChange={handleFilterChange}
+              className="w-full px-3 py-3 rounded-lg border border-[#e9ebf3] bg-[#f5f6fb] text-sm outline-none focus:border-[#6f533b]"
+            />
+          </div>
+
+        </div>
+
+        <div className="flex flex-wrap justify-end gap-3 mt-5">
+
+          <button
+            type="button"
+            onClick={handleResetFilters}
+            className="px-5 py-2.5 rounded-lg border border-[#e9ebf3] text-[#5a432f] hover:bg-[#fff9ef] text-sm font-semibold transition"
+          >
+            Reset
+          </button>
+
+          <button
+            type="button"
+            onClick={handleSearch}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#6f533b] text-white hover:bg-[#5a432f] text-sm font-semibold transition"
+          >
+            <FaSearch />
+            Apply Filters
+          </button>
+
+        </div>
+
+      </div>
+
+      {/* ================= AUDIT TABLE ================= */}
+
+      <div className="bg-white rounded-xl border border-[#e9ebf3] shadow-sm overflow-hidden">
+
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 md:p-5 border-b border-[#e9ebf3]">
+
+          <div>
+            <h3 className="text-lg font-bold text-[#5a432f]">
+              Activity History
+            </h3>
+
+            <p className="text-xs text-[#7f8ba5] mt-1">
+              All administrative activities are recorded here.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 text-xs text-green-700 bg-green-50 px-3 py-2 rounded-lg">
+            <FaInfoCircle />
+            Records cannot be modified or deleted
+          </div>
+
+        </div>
+
+        <DataTable
+          columns={columns}
+          data={logs}
+          customStyles={customStyles}
+          progressPending={loading}
+          pagination
+          paginationServer
+          paginationTotalRows={totalRows}
+          paginationDefaultPage={1}
+          paginationPerPage={perPage}
+          paginationRowsPerPageOptions={[10, 20, 50, 100]}
+          onChangePage={(page) => setCurrentPage(page)}
+          onChangeRowsPerPage={(newPerPage, page) => {
+            setPerPage(newPerPage);
+            setCurrentPage(page);
+          }}
+          highlightOnHover
+          responsive
+          striped={false}
+          persistTableHead
+          noDataComponent={
+            <div className="py-12 text-center">
+              <FaHistory className="mx-auto text-4xl text-[#c5c9d4] mb-3" />
+
+              <p className="font-semibold text-[#5a432f]">
+                No audit records found
+              </p>
+
+              <p className="text-sm text-[#7f8ba5] mt-1">
+                Activities will appear here when admin actions are recorded.
+              </p>
+            </div>
+          }
+        />
+
+      </div>
+
+      {/* ================= DETAILS MODAL ================= */}
+
+      {showDetails && (
+        <div className="fixed inset-0 z-50 bg-[#1f2a4a]/45 flex items-center justify-center p-3 md:p-5">
+
+          <div className="bg-white w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl shadow-2xl">
+
+            {/* Modal Header */}
+
+            <div className="sticky top-0 z-10 bg-[#f0e5d3] px-5 py-4 flex items-center justify-between border-b border-[#e9ebf3]">
+
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-white text-[#6f533b] flex items-center justify-center">
+                  <FaHistory />
+                </div>
+
+                <div>
+                  <h3 className="text-lg font-bold text-[#5a432f]">
+                    Audit Log Details
+                  </h3>
+
+                  <p className="text-xs text-[#7f8ba5]">
+                    Read-only activity information
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={closeDetails}
+                className="w-9 h-9 rounded-lg hover:bg-white/70 text-[#5a432f] flex items-center justify-center"
+              >
+                <FaTimes />
+              </button>
+
+            </div>
+
+            {detailLoading ? (
+              <div className="py-16 text-center text-[#7f8ba5]">
+                <FaSyncAlt className="animate-spin text-2xl mx-auto mb-3" />
+                Loading audit details...
+              </div>
+            ) : selectedLog ? (
+
+              <div className="p-5 space-y-6">
+
+                {/* Basic Information */}
+
+                <div>
+                  <h4 className="font-bold text-[#5a432f] mb-3">
+                    Activity Information
+                  </h4>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                    <div className="bg-[#f5f6fb] rounded-lg p-3">
+                      <p className="text-xs text-[#7f8ba5] mb-1">
+                        User
+                      </p>
+
+                      <p className="font-semibold text-[#1f2a4a]">
+                        {selectedLog.adminName ||
+                          selectedLog.userName ||
+                          selectedLog.admin?.name ||
+                          "Unknown User"}
+                      </p>
+
+                      <p className="text-xs text-[#7f8ba5] mt-1">
+                        {selectedLog.adminEmail ||
+                          selectedLog.userEmail ||
+                          selectedLog.admin?.email ||
+                          "-"}
+                      </p>
+                    </div>
+
+                    <div className="bg-[#f5f6fb] rounded-lg p-3">
+                      <p className="text-xs text-[#7f8ba5] mb-1">
+                        Date & Time
+                      </p>
+
+                      <p className="font-semibold text-[#1f2a4a]">
+                        {formatDate(selectedLog.createdAt)}
+                      </p>
+                    </div>
+
+                    <div className="bg-[#f5f6fb] rounded-lg p-3">
+                      <p className="text-xs text-[#7f8ba5] mb-1">
+                        Module
+                      </p>
+
+                      <p className="font-semibold text-[#1f2a4a]">
+                        {selectedLog.module || "-"}
+                      </p>
+                    </div>
+
+                    <div className="bg-[#f5f6fb] rounded-lg p-3">
+                      <p className="text-xs text-[#7f8ba5] mb-1">
+                        Action
+                      </p>
+
+                      <span
+                        className={`inline-block px-3 py-1 rounded-full text-xs font-bold ${getActionColor(
+                          selectedLog.action
+                        )}`}
+                      >
+                        {selectedLog.action || "-"}
+                      </span>
+                    </div>
+
+                    <div className="bg-[#f5f6fb] rounded-lg p-3 sm:col-span-2">
+                      <p className="text-xs text-[#7f8ba5] mb-1">
+                        Description
+                      </p>
+
+                      <p className="font-medium text-[#1f2a4a]">
+                        {selectedLog.description || "-"}
+                      </p>
+                    </div>
+
+                    <div className="bg-[#f5f6fb] rounded-lg p-3">
+                      <p className="text-xs text-[#7f8ba5] mb-1 flex items-center gap-2">
+                        <FaGlobe />
+                        IP Address
+                      </p>
+
+                      <p className="font-semibold text-[#1f2a4a]">
+                        {selectedLog.ipAddress || "-"}
+                      </p>
+                    </div>
+
+                    <div className="bg-[#f5f6fb] rounded-lg p-3">
+                      <p className="text-xs text-[#7f8ba5] mb-1">
+                        User Agent
+                      </p>
+
+                      <p className="text-sm text-[#1f2a4a] break-all">
+                        {selectedLog.userAgent || "-"}
+                      </p>
+                    </div>
+
+                  </div>
+                </div>
+
+                {/* Before and After */}
+
+                <div>
+                  <h4 className="font-bold text-[#5a432f] mb-3">
+                    Before & After Changes
+                  </h4>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                    <div className="border border-red-200 rounded-xl overflow-hidden">
+
+                      <div className="bg-red-50 px-4 py-3 border-b border-red-200">
+                        <h5 className="font-bold text-red-700">
+                          Before
+                        </h5>
+
+                        <p className="text-xs text-red-500">
+                          Previous values
+                        </p>
+                      </div>
+
+                      <pre className="p-4 text-xs text-[#1f2a4a] overflow-x-auto whitespace-pre-wrap break-words max-h-80">
+                        {formatValue(selectedLog.before)}
+                      </pre>
+
+                    </div>
+
+                    <div className="border border-green-200 rounded-xl overflow-hidden">
+
+                      <div className="bg-green-50 px-4 py-3 border-b border-green-200">
+                        <h5 className="font-bold text-green-700">
+                          After
+                        </h5>
+
+                        <p className="text-xs text-green-600">
+                          Updated values
+                        </p>
+                      </div>
+
+                      <pre className="p-4 text-xs text-[#1f2a4a] overflow-x-auto whitespace-pre-wrap break-words max-h-80">
+                        {formatValue(selectedLog.after)}
+                      </pre>
+
+                    </div>
+
+                  </div>
+                </div>
+
+                {/* Additional Information */}
+
+                {selectedLog.targetId && (
+                  <div className="bg-[#f5f6fb] rounded-lg p-3">
+                    <p className="text-xs text-[#7f8ba5] mb-1">
+                      Target Record ID
+                    </p>
+
+                    <p className="text-sm font-medium text-[#1f2a4a] break-all">
+                      {String(selectedLog.targetId)}
+                    </p>
+                  </div>
+                )}
+
+                <div className="flex justify-end pt-2">
+                  <button
+                    type="button"
+                    onClick={closeDetails}
+                    className="px-6 py-2.5 rounded-lg bg-[#6f533b] text-white hover:bg-[#5a432f] font-semibold transition"
+                  >
+                    Close
+                  </button>
+                </div>
+
+              </div>
+
+            ) : (
+              <div className="p-10 text-center text-[#7f8ba5]">
+                No audit details available.
+              </div>
+            )}
+
+          </div>
+
+        </div>
+      )}
+
+    </div>
+  );
+};
+
+export default AuditLog;

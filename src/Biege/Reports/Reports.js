@@ -125,42 +125,14 @@ const REPORT_CONFIG = {
   },
 
   ai: {
-    title: "AI Analytics Report",
+    title: "Saved AI Assessments",
     endpoint: "reports/ai",
     icon: "fa-brain",
     stats: [
-      {
-        key: "totalScans",
-        label: "Total AI Scans",
-        icon: "fa-camera",
-        color: "#23965e",
-        bg: "#e4f7ed",
-        type: "number",
-      },
-      {
-        key: "conversions",
-        label: "AI Conversions",
-        icon: "fa-cart-shopping",
-        color: "#5269cb",
-        bg: "#e9edff",
-        type: "number",
-      },
-      {
-        key: "conversionRate",
-        label: "Conversion Rate",
-        icon: "fa-chart-line",
-        color: "#218cac",
-        bg: "#e1f4fb",
-        type: "percentage",
-      },
-      {
-        key: "aiRevenue",
-        label: "AI-led Revenue",
-        icon: "fa-indian-rupee-sign",
-        color: "#b7791f",
-        bg: "#fff3d6",
-        type: "currency",
-      },
+      { key: "totalScans", label: "Skin assessments", icon: "fa-camera", color: "#23965e", bg: "#e4f7ed", type: "number" },
+      { key: "totalLookSessions", label: "Makeup assessments", icon: "fa-palette", color: "#5269cb", bg: "#e9edff", type: "number" },
+      { key: "totalFeedback", label: "With feedback", icon: "fa-comment", color: "#218cac", bg: "#e1f4fb", type: "number" },
+      { key: "flaggedScans", label: "Flagged", icon: "fa-flag", color: "#b7791f", bg: "#fff3d6", type: "number" },
     ],
   },
 

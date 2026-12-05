@@ -1,8 +1,11 @@
 import { render, screen } from "@testing-library/react";
 import App from "./App";
 
-test("renders learn react link", () => {
+jest.mock("./AxiosServices/apiCall", () => ({
+  makeApiRequest: jest.fn().mockResolvedValue({ status: false }),
+}));
+
+test("shows the admin sign-in form", async () => {
   render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+  expect(await screen.findByPlaceholderText("Enter your password")).toBeInTheDocument();
 });

@@ -107,6 +107,9 @@ const validationSchema = Yup.object({
         module: Yup.string().required("Module is required."),
         view: Yup.boolean(),
         edit: Yup.boolean(),
+        create: Yup.boolean(),
+        delete: Yup.boolean(),
+        export: Yup.boolean(),
       })
     )
     .test(
@@ -143,6 +146,9 @@ const mapAdminToForm = (admin, modules) => {
         module,
         view: Boolean(savedPermission?.view || edit),
         edit,
+        create: savedPermission?.create === true,
+        delete: savedPermission?.delete === true,
+        export: savedPermission?.export === true,
       };
     }),
   };
@@ -282,10 +288,12 @@ function EditSubAdmin() {
               module: permission.module,
               view: Boolean(permission.view || permission.edit),
               edit: Boolean(permission.edit),
+              create: permission.create === true,
+              delete: permission.delete === true,
+              export: permission.export === true,
             })),
         };
 
-        console.log("UPDATE SUBADMIN PAYLOAD:", payload);
 
         const response = await makeApiRequest({
           url: `/update-admin/${adminId}`,
@@ -333,36 +341,14 @@ function EditSubAdmin() {
 
   // Handle View/Edit permission changes
   const handlePermissionChange = (module, type, checked) => {
-    const permissions = [...formik.values.permissions];
-
-    const existingIndex = permissions.findIndex(
-      (permission) => permission.module === module
-    );
-
-    if (existingIndex === -1) {
-      permissions.push({
-        module,
-        view: type === "edit" ? checked : checked,
-        edit: type === "edit" ? checked : false,
-      });
-    } else {
-      const updatedPermission = {
-        ...permissions[existingIndex],
-        [type]: checked,
-      };
-
-      // Edit selected -> View automatically selected
-      if (type === "edit" && checked) {
-        updatedPermission.view = true;
-      }
-
-      // View unselected -> Edit automatically unselected
-      if (type === "view" && !checked) {
-        updatedPermission.edit = false;
-      }
-
-      permissions[existingIndex] = updatedPermission;
+    const permissions = formik.values.permissions.filter((item) => item.module !== module);
+    const previous = formik.values.permissions.find((item) => item.module === module);
+    const updated = { ...previous, module, [type]: checked };
+    if (checked) updated.view = true;
+    if (type === "view" && !checked) {
+      Object.assign(updated, { create: false, edit: false, delete: false, export: false });
     }
+    permissions.push(updated);
 
     formik.setFieldValue("permissions", permissions);
     formik.setFieldTouched("permissions", true, false);
@@ -538,6 +524,9 @@ function EditSubAdmin() {
                             <th className="text-center py-3" style={{ width: "120px" }}>
                               Edit
                             </th>
+                            <th className="text-center">Create</th>
+                            <th className="text-center">Delete</th>
+                            <th className="text-center">Export</th>
                           </tr>
                         </thead>
 
@@ -588,12 +577,24 @@ function EditSubAdmin() {
                                       disabled={saving}
                                     />
                                   </td>
+                                  {["create", "delete", "export"].map((action) => (
+                                    <td key={action} className="text-center">
+                                      <input
+                                        type="checkbox"
+                                        className="form-check-input"
+                                        aria-label={`${module} ${action} permission`}
+                                        checked={permission?.[action] === true}
+                                        disabled={saving}
+                                        onChange={(event) => handlePermissionChange(module, action, event.target.checked)}
+                                      />
+                                    </td>
+                                  ))}
                                 </tr>
                               );
                             })
                           ) : (
                             <tr>
-                              <td colSpan="3" className="text-center py-3">
+                              <td colSpan="6" className="text-center py-3">
                                 No modules available.
                               </td>
                             </tr>

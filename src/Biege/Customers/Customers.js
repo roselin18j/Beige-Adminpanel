@@ -727,6 +727,20 @@ const Customers = () => {
         />
       </div>
 
+      {profile.privacyRequests?.length > 0 && (
+        <section className="rounded-xl border border-[#e9ebf3] p-4">
+          <h3 className="mb-2 font-semibold">Privacy requests</h3>
+          <ul className="space-y-2 text-sm">
+            {profile.privacyRequests.map((request) => (
+              <li key={request._id}>
+                {request.type === "DELETE" ? "Account deletion" : "Data export"}
+                {" · "}{request.status.toLowerCase()}{" · "}{new Date(request.createdAt).toLocaleDateString()}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <div className="rounded-xl border border-[#e9ebf3] p-4">
         <h3 className="mb-4 font-semibold text-[#5a432f]">
           Customer Information

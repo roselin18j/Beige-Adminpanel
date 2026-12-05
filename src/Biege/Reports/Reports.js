@@ -6,7 +6,7 @@ import * as XLSX from "xlsx";
 const REPORT_CONFIG = {
   sales: {
     title: "Sales Report",
-    endpoint: "sales",
+    endpoint: "reports/sales",
     icon: "fa-chart-line",
     stats: [
       {
@@ -46,7 +46,7 @@ const REPORT_CONFIG = {
 
   products: {
     title: "Products Report",
-    endpoint: "products",
+    endpoint: "reports/products",
     icon: "fa-box",
     stats: [
       {
@@ -86,7 +86,7 @@ const REPORT_CONFIG = {
 
   customers: {
     title: "Customers Report",
-    endpoint: "customers",
+    endpoint: "reports/customers",
     icon: "fa-users",
     stats: [
       {
@@ -126,7 +126,7 @@ const REPORT_CONFIG = {
 
   ai: {
     title: "AI Analytics Report",
-    endpoint: "ai",
+    endpoint: "reports/ai",
     icon: "fa-brain",
     stats: [
       {
@@ -166,7 +166,7 @@ const REPORT_CONFIG = {
 
   marketing: {
     title: "Marketing Report",
-    endpoint: "marketing",
+    endpoint: "reports/marketing",
     icon: "fa-bullhorn",
     stats: [
       {
@@ -206,7 +206,7 @@ const REPORT_CONFIG = {
 
   gst: {
     title: "GST Report",
-    endpoint: "gst",
+    endpoint: "reports/gst",
     icon: "fa-file-invoice",
     stats: [
       {

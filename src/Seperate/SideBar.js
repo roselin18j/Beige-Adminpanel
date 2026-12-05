@@ -69,6 +69,7 @@ import ContentManagement from "../Biege/ContentMangement/ContentManagement";
 import NotificationManagement from "../Biege/Notifications/NotificationManagement";
 import Reports from "../Biege/Reports/Reports";
 import Settings from "../Biege/Settings/Settings";
+import ShadeLibrary from "../Biege/Shades/ShadeLibrary";
 import Auditlog from "../Biege/AuditLog/AuditLog";
 
 
@@ -167,6 +168,8 @@ function SideBar() {
 
   // Module permissions
   const [allowedModules, setAllowedModules] = useState([]);
+  const [modulePermissions, setModulePermissions] = useState([]);
+  const [role, setRole] = useState("");
   const [loadingPermissions, setLoadingPermissions] = useState(true);
 
   useEffect(() => {
@@ -182,6 +185,8 @@ function SideBar() {
 
         if (responseBody?.success) {
           setAllowedModules(responseBody.data?.modules || []);
+          setModulePermissions(responseBody.data?.permissions || []);
+          setRole(responseBody.data?.role || "");
         } else {
           setAllowedModules([]);
         }
@@ -200,6 +205,9 @@ function SideBar() {
   const hasModuleAccess = (module) => {
     return allowedModules.includes(module);
   };
+
+  const canEdit = (module) => role === "SUPER_ADMIN" ||
+    modulePermissions.some((permission) => permission.module === module && permission.edit);
 
   const logOut = async () => {
     try {
@@ -257,7 +265,7 @@ function SideBar() {
     {
       label: "Dashboard",
       to: "/dashboard",
-      module: null,
+      module: "DASHBOARD",
       active: pathname === "/dashboard",
     },
     {
@@ -337,6 +345,12 @@ function SideBar() {
       to: "/content-management",
       module: "CMS",
       active: pathname === "/content-management",
+    },
+    {
+      label: "Shades",
+      to: "/shades",
+      module: "SHADES",
+      active: pathname === "/shades",
     },
     {
       label: "Notifications",
@@ -423,7 +437,6 @@ function SideBar() {
         <nav>
           <ul className="m-0 flex list-none flex-col gap-[7px] p-0">
             {menuItems.map((item) => {
-              // Dashboard is always visible, others need module access
               if (
                 item.module &&
                 (loadingPermissions || !hasModuleAccess(item.module))
@@ -466,7 +479,13 @@ function SideBar() {
       <main className="min-h-screen pt-14 lg:ml-[220px] lg:pt-0">
         <Routes>
           {/* Dashboard */}
-          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/dashboard" element={
+            loadingPermissions ? <p className="p-4">Loading workspace…</p>
+              : hasModuleAccess("DASHBOARD") ? <Dashboard />
+                : menuItems.some(({ module }) => hasModuleAccess(module))
+                  ? <Navigate to={menuItems.find(({ module }) => hasModuleAccess(module)).to} replace />
+                  : <p className="p-4">No workspace modules are assigned to this account.</p>
+          } />
 
           {/* Sub admin */}
           <Route path="/add-subadmin" element={<AddSubadmin />} />
@@ -672,6 +691,7 @@ function SideBar() {
 
           <Route path="/content-management" element={<ContentManagement />} />
 
+          <Route path="/shades" element={<ShadeLibrary canEdit={canEdit("SHADES")} />} />
           <Route path="/notifications" element={<NotificationManagement />} />
           <Route path="/reports" element={<Reports />} />
           <Route path="/settings" element={<Settings />} />

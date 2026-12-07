@@ -1,6 +1,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import DataTable from "react-data-table-component";
+import BulkOrderActions from "./BulkOrderActions";
 import { toast } from "react-toastify";
 import {
   FaEye,
@@ -294,6 +295,8 @@ const AddressBlock = ({ title, address }) => (
 const OrdersList = () => {
   const [orders, setOrders] = useState([]);
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const [bulkSelected, setBulkSelected] = useState([]);
+  const [clearBulk, setClearBulk] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -1746,9 +1749,18 @@ const OrdersList = () => {
             </span>
           </div>
 
+          <BulkOrderActions selected={bulkSelected} onDone={() => {
+            setBulkSelected([]);
+            setClearBulk((value) => !value);
+            fetchOrders();
+          }} />
+
           <DataTable
             columns={columns}
             data={orders}
+            selectableRows
+            onSelectedRowsChange={({ selectedRows }) => setBulkSelected(selectedRows)}
+            clearSelectedRows={clearBulk}
             progressPending={loading}
             pagination
             paginationServer

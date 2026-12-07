@@ -9,7 +9,9 @@ import {
   faPlus,
   faRotate,
   faUsers,
+  faShieldHalved,
 } from "@fortawesome/free-solid-svg-icons";
+import StaffSecurityPanel from "./StaffSecurityPanel";
 import { toast } from "react-toastify";
 import { makeApiRequest } from "../../AxiosServices/apiCall";
 
@@ -28,6 +30,7 @@ function ViewSubAdmin() {
   const [admins, setAdmins] = useState([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+  const [securityFor, setSecurityFor] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
 
   const fetchAdmins = useCallback(async () => {
@@ -179,8 +182,8 @@ function ViewSubAdmin() {
       },
       {
         name: "ACTIONS",
-        width: "155px",
-        minWidth: "155px",
+        width: "205px",
+        minWidth: "205px",
         cell: (row) => (
           <div className="flex w-full flex-row items-center justify-start gap-2.5 whitespace-nowrap">
             <button
@@ -191,6 +194,16 @@ function ViewSubAdmin() {
               className="inline-flex h-[38px] w-[38px] min-w-[38px] shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-[#6f533b] bg-[#f0e5d3] p-0 text-[#5a432f] transition hover:bg-[#6f533b] hover:text-white"
             >
               <FontAwesomeIcon icon={faPenToSquare} />
+            </button>
+
+            <button
+              type="button"
+              title="Sessions and password"
+              aria-label={`Sessions and password for ${row.name || "sub-admin"}`}
+              onClick={() => setSecurityFor(row)}
+              className="inline-flex h-[38px] w-[38px] min-w-[38px] shrink-0 cursor-pointer items-center justify-center rounded-[10px] border border-[#6f533b] bg-white p-0 text-[#5a432f] transition hover:bg-[#6f533b] hover:text-white"
+            >
+              <FontAwesomeIcon icon={faShieldHalved} />
             </button>
 
             <button
@@ -391,6 +404,8 @@ function ViewSubAdmin() {
           />
         </div>
       </div>
+
+      {securityFor && <StaffSecurityPanel staff={securityFor} onClose={() => setSecurityFor(null)} />}
 
       <p className="mb-0 mt-[18px] text-right text-[11px] text-[#7f8ba5]">
         Sub Admin Management

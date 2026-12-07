@@ -70,6 +70,7 @@ const dashboardCards = [
 ];
 
 const number = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
+const percent = { format: (value) => `${value.toLocaleString("en-IN", { maximumFractionDigits: 1 })}%` };
 const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 });
 const day = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeZone: "Asia/Kolkata" });
 const dateLabel = (value) => day.format(new Date(`${value}T00:00:00+05:30`));
@@ -79,8 +80,10 @@ const kpis = [
   ["orders", "Orders", number],
   ["averageOrderValue", "Average paid order", rupees],
   ["newCustomers", "New customers", number],
-  ["skinScans", "Saved SkinAI assessments", number],
-  ["makeupScans", "Saved LookAI assessments", number],
+  ["skinScans", "SkinAI scans", number],
+  ["makeupScans", "LookAI scans", number],
+  ["scanToCart", "Saved assessment to bag", percent],
+  ["scanToPurchase", "Saved assessment to paid order", percent],
 ];
 
 const actions = [
@@ -216,7 +219,7 @@ export default function Dashboard() {
             <Trend title="Paid revenue by day" rows={charts.revenue} format={rupees} dates />
             <Trend title="Orders by status" rows={charts.orders} />
             <Trend title="Top products by units sold" rows={charts.products} />
-            <Trend title="Saved AI assessments by day" rows={charts.scans} dates />
+            <Trend title="AI scans by day" rows={charts.scans} dates />
           </div>
           {visibleCards.length > 0 && (
             <section>

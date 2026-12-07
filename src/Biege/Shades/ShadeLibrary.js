@@ -5,7 +5,7 @@ const defaultProfile = { hex: "#A87347", undertone: "neutral", finish: "satin", 
 const undertones = ["warm", "cool", "neutral", "olive"];
 const finishes = ["matte", "dewy", "satin", "shimmer"];
 
-function ShadeForm({ shade, onSave, onCancel }) {
+function ShadeForm({ shade, families, onSave, onCancel }) {
   const [profile, setProfile] = useState(shade.shadeProfile || defaultProfile);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -70,6 +70,12 @@ function ShadeForm({ shade, onSave, onCancel }) {
           <label className="col-sm-3">Monk depth (1–10)
             <input name="depth" type="number" min="1" max="10" required className="form-control" value={profile.depth} onChange={update} />
           </label>
+          <label className="col-sm-6">Colour family
+            <select name="colorFamily" className="form-select text-capitalize" value={profile.colorFamily || ""} onChange={update}>
+              <option value="">Unspecified</option>
+              {families.map((name) => <option key={name}>{name}</option>)}
+            </select>
+          </label>
           <label className="col-sm-6">Swatch image URL
             <input name="swatchUrl" type="url" className="form-control" value={profile.swatchUrl || ""} onChange={update} />
           </label>
@@ -89,6 +95,7 @@ function ShadeForm({ shade, onSave, onCancel }) {
 
 export default function ShadeLibrary({ canEdit }) {
   const [shades, setShades] = useState(null);
+  const [families, setFamilies] = useState([]);
   const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -96,7 +103,7 @@ export default function ShadeLibrary({ canEdit }) {
   useEffect(() => {
     let active = true;
     makeApiRequest({ url: "shades", method: "GET" }).then((result) => {
-      if (active) setShades(result.shades);
+      if (active) { setShades(result.shades); setFamilies(result.families || []); }
     }).catch((err) => {
       if (active) setError(err.response?.data?.message || "Unable to load shades.");
     });
@@ -121,7 +128,7 @@ export default function ShadeLibrary({ canEdit }) {
       {notice && <p role="status" className="text-success">{notice}</p>}
       {!shades && !error && <p role="status">Loading shades…</p>}
       {shades?.length === 0 && <p>Create a shade variant on a beauty product to add its swatch.</p>}
-      {editing && canEdit && <ShadeForm key={editing._id} shade={editing} onSave={save} onCancel={() => setEditingId(null)} />}
+      {editing && canEdit && <ShadeForm key={editing._id} shade={editing} families={families} onSave={save} onCancel={() => setEditingId(null)} />}
       <div className="row g-3">
         {sorted.map((shade) => {
           const profile = shade.shadeProfile;

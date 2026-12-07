@@ -69,6 +69,16 @@ import ContentManagement from "../Biege/ContentMangement/ContentManagement";
 import NotificationManagement from "../Biege/Notifications/NotificationManagement";
 import Reports from "../Biege/Reports/Reports";
 import Settings from "../Biege/Settings/Settings";
+import ConcernLibrary from "../Biege/AIStudio/ConcernLibrary";
+import CaptureSettings from "../Biege/AIStudio/CaptureSettings";
+import QuestionBank from "../Biege/AIStudio/QuestionBank";
+import RoutineTemplates from "../Biege/AIStudio/RoutineTemplates";
+import SkinTypes from "../Biege/AIStudio/SkinTypes";
+import SkinAITexts from "../Biege/AIStudio/SkinAITexts";
+import AIUsage from "../Biege/AIStudio/AIUsage";
+import ScanLogs from "../Biege/AIStudio/ScanLogs";
+import AISafetyRules from "../Biege/LookAI/AISafetyRules";
+import LookCategorySettings from "../Biege/LookAI/LookCategorySettings";
 import LookRecipeBuilder from "../Biege/LookAI/LookRecipeBuilder";
 import ShadeLibrary from "../Biege/Shades/ShadeLibrary";
 import Auditlog from "../Biege/AuditLog/AuditLog";
@@ -346,6 +356,72 @@ function SideBar() {
       to: "/content-management",
       module: "CMS",
       active: pathname === "/content-management",
+    },
+    {
+      label: "SkinAI concerns",
+      to: "/skin-ai-concerns",
+      module: "SKIN_AI",
+      active: pathname === "/skin-ai-concerns",
+    },
+    {
+      label: "Skin types",
+      to: "/skin-ai-types",
+      module: "SKIN_AI",
+      active: pathname === "/skin-ai-types",
+    },
+    {
+      label: "SkinAI routines",
+      to: "/skin-ai-routines",
+      module: "SKIN_AI",
+      active: pathname === "/skin-ai-routines",
+    },
+    {
+      label: "SkinAI questions",
+      to: "/skin-ai-questions",
+      module: "SKIN_AI",
+      active: pathname === "/skin-ai-questions",
+    },
+    {
+      label: "SkinAI capture",
+      to: "/skin-ai-capture",
+      module: "SKIN_AI",
+      active: pathname === "/skin-ai-capture",
+    },
+    {
+      label: "SkinAI settings",
+      to: "/skin-ai-settings",
+      module: "SKIN_AI",
+      active: pathname === "/skin-ai-settings",
+    },
+    {
+      label: "AI usage and metrics",
+      to: "/ai-usage",
+      module: "AI_SCAN_LOGS",
+      active: pathname === "/ai-usage",
+    },
+    {
+      label: "AI scan logs",
+      to: "/ai-scan-logs",
+      module: "AI_SCAN_LOGS",
+      active: pathname === "/ai-scan-logs",
+    },
+    {
+      label: "AI safety rules",
+      to: "/ai-safety-rules",
+      module: "AI_SAFETY",
+      active: pathname === "/ai-safety-rules",
+    },
+    {
+      label: "LookAI questions",
+      to: "/look-ai-questions",
+      module: "LOOK_AI",
+      active: pathname === "/look-ai-questions",
+    },
+    {
+      label: "LookAI categories",
+      to: "/look-categories",
+      module: "LOOK_AI",
+      active: pathname === "/look-categories",
     },
     {
       label: "Look recipes",
@@ -698,8 +774,22 @@ function SideBar() {
 
           <Route path="/content-management" element={<ContentManagement />} />
 
+          <Route path="/skin-ai-concerns" element={<ConcernLibrary canCreate={hasPermission("SKIN_AI", "create")}
+            canEdit={hasPermission("SKIN_AI", "edit")} canDelete={hasPermission("SKIN_AI", "delete")} />} />
+          <Route path="/skin-ai-types" element={<SkinTypes canEdit={hasPermission("SKIN_AI", "edit")} />} />
+          <Route path="/skin-ai-routines" element={<RoutineTemplates canEdit={hasPermission("SKIN_AI", "edit")} />} />
+          <Route path="/skin-ai-questions" element={<QuestionBank key="skin" module="skin" canEdit={hasPermission("SKIN_AI", "edit")} />} />
+          <Route path="/look-ai-questions" element={<QuestionBank key="look" module="look" canEdit={hasPermission("LOOK_AI", "edit")} />} />
+          <Route path="/skin-ai-capture" element={<CaptureSettings canEdit={hasPermission("SKIN_AI", "edit")} />} />
+          <Route path="/skin-ai-settings" element={<SkinAITexts canEdit={hasPermission("SKIN_AI", "edit")} />} />
+          <Route path="/ai-usage" element={<AIUsage canManage={role === "SUPER_ADMIN"} />} />
+          <Route path="/ai-scan-logs" element={<ScanLogs canEdit={hasPermission("AI_SCAN_LOGS", "edit")}
+            canManage={role === "SUPER_ADMIN"} canExport={hasPermission("AI_SCAN_LOGS", "export")} />} />
+          <Route path="/ai-safety-rules" element={<AISafetyRules canEdit={hasPermission("AI_SAFETY", "edit")} canReplay={hasPermission("AI_SCAN_LOGS", "view")} />} />
+          <Route path="/look-categories" element={<LookCategorySettings canEdit={hasPermission("LOOK_AI", "edit")} />} />
           <Route path="/look-recipes" element={<LookRecipeBuilder
             canCreate={hasPermission("LOOK_AI", "create")} canEdit={hasPermission("LOOK_AI", "edit")}
+            canDelete={hasPermission("LOOK_AI", "delete")}
           />} />
           <Route path="/shades" element={<ShadeLibrary canEdit={hasPermission("SHADES", "edit")} />} />
           <Route path="/notifications" element={<NotificationManagement />} />

@@ -1,3 +1,4 @@
+import useSkinTagOptions from "./useSkinTagOptions";
 
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -7,8 +8,6 @@ import { makeApiRequest } from "../../../AxiosServices/apiCall.js";
 import AIRecommendations from "./AIRecommendations.js";
 
 import {
-  skinTypeOptions,
-  concernOptions,
   contraindicationOptions,
   routineStepOptions,
   timeOfUseOptions,
@@ -41,6 +40,7 @@ const ProductAiTags = () => {
   const [selectedTag, setSelectedTag] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const [showView, setShowView] = useState(false);
+  const tags = useSkinTagOptions(form, showForm && aiMode === "SKIN_CARE");
 
   // AI Recommendation States
   const [recommendationProductId, setRecommendationProductId] =
@@ -524,7 +524,8 @@ const ProductAiTags = () => {
   const renderCheckboxOptions = (
     options,
     selectedValues,
-    onChange
+    onChange,
+    labelFor = formatLabel
   ) => {
     return (
       <div className="d-flex flex-wrap gap-3">
@@ -544,7 +545,7 @@ const ProductAiTags = () => {
               className="form-check-label"
               htmlFor={`${option}-${onChange.name}`}
             >
-              {formatLabel(option)}
+              {labelFor(option)}
             </label>
           </div>
         ))}
@@ -780,14 +781,15 @@ const ProductAiTags = () => {
                     </label>
 
                     {renderCheckboxOptions(
-                      skinTypeOptions,
+                      tags.skinTypes,
                       form.skinTypes,
                       (value, checked) =>
                         handleMultiSelect(
                           "skinTypes",
                           value,
                           checked
-                        )
+                        ),
+                      tags.typeLabel
                     )}
                   </div>
 
@@ -796,7 +798,7 @@ const ProductAiTags = () => {
                       Skin Concerns and Strength
                     </label>
 
-                    {concernOptions.map((concern) => {
+                    {tags.concerns.map((concern) => {
                       const selectedConcern =
                         form.concerns.find(
                           (item) => item.name === concern
@@ -826,7 +828,7 @@ const ProductAiTags = () => {
                                 className="form-check-label"
                                 htmlFor={`concern-${concern}`}
                               >
-                                {formatLabel(concern)}
+                                {tags.concernLabel(concern)}
                               </label>
                             </div>
                           </div>

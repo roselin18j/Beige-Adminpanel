@@ -358,11 +358,9 @@ function ViewReturns() {
   const getWarehouses = async () => {
     try {
       const response = await makeApiRequest({
-        url: "warehouse/get-warehouses",
+        url: "return-restock-warehouses",
         method: "GET",
       });
-
-      console.log("get-warehouses", response);
 
       const payload = getPayload(response);
 
@@ -2177,8 +2175,7 @@ function ViewReturns() {
                 </label>
 
                 <p className="mt-2 text-xs text-[#7f8ba5]">
-                  Only products inspected and approved as sellable should be
-                  added back to inventory.
+                  Restocking puts sellable items back into their original unexpired batches. Select the warehouse that holds those batches.
                 </p>
 
                 {receiveValues.restock && (
@@ -2205,7 +2202,7 @@ function ViewReturns() {
                           key={warehouse._id}
                           value={warehouse._id}
                         >
-                          {warehouse.name} ({warehouse.code})
+                          {warehouse.warehouseName} ({warehouse.warehouseCode})
                         </option>
                       ))}
                     </select>

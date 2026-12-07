@@ -21,6 +21,8 @@ import { makeApiRequest } from "../../AxiosServices/apiCall";
 
 
 
+const purchaseSources = { DIRECT: "Direct", SKIN_AI: "SkinAI", LOOK_AI: "LookAI", MIXED: "SkinAI and LookAI" };
+
 const formatDate = (date) => {
   if (!date) return "-";
 
@@ -303,6 +305,7 @@ const OrdersList = () => {
   const [status, setStatus] = useState("");
   const [paymentStatus, setPaymentStatus] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("");
+  const [purchaseSource, setPurchaseSource] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
 
@@ -336,6 +339,7 @@ const OrdersList = () => {
       if (status) params.append("status", status);
       if (paymentStatus) params.append("paymentStatus", paymentStatus);
       if (paymentMethod) params.append("paymentMethod", paymentMethod);
+      if (purchaseSource) params.append("purchaseSource", purchaseSource);
       if (startDate) params.append("startDate", startDate);
       if (endDate) params.append("endDate", endDate);
 
@@ -405,6 +409,7 @@ const OrdersList = () => {
     status,
     paymentStatus,
     paymentMethod,
+    purchaseSource,
     startDate,
     endDate,
   ]);
@@ -623,6 +628,7 @@ const OrdersList = () => {
       "Order Status",
       "Payment Status",
       "Payment Method",
+      "Purchase Source",
       "Amount",
     ];
 
@@ -635,11 +641,15 @@ const OrdersList = () => {
       getStatus(order),
       getPaymentStatus(order),
       getPaymentMethod(order),
+      purchaseSources[order.purchaseSource || "DIRECT"],
       getOrderTotal(order),
     ]);
 
-    const escapeCSV = (value) =>
-      `"${String(value ?? "").replace(/"/g, '""')}"`;
+    const escapeCSV = (value) => {
+      const text = String(value ?? "");
+      const safe = typeof value === "string" && /^[\s]*[=+@-]/.test(text) ? "'" + text : text;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
 
     const csv = [
       headers.map(escapeCSV).join(","),
@@ -721,7 +731,9 @@ const OrdersList = () => {
       {
         name: "Order Status",
         minWidth: "130px",
-        cell: (row) => <StatusBadge status={getStatus(row)} />,
+        cell: (row) => (
+          <StatusBadge status={row.stockStatus === "REVIEW" ? "Stock review" : getStatus(row)} />
+        ),
       },
       {
         name: "Payment",
@@ -729,6 +741,11 @@ const OrdersList = () => {
         cell: (row) => (
           <StatusBadge status={getPaymentStatus(row)} />
         ),
+      },
+      {
+        name: "Source",
+        minWidth: "120px",
+        cell: (row) => purchaseSources[row.purchaseSource || "DIRECT"],
       },
       {
         name: "Action",
@@ -894,6 +911,11 @@ const OrdersList = () => {
             <>
               {/* ORDER ACTIONS */}
               <SectionCard title="Order Actions">
+                {selectedOrder.stockStatus === "REVIEW" && (
+                  <p className="mb-3 text-sm text-amber-800">
+                    Payment was received. Replenish the required stock, then allocate it to this order.
+                  </p>
+                )}
                 <div className="flex flex-wrap gap-2">
                   {getStatus(selectedOrder) === "PENDING" && (
                     <button
@@ -902,7 +924,7 @@ const OrdersList = () => {
                       onClick={handleConfirmOrder}
                       className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
                     >
-                      Confirm Order
+                      {selectedOrder.stockStatus === "REVIEW" ? "Allocate Stock" : "Confirm Order"}
                     </button>
                   )}
 
@@ -1104,7 +1126,7 @@ const OrdersList = () => {
                   />
                   <DetailRow
                     label="Source"
-                    value={selectedOrder?.source || "WEBSITE"}
+                    value={purchaseSources[selectedOrder?.purchaseSource || "DIRECT"]}
                   />
                 </SectionCard>
               </div>
@@ -1568,6 +1590,19 @@ const OrdersList = () => {
             </select>
 
             <select
+              aria-label="Purchase source"
+              value={purchaseSource}
+              onChange={(event) => {
+                setPurchaseSource(event.target.value);
+                setPage(1);
+              }}
+              className="rounded-lg border border-[#d9cdbc] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#8b765b]"
+            >
+              <option value="">All sources</option>
+              {Object.entries(purchaseSources).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+            </select>
+
+            <select
               value={paymentMethod}
               onChange={(event) => {
                 setPaymentMethod(event.target.value);
@@ -1623,6 +1658,7 @@ const OrdersList = () => {
                   setStatus("");
                   setPaymentStatus("");
                   setPaymentMethod("");
+                  setPurchaseSource("");
                   setStartDate("");
                   setEndDate("");
                   setPage(1);

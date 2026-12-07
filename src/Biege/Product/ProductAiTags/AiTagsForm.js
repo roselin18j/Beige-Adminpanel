@@ -1,9 +1,8 @@
+import useSkinTagOptions from "./useSkinTagOptions";
 
 import React from "react";
 
 import {
-  skinTypeOptions,
-  concernOptions,
   contraindicationOptions,
   routineStepOptions,
   timeOfUseOptions,
@@ -32,11 +31,14 @@ const AiTagsForm = ({
   handleConcernCheckbox,
   handleCancel,
 }) => {
+  const tags = useSkinTagOptions(form, showForm && aiMode === "SKIN_CARE");
+
   // Render common checkbox options
   const renderCheckboxOptions = (
     options,
     selectedValues = [],
-    onChange
+    onChange,
+    labelFor = formatLabel
   ) => {
     return (
       <div className="d-flex flex-wrap gap-3">
@@ -56,7 +58,7 @@ const AiTagsForm = ({
               className="form-check-label"
               htmlFor={`${option}-${onChange.name}`}
             >
-              {formatLabel(option)}
+              {labelFor(option)}
             </label>
           </div>
         ))}
@@ -150,14 +152,15 @@ const AiTagsForm = ({
                 </label>
 
                 {renderCheckboxOptions(
-                  skinTypeOptions,
+                  tags.skinTypes,
                   form.skinTypes,
                   (value, checked) =>
                     handleMultiSelect(
                       "skinTypes",
                       value,
                       checked
-                    )
+                    ),
+                  tags.typeLabel
                 )}
               </div>
 
@@ -167,7 +170,7 @@ const AiTagsForm = ({
                   Skin Concerns and Strength
                 </label>
 
-                {concernOptions.map((concern) => {
+                {tags.concerns.map((concern) => {
                   const selectedConcern = form.concerns.find(
                     (item) => item.name === concern
                   );
@@ -196,7 +199,7 @@ const AiTagsForm = ({
                             className="form-check-label"
                             htmlFor={`concern-${concern}`}
                           >
-                            {formatLabel(concern)}
+                            {tags.concernLabel(concern)}
                           </label>
                         </div>
                       </div>

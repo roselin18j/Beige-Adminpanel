@@ -125,7 +125,7 @@ const REPORT_CONFIG = {
   },
 
   ai: {
-    title: "Saved AI Assessments",
+    title: "AI Scans and Saved Assessment Conversion",
     endpoint: "reports/ai",
     icon: "fa-brain",
     stats: [
@@ -133,6 +133,8 @@ const REPORT_CONFIG = {
       { key: "totalLookSessions", label: "Makeup assessments", icon: "fa-palette", color: "#5269cb", bg: "#e9edff", type: "number" },
       { key: "totalFeedback", label: "With feedback", icon: "fa-comment", color: "#218cac", bg: "#e1f4fb", type: "number" },
       { key: "flaggedScans", label: "Flagged", icon: "fa-flag", color: "#b7791f", bg: "#fff3d6", type: "number" },
+      { key: "scanToCart", label: "Saved assessment to bag", icon: "fa-cart-shopping", color: "#5269cb", bg: "#e9edff", type: "percentage" },
+      { key: "scanToPurchase", label: "Saved assessment to paid order", icon: "fa-receipt", color: "#23965e", bg: "#e4f7ed", type: "percentage" },
     ],
   },
 

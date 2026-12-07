@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { useNavigate } from "react-router-dom";
+import RolePresetPicker from "./RolePresetPicker";
 import { makeApiRequest } from "../../AxiosServices/apiCall";
 import { toast } from "react-toastify";
 
@@ -139,6 +140,7 @@ function AddSubadmin() {
       name: "",
       email: "",
       status: "ACTIVE",
+      roleName: "",
       permissions: [],
     },
 
@@ -168,6 +170,7 @@ function AddSubadmin() {
             name: values.name.trim(),
             email: values.email.trim().toLowerCase(),
             status: values.status,
+            roleName: values.roleName,
             permissions,
           },
         });
@@ -331,6 +334,11 @@ function AddSubadmin() {
                   </div>
                 )}
               </div>
+
+              <RolePresetPicker value={formik.values.roleName} onApply={(roleName, permissions) => {
+                formik.setFieldValue("roleName", roleName);
+                if (permissions) formik.setFieldValue("permissions", permissions);
+              }} />
 
               {/* Module Permissions */}
               <div className="col-12">

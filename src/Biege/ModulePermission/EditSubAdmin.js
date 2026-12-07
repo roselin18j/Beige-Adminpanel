@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import RolePresetPicker from "./RolePresetPicker";
 import { makeApiRequest } from "../../AxiosServices/apiCall";
 import { toast } from "react-toastify";
 
@@ -11,6 +12,7 @@ const getEmptyValues = () => ({
   name: "",
   email: "",
   status: "ACTIVE",
+  roleName: "",
   permissions: [],
 });
 
@@ -133,6 +135,7 @@ const mapAdminToForm = (admin, modules) => {
     name: admin.name || "",
     email: admin.email || "",
     status: admin.status || "ACTIVE",
+    roleName: admin.roleName || "",
 
     permissions: modules.map((module) => {
 
@@ -278,6 +281,7 @@ function EditSubAdmin() {
           name: values.name.trim(),
           email: values.email.trim().toLowerCase(),
           status: values.status,
+          roleName: values.roleName,
 
           permissions: values.permissions
             .filter(
@@ -500,6 +504,15 @@ function EditSubAdmin() {
                       </div>
                     )}
                   </div>
+
+                  <RolePresetPicker value={formik.values.roleName} onApply={(roleName, preset) => {
+                    formik.setFieldValue("roleName", roleName);
+                    if (!preset) return;
+                    // The edit grid lists every module; modules outside the role are cleared.
+                    formik.setFieldValue("permissions", formik.values.permissions.map(({ module }) =>
+                      preset.find((permission) => permission.module === module)
+                        || { module, view: false, create: false, edit: false, delete: false, export: false }));
+                  }} />
 
                   {/* Module Permissions */}
                   <div className="col-12">

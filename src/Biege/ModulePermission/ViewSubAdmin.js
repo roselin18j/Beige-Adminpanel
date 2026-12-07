@@ -15,6 +15,11 @@ import StaffSecurityPanel from "./StaffSecurityPanel";
 import { toast } from "react-toastify";
 import { makeApiRequest } from "../../AxiosServices/apiCall";
 
+const ROLE_LABELS = {
+  CATALOG_MANAGER: "Catalog Manager", ORDER_MANAGER: "Order Manager", SUPPORT: "Support",
+  AI_MANAGER: "AI Manager", DERMATOLOGIST: "Dermatologist",
+};
+
 /* Theme colours (used by the DataTable customStyles, which can't take classes) */
 const theme = {
   headBg: "#f0e5d3",
@@ -179,6 +184,16 @@ function ViewSubAdmin() {
             </span>
           );
         },
+      },
+      {
+        name: "ROLE",
+        minWidth: "150px",
+        cell: (row) => (
+          <span className="text-[13px] text-[#1f2a4a]">
+            {ROLE_LABELS[row.roleName] || "Custom"}
+            {row.roleName && row.roleCustomised ? <span className="block text-[11px] text-[#7f8ba5]">adjusted</span> : null}
+          </span>
+        ),
       },
       {
         name: "ACTIONS",

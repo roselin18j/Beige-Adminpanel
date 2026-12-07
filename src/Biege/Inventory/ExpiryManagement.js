@@ -347,12 +347,12 @@ function ExpiryManagement() {
       color: "#198754",
     },
     {
-      title: "Expiring Soon",
+      title: "Expiring Soon (31–90 days)",
       value: summary.expiringSoon,
       color: "#ffc107",
     },
     {
-      title: "Critical",
+      title: "Critical (30 days or less)",
       value: summary.critical,
       color: "#fd7e14",
     },

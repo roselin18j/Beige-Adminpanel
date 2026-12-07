@@ -21,7 +21,7 @@ export default function SkinAITexts({ canEdit }) {
   useEffect(() => {
     let active = true;
     makeApiRequest({ url, method: "GET" }).then((result) => {
-      if (active) setForm({ skinTexts: result.skinTexts, revision: result.revision });
+      if (active) setForm({ skinTexts: result.skinTexts, revision: result.revision, rescanDays: result.rescanDays ?? 30 });
     }).catch((failure) => {
       if (active) setError(failure.response?.data?.message || "Unable to load SkinAI text.");
     });
@@ -34,8 +34,8 @@ export default function SkinAITexts({ canEdit }) {
     setError("");
     setNotice("");
     try {
-      const result = await makeApiRequest({ url, method: "PATCH", data: form });
-      setForm({ skinTexts: result.skinTexts, revision: result.revision });
+      const result = await makeApiRequest({ url, method: "PATCH", data: { ...form, rescanDays: Number(form.rescanDays) } });
+      setForm({ skinTexts: result.skinTexts, revision: result.revision, rescanDays: result.rescanDays });
       setNotice(result.auditRecorded ? "SkinAI text saved." : "Text saved. Audit logging failed.");
     } catch (failure) {
       setError(failure.response?.data?.message || "Unable to save SkinAI text.");
@@ -65,6 +65,10 @@ export default function SkinAITexts({ canEdit }) {
               })} />
           </label>
         ))}
+        <label className="d-block mb-3">Re-scan reminder (days after a scan)
+          <input type="number" className="form-control" min={7} max={365} required value={form.rescanDays}
+            onChange={(event) => setForm({ ...form, rescanDays: event.target.value })} />
+        </label>
         {canEdit && <button className="btn btn-dark">{saving ? "Saving…" : "Save SkinAI text"}</button>}
       </fieldset>
     </form>}

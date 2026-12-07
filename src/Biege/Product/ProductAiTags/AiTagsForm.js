@@ -4,6 +4,7 @@ import React from "react";
 
 import {
   contraindicationOptions,
+  safetyTagSuggestions,
   routineStepOptions,
   timeOfUseOptions,
   beautyRoleOptions,
@@ -295,6 +296,13 @@ const AiTagsForm = ({
                       checked
                     )
                 )}
+              </div>
+              <div className="mb-3">
+                <label className="form-label" htmlFor="safety-tags">Safety tags</label>
+                <input id="safety-tags" className="form-control" maxLength={600}
+                  value={form.safetyTags || ""} placeholder="e.g. retinoid, strong-exfoliant"
+                  onChange={(event) => updateField("safetyTags", event.target.value)} />
+                <div className="form-text">Comma separated. Used by AI safety rules. Common tags: {safetyTagSuggestions.join(", ")}.</div>
               </div>
             </>
           )}

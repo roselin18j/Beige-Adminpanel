@@ -12,6 +12,7 @@ import {
   normalizeEnum,
   getArrayValue,
   getEmptyAiTagForm,
+  splitSafetyTags,
 } from "./aiTagHelpers.js";
 
 const EditProductAiTags = () => {
@@ -139,6 +140,8 @@ const EditProductAiTags = () => {
         contraindications: getArrayValue(
           existingTag.contraindications
         ).map((item) => String(item).toLowerCase()),
+
+      safetyTags: getArrayValue(existingTag.safetyTags).join(", "),
 
         beauty: {
           productRole: String(
@@ -322,6 +325,8 @@ const EditProductAiTags = () => {
       contraindications: getArrayValue(
         form.contraindications
       ).map(normalizeEnum),
+
+      safetyTags: splitSafetyTags(form.safetyTags),
 
       beauty: {
         productRole: form.beauty.productRole

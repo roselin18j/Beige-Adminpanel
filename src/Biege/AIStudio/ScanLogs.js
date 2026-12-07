@@ -68,11 +68,12 @@ function Availability({ canManage }) {
   </form>;
 }
 
-function ScanDetail({ scan, canEdit, onReviewed, onFlagged, onClose }) {
+function ScanDetail({ scan, canEdit, staff = [], onReviewed, onFlagged, onClose }) {
   const [review, setReview] = useState({
     reviewStatus: scan.feedback?.reviewStatus || "NEW",
     cause: scan.feedback?.cause || "",
     reviewNotes: scan.feedback?.reviewNotes || "",
+    assignee: scan.feedback?.assignee || "",
   });
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
@@ -82,7 +83,7 @@ function ScanDetail({ scan, canEdit, onReviewed, onFlagged, onClose }) {
     setSaving(true);
     setNotice("");
     try {
-      const result = await request("PATCH", "feedback/" + scan._id, review);
+      const result = await request("PATCH", "feedback/" + scan._id, { ...review, assignee: review.assignee || null });
       setNotice(result.auditRecorded ? "Feedback review saved." : "Review saved. Audit logging failed.");
       onReviewed(result.feedback);
     } catch (error) {
@@ -153,6 +154,9 @@ function ScanDetail({ scan, canEdit, onReviewed, onFlagged, onClose }) {
               onChange={(value) => setReview({ ...review, reviewStatus: value })} />
             <Filter label="Cause" value={review.cause} options={{ "": "Select cause", ...causes }}
               onChange={(value) => setReview({ ...review, cause: value })} />
+            <Filter label="Assigned to" value={review.assignee}
+              options={{ "": "Unassigned", ...Object.fromEntries(staff.map(({ id, name }) => [id, name])) }}
+              onChange={(value) => setReview({ ...review, assignee: value })} />
           </div>
           <label className="d-block mt-2">Review notes
             <textarea className="form-control" maxLength={1000} value={review.reviewNotes}
@@ -300,7 +304,8 @@ export default function ScanLogs({ canEdit, canManage, canExport }) {
             <td>{scan.captureQuality == null ? "—" : scan.captureQuality.toFixed(2)}</td>
             <td>{scan.recommendedCount}</td><td>{scan.firstCartAt || scan.paidOrders.length ? "Yes" : "No"}</td>
             <td>{scan.paidOrders.length ? "Yes" : "No"}</td>
-            <td>{feedbackLabels[scan.feedback?.assessment] || (scan.flaggedAt ? "Staff flag" : "—")}{queue && " · " + reviews[scan.feedback?.reviewStatus || "NEW"]}</td>
+            <td>{feedbackLabels[scan.feedback?.assessment] || (scan.flaggedAt ? "Staff flag" : "—")}{queue && " · " + reviews[scan.feedback?.reviewStatus || "NEW"]}
+              {queue && scan.feedback?.assignee && " · " + (scans.staff?.find(({ id }) => id === scan.feedback.assignee)?.name || "Assigned")}</td>
           </tr>
         ))}</tbody>
       </table>
@@ -313,7 +318,7 @@ export default function ScanLogs({ canEdit, canManage, canExport }) {
     </div>}
     {detailError && <p role="alert" className="text-danger">{detailError}</p>}
     {selectedId && !detail && !detailError && <p role="status">Loading scan details…</p>}
-    {detail && <ScanDetail key={detail._id} scan={detail} canEdit={canEdit}
+    {detail && <ScanDetail key={detail._id} scan={detail} canEdit={canEdit} staff={scans?.staff}
       onClose={() => selectScan(null)} onReviewed={(feedback) => updateDetail({ feedback })} onFlagged={(flaggedAt) => {
         updateDetail({ flaggedAt });
         if (queue || query.filters.flagged) changeQuery(query.page);

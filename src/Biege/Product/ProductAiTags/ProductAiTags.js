@@ -9,6 +9,7 @@ import AIRecommendations from "./AIRecommendations.js";
 
 import {
   contraindicationOptions,
+  safetyTagSuggestions,
   routineStepOptions,
   timeOfUseOptions,
   beautyRoleOptions,
@@ -20,6 +21,7 @@ import {
   normalizeEnum,
   getArrayValue,
   getEmptyAiTagForm,
+  splitSafetyTags,
 } from "./aiTagHelpers.js";
 
 const ProductAiTags = () => {
@@ -307,6 +309,8 @@ const ProductAiTags = () => {
         tag.contraindications
       ).map((item) => String(item).toLowerCase()),
 
+      safetyTags: getArrayValue(tag.safetyTags).join(", "),
+
       beauty: {
         productRole: String(
           tag.beauty?.productRole || ""
@@ -357,6 +361,8 @@ const ProductAiTags = () => {
       contraindications: form.contraindications.map(
         normalizeEnum
       ),
+
+      safetyTags: splitSafetyTags(form.safetyTags),
 
       beauty: {
         productRole: form.beauty.productRole
@@ -924,6 +930,13 @@ const ProductAiTags = () => {
                           checked
                         )
                     )}
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label" htmlFor="safety-tags">Safety tags</label>
+                    <input id="safety-tags" className="form-control" maxLength={600}
+                      value={form.safetyTags || ""} placeholder="e.g. retinoid, strong-exfoliant"
+                      onChange={(event) => updateField("safetyTags", event.target.value)} />
+                    <div className="form-text">Comma separated. Used by AI safety rules. Common tags: {safetyTagSuggestions.join(", ")}.</div>
                   </div>
                 </>
               )}

@@ -785,7 +785,8 @@ function SideBar() {
           <Route path="/ai-usage" element={<AIUsage canManage={role === "SUPER_ADMIN"} />} />
           <Route path="/ai-scan-logs" element={<ScanLogs canEdit={hasPermission("AI_SCAN_LOGS", "edit")}
             canManage={role === "SUPER_ADMIN"} canExport={hasPermission("AI_SCAN_LOGS", "export")} />} />
-          <Route path="/ai-safety-rules" element={<AISafetyRules canEdit={hasPermission("AI_SAFETY", "edit")} canReplay={hasPermission("AI_SCAN_LOGS", "view")} />} />
+          <Route path="/ai-safety-rules" element={<AISafetyRules canCreate={hasPermission("AI_SAFETY", "create")} canEdit={hasPermission("AI_SAFETY", "edit")}
+            canDelete={hasPermission("AI_SAFETY", "delete")} canReplay={hasPermission("AI_SCAN_LOGS", "view")} />} />
           <Route path="/look-categories" element={<LookCategorySettings canEdit={hasPermission("LOOK_AI", "edit")} />} />
           <Route path="/look-recipes" element={<LookRecipeBuilder
             canCreate={hasPermission("LOOK_AI", "create")} canEdit={hasPermission("LOOK_AI", "edit")}

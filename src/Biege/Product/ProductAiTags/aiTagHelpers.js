@@ -155,6 +155,7 @@ export const getEmptyAiTagForm = () => ({
   routineStep: "",
   timeOfUse: "BOTH",
   contraindications: [],
+  safetyTags: "",
   beauty: {
     productRole: "",
     finish: "",
@@ -164,3 +165,7 @@ export const getEmptyAiTagForm = () => ({
   priceBand: "MID",
   includeInAIRecommendations: true,
 });
+
+// Tags matched by AI safety rules (e.g. "Pregnancy" excludes retinoid). Entered as a comma separated list.
+export const safetyTagSuggestions = ["retinoid", "aha", "bha", "strong-exfoliant", "strong-peel", "hydroquinone", "high-dose-salicylic-acid", "active"];
+export const splitSafetyTags = (value) => String(value || "").split(",").map((tag) => tag.trim().toLowerCase()).filter(Boolean);

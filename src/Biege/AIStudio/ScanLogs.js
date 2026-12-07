@@ -3,7 +3,7 @@ import { saveAs } from "file-saver";
 import { makeApiRequest } from "../../AxiosServices/apiCall";
 
 const endpoint = "api/admin/v1/ai";
-const emptyFilters = { mode: "", from: "", to: "", feedback: "", converted: "", flagged: "", model: "", qualityMin: "", qualityMax: "" };
+const emptyFilters = { mode: "", from: "", to: "", feedback: "", converted: "", flagged: "", model: "", qualityMin: "", qualityMax: "", confidenceMin: "", confidenceMax: "" };
 const reviews = { NEW: "New", REVIEWED: "Reviewed", ACTION_TAKEN: "Action taken", NO_ACTION: "No action" };
 const causes = {
   POOR_LIGHTING: "Poor lighting", MAKEUP_ON: "Makeup on", WRONG_SKIN_TYPE: "Wrong skin type",
@@ -124,13 +124,17 @@ function ScanDetail({ scan, canEdit, staff = [], onReviewed, onFlagged, onClose 
       <dd className="col-sm-8">{scan.capturedAngles?.join(", ") || "Unavailable"}</dd>
       <dt className="col-sm-4">Processing time</dt>
       <dd className="col-sm-8">{scan.processingMs == null ? "Unavailable" : (scan.processingMs / 1000).toFixed(2) + " s"}</dd>
+      <dt className="col-sm-4">Device</dt>
+      <dd className="col-sm-8">{scan.client ? [scan.client.device, scan.client.os, scan.client.browser].join(" · ") : "Unavailable"}</dd>
       <dt className="col-sm-4">Paid orders</dt><dd className="col-sm-8">{scan.paidOrders.map((order) => order.orderId).join(", ") || "None"}</dd>
+      <dt className="col-sm-4">Returns</dt>
+      <dd className="col-sm-8">{scan.returns?.map(({ returnId, status }) => `${returnId} (${String(status).toLowerCase()})`).join(", ") || "None"}</dd>
     </dl>
+    <RecommendationTable scan={scan} />
     {[
       ["Analysis result", scan.analysis || scan.makeup],
       ["Questionnaire answers", scan.answers],
-      ["Recommended products", scan.recommendedProducts],
-      ["Products excluded by safety rules", scan.excluded?.length ? scan.excluded : null],
+      ["Recommended products (raw)", scan.recommendedProducts],
     ].filter(([, value]) => value).map(([label, value]) => (
       <details className="mb-2" key={label}>
         <summary>{label}</summary>
@@ -168,6 +172,37 @@ function ScanDetail({ scan, canEdit, staff = [], onReviewed, onFlagged, onClose 
     </div>}
     {notice && <p role="status" className="mt-2">{notice}</p>}
   </section>;
+}
+
+// LOG-07: each recommended product with its reason and ΔE, and products removed by safety rules.
+function RecommendationTable({ scan }) {
+  const recommended = (scan.recommendedProducts || []).filter(({ productname, name }) => productname || name);
+  const removed = scan.excluded || [];
+  if (!recommended.length && !removed.length) return null;
+  return <div className="mb-3">
+    {recommended.length > 0 && <>
+      <h3 className="h6">Recommendations</h3>
+      <table className="table table-sm">
+        <thead><tr><th>Product</th><th>Shade</th><th>ΔE</th><th>Reason</th><th>Safety notes</th></tr></thead>
+        <tbody>{recommended.map((product, index) => <tr key={String(product._id) + index}>
+          <td>{product.productname || product.name}</td>
+          <td>{product.label || "—"}</td>
+          <td>{Number.isFinite(product.deltaE) ? product.deltaE.toFixed(1) : "—"}</td>
+          <td>{product.reason || "—"}</td>
+          <td>{product.safetyNotes?.join(" ") || "—"}</td>
+        </tr>)}</tbody>
+      </table>
+    </>}
+    {removed.length > 0 && <>
+      <h3 className="h6">Removed by safety rules</h3>
+      <table className="table table-sm">
+        <thead><tr><th>Product</th><th>Rule and reason</th></tr></thead>
+        <tbody>{removed.map(({ productId, name, reasons }) => <tr key={productId}>
+          <td>{name || productId}</td><td>{(reasons || []).join("; ")}</td>
+        </tr>)}</tbody>
+      </table>
+    </>}
+  </div>;
 }
 
 function Filter({ label, value, options, type = "text", min, max, step, onChange }) {
@@ -281,6 +316,10 @@ export default function ScanLogs({ canEdit, canManage, canExport }) {
           value={filters.qualityMin} onChange={setFilter("qualityMin")} />
         <Filter label="Maximum capture quality" type="number" min={0} max={1} step={0.01}
           value={filters.qualityMax} onChange={setFilter("qualityMax")} />
+        <Filter label="Minimum confidence" type="number" min={0} max={1} step={0.01}
+          value={filters.confidenceMin} onChange={setFilter("confidenceMin")} />
+        <Filter label="Maximum confidence" type="number" min={0} max={1} step={0.01}
+          value={filters.confidenceMax} onChange={setFilter("confidenceMax")} />
         <Filter label="Model" value={filters.model} onChange={setFilter("model")} />
       </div>
       <button className="btn btn-outline-dark mt-2">Apply filters</button>
@@ -292,7 +331,7 @@ export default function ScanLogs({ canEdit, canManage, canExport }) {
     {!scans && !listError && <p role="status">Loading scans…</p>}
     {scans && <div className="table-responsive">
       <table className="table table-hover align-middle">
-        <thead><tr>{["Scan", "Module", "Date", "Customer ID", "Look", "Capture quality", "Products", "Cart", "Purchased", "Feedback"].map((label) =>
+        <thead><tr>{["Scan", "Module", "Date", "Customer ID", "Top concerns or look", "Capture quality", "Confidence", "Products", "Cart", "Purchased", "Feedback"].map((label) =>
           <th key={label} scope="col">{label}</th>)}</tr></thead>
         <tbody>{scans.scans.map((scan) => (
           <tr key={scan._id}>
@@ -300,8 +339,10 @@ export default function ScanLogs({ canEdit, canManage, canExport }) {
               {scan._id.slice(-8)}</button></td>
             <td>{scan.mode === "skin" ? "SkinAI" : "LookAI"}</td>
             <td>{date.format(new Date(scan.createdAt))}</td>
-            <td>{scan.userId || "Anonymous"}</td><td>{scan.recipeSlug || "—"}</td>
+            <td>{scan.userId || "Anonymous"}</td>
+            <td>{scan.mode === "skin" ? (scan.summary?.topConcerns || []).map((key) => key.replaceAll("_", " ")).join(", ") || "—" : scan.recipeSlug || "—"}</td>
             <td>{scan.captureQuality == null ? "—" : scan.captureQuality.toFixed(2)}</td>
+            <td>{scan.summary?.averageConfidence == null ? "—" : scan.summary.averageConfidence.toFixed(2)}</td>
             <td>{scan.recommendedCount}</td><td>{scan.firstCartAt || scan.paidOrders.length ? "Yes" : "No"}</td>
             <td>{scan.paidOrders.length ? "Yes" : "No"}</td>
             <td>{feedbackLabels[scan.feedback?.assessment] || (scan.flaggedAt ? "Staff flag" : "—")}{queue && " · " + reviews[scan.feedback?.reviewStatus || "NEW"]}

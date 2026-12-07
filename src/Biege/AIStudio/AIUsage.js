@@ -187,8 +187,26 @@ export default function AIUsage({ canManage }) {
         <h2 className="h5">Usage for {data.month}</h2>
         <p className="mb-1">{data.usage.requests || 0} model requests · {data.usage.failed || 0} provider failures</p>
         <p className="mb-1">{data.usage.inputTokens || 0} input tokens · {data.usage.outputTokens || 0} output tokens</p>
-        <p className="mb-0">Estimated cost {money(data.usage.estimatedPaise)}</p>
+        <p className="mb-0">Estimated cost {money(data.usage.estimatedPaise)}
+          {data.costPerScanPaise != null && ` · ${money(data.costPerScanPaise)} per completed scan`}</p>
       </section>
+      {data.funnel && <section className="card card-body mb-3">
+        <h2 className="h5">Scan drop-off by step</h2>
+        <table className="table table-sm mb-0">
+          <thead><tr>{["Module", "Started", "Consent", "Capture", "Questions", "Results", "Retake rate"].map((title) => <th key={title} scope="col">{title}</th>)}</tr></thead>
+          <tbody>{["skin", "look"].map((module) => {
+            const row = data.funnel[module];
+            const share = (value) => row.started ? ` (${ratio(100 * value / row.started)})` : "";
+            return <tr key={module}><th scope="row">{module === "skin" ? "SkinAI" : "LookAI"}</th>
+              <td>{row.started}</td><td>{row.consent}{share(row.consent)}</td><td>{row.capture}{share(row.capture)}</td>
+              <td>{row.questions}{share(row.questions)}</td><td>{row.results}{share(row.results)}</td><td>{ratio(row.retakeRate)}</td></tr>;
+          })}</tbody>
+        </table>
+      </section>}
+      {data.revenue && <section className="card card-body mb-3">
+        <h2 className="h5">Revenue from AI-led orders</h2>
+        <p className="mb-0">{currency.format(data.revenue.total)} from {data.revenue.orders} paid orders · SkinAI {currency.format(data.revenue.skin)} · LookAI {currency.format(data.revenue.makeup)}</p>
+      </section>}
       <section className="card card-body mb-3">
         <h2 className="h5">Saved assessment conversion</h2>
         <p className="mb-0">To bag {ratio(data.conversion.scanToCart)} · To paid order {ratio(data.conversion.scanToPurchase)}</p>
@@ -202,6 +220,30 @@ export default function AIUsage({ canManage }) {
           return <p key={mode} className="mb-1">{moduleName(mode)} · {total
             ? ratio(100 * positive / total) + " positive from " + total + " responses" : "No feedback"}</p>;
         })}
+      </section>
+      {data.feedbackByTone?.length > 0 && <section className="card card-body mb-3">
+        <h2 className="h5">Accuracy feedback by skin-tone group</h2>
+        <p className="small text-muted">Tone is known for LookAI scans; SkinAI scans count as Unknown until a tone vendor is connected.</p>
+        {["Monk 1–3", "Monk 4–6", "Monk 7–10", "Unknown"].map((tone) => {
+          const items = data.feedbackByTone.filter(({ _id }) => _id.tone === tone);
+          const total = items.reduce((sum, { count }) => sum + count, 0);
+          const positive = items.find(({ _id }) => _id.assessment === "ACCURATE")?.count || 0;
+          return total ? <p key={tone} className="mb-1">{tone} · {ratio(100 * positive / total)} positive from {total} responses</p> : null;
+        })}
+      </section>}
+      <section className="card card-body mb-3">
+        <h2 className="h5">Top lists</h2>
+        <div className="row">
+          {[["Detected concerns", data.topConcerns, ({ _id }) => String(_id).replaceAll("_", " ")],
+            ["Chosen looks", data.topLooks, ({ _id }) => _id],
+            ["Recommended products", data.topProducts, ({ name, _id }) => name || String(_id)],
+            ["Removed by safety rules", data.topRemoved, ({ name, _id }) => name || String(_id)]].map(([title, items = [], label]) =>
+            <div key={title} className="col-md-3">
+              <h3 className="h6">{title}</h3>
+              {items.length ? <ol className="small">{items.map((item) => <li key={String(item._id)}>{label(item)} ({item.count})</li>)}</ol>
+                : <p className="small">None in this range.</p>}
+            </div>)}
+        </div>
       </section>
       <section className="card card-body">
         <h2 className="h5">Daily completed scans</h2>

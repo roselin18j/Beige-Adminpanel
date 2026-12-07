@@ -188,6 +188,8 @@ const getStatusColor = (status) => {
     PROCESSING: "bg-indigo-100 text-indigo-800",
     PACKED: "bg-purple-100 text-purple-800",
     SHIPPED: "bg-cyan-100 text-cyan-800",
+    OUT_FOR_DELIVERY: "bg-teal-100 text-teal-800",
+    RTO: "bg-orange-100 text-orange-800",
     DELIVERED: "bg-green-100 text-green-800",
     CANCELLED: "bg-red-100 text-red-800",
     PAID: "bg-green-100 text-green-800",
@@ -546,6 +548,30 @@ const OrdersList = () => {
       cancelReason: reason,
       reason,
     });
+  };
+
+  const handleOutForDelivery = () => performOrderAction("out-for-delivery");
+
+  const handleReturnToOrigin = () => {
+    const reason = window.prompt("Why did the courier return this order? Stock goes back and a prepaid order is refunded.");
+    if (reason === null) return;
+    performOrderAction("rto", { reason });
+  };
+
+  // These two endpoints are shaped orders/:id/<action>.
+  const performOrderSubAction = async (action, success) => {
+    if (!selectedOrder?._id) return;
+    try {
+      setActionLoading(true);
+      const response = await makeApiRequest({ url: `orders/${selectedOrder._id}/${action}`, method: "POST", data: {} });
+      if (response?.status === false) { toast.error(response?.message || "Action failed"); return; }
+      toast.success(response?.message || success);
+      await fetchOrderDetails(selectedOrder._id);
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Action failed");
+    } finally {
+      setActionLoading(false);
+    }
   };
 
   const handleCreateShipment = (event) => {
@@ -941,7 +967,37 @@ const OrdersList = () => {
                     </button>
                   )}
 
-                  {["PACKED", "SHIPPED"].includes(
+                  {getStatus(selectedOrder) === "SHIPPED" && (
+                    <button type="button" disabled={actionLoading} onClick={handleOutForDelivery}
+                      className="rounded-lg bg-teal-600 px-4 py-2 text-sm text-white hover:bg-teal-700 disabled:opacity-50">
+                      Out for Delivery
+                    </button>
+                  )}
+
+                  {["SHIPPED", "OUT_FOR_DELIVERY"].includes(getStatus(selectedOrder)) && (
+                    <button type="button" disabled={actionLoading} onClick={handleReturnToOrigin}
+                      className="rounded-lg bg-orange-600 px-4 py-2 text-sm text-white hover:bg-orange-700 disabled:opacity-50">
+                      Mark RTO
+                    </button>
+                  )}
+
+                  {["CANCELLED", "RTO"].includes(getStatus(selectedOrder)) && selectedOrder?.refundStatus === "FAILED" && (
+                    <button type="button" disabled={actionLoading} title={selectedOrder.refundError || ""}
+                      onClick={() => performOrderSubAction("refund/retry", "Refund started.")}
+                      className="rounded-lg bg-amber-600 px-4 py-2 text-sm text-white hover:bg-amber-700 disabled:opacity-50">
+                      Retry Refund
+                    </button>
+                  )}
+
+                  {!["CANCELLED", "RTO"].includes(getStatus(selectedOrder)) && (
+                    <button type="button" disabled={actionLoading}
+                      onClick={() => performOrderSubAction("resend-confirmation", "Order confirmation sent again.")}
+                      className="rounded-lg border border-[#d9cdbc] bg-white px-4 py-2 text-sm text-[#514536] hover:bg-[#f5f0e8] disabled:opacity-50">
+                      Resend Confirmation
+                    </button>
+                  )}
+
+                  {["PACKED", "SHIPPED", "OUT_FOR_DELIVERY"].includes(
                     getStatus(selectedOrder)
                   ) && (
                     <>
@@ -967,7 +1023,7 @@ const OrdersList = () => {
                     </>
                   )}
 
-                  {!["DELIVERED", "CANCELLED"].includes(
+                  {["PENDING", "CONFIRMED", "PROCESSING", "PACKED"].includes(
                     getStatus(selectedOrder)
                   ) && (
                     <button
@@ -1280,6 +1336,12 @@ const OrdersList = () => {
                     label="Payment Status"
                     value={<StatusBadge status={getPaymentStatus(selectedOrder)} />}
                   />
+                  {selectedOrder?.refundStatus && (
+                    <DetailRow
+                      label="Refund"
+                      value={`${selectedOrder.refundStatus.toLowerCase()}${selectedOrder.refundAmount ? ` · ₹${Number(selectedOrder.refundAmount).toFixed(2)}` : ""}${selectedOrder.refundError ? ` · ${selectedOrder.refundError}` : ""}`}
+                    />
+                  )}
                 </SectionCard>
 
                 <SectionCard title="Order Summary">
@@ -1569,8 +1631,10 @@ const OrdersList = () => {
               <option value="PROCESSING">Processing</option>
               <option value="PACKED">Packed</option>
               <option value="SHIPPED">Shipped</option>
+              <option value="OUT_FOR_DELIVERY">Out for delivery</option>
               <option value="DELIVERED">Delivered</option>
               <option value="CANCELLED">Cancelled</option>
+              <option value="RTO">Returned to origin (RTO)</option>
             </select>
 
             <select

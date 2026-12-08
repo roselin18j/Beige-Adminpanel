@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { makeApiRequest } from "../../AxiosServices/apiCall";
+import SampleFacePreview, { canPreviewShade } from "./SampleFacePreview";
 
 const endpoint = "api/admin/v1/ai";
 const labels = { perfectLimit: "Perfect match ΔE limit", closeLimit: "Close match ΔE limit", alternatives: "Alternatives per step" };
@@ -21,9 +22,11 @@ export default function LookShadePreview({ recipes, canEdit }) {
   const [monk, setMonk] = useState(5);
   const [undertone, setUndertone] = useState("neutral");
   const [result, setResult] = useState(null);
+  const [selectedShades, setSelectedShades] = useState({});
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const selectedRecipe = recipes?.find(({ _id }) => _id === recipeId);
 
   async function load() {
     setError("");
@@ -61,14 +64,16 @@ export default function LookShadePreview({ recipes, canEdit }) {
 
   async function preview(event) {
     event.preventDefault();
+    if (!selectedRecipe || busy) return;
     setBusy(true);
     setError("");
     setResult(null);
+    setSelectedShades({});
     try {
       const response = await makeApiRequest({
         url: endpoint + "/looks/" + recipeId + "/preview", method: "POST", data: { monk, undertone },
       });
-      setResult(response);
+      setResult({ recipe: selectedRecipe, data: response });
     } catch (failure) {
       setError(failure.response?.data?.message || "Unable to preview shades.");
     } finally {
@@ -79,6 +84,13 @@ export default function LookShadePreview({ recipes, canEdit }) {
   function update(key, value) {
     setForm({ ...form, shadeMatching: { ...form.shadeMatching, [key]: value } });
   }
+
+  const visibleResult = selectedRecipe && result?.recipe === selectedRecipe ? result.data : null;
+  const previewShades = (visibleResult?.steps || []).flatMap(({ _id, role, shades }) => {
+    if (!canPreviewShade(role)) return [];
+    const color = shades.find(({ id }) => id === selectedShades[_id]) || shades[0];
+    return /^#[0-9a-f]{6}$/i.test(color?.hex) ? [{ role, hex: color.hex }] : [];
+  });
 
   return <section className="card card-body mt-4">
     <h2 className="h5">Shade matching</h2>
@@ -127,23 +139,40 @@ export default function LookShadePreview({ recipes, canEdit }) {
             </select>
           </label>
         </div>
-        <button type="submit" className="btn btn-outline-dark mt-2" disabled={!recipeId}>Preview shades</button>
+        <button type="submit" className="btn btn-outline-dark mt-2"
+          disabled={!selectedRecipe}>Preview shades on sample face</button>
       </fieldset>
     </form>
-    {result && <div className="mt-3" aria-live="polite">
-      <p>Reference swatch <Swatch color={result.reference} /></p>
-      <ul className="list-group">
-        {result.steps.map(({ _id, title, product, status, shades, required }) => <li key={_id} className="list-group-item">
-          <strong>{title}</strong>{required === false && " (optional)"} {product && " · " + product}
-          {status === "matched" ? <ul className="mt-1">
-            {shades.map(({ id, label, hex, deltaE, match, productName }) => <li key={id}>
-              <Swatch color={hex} /> {!product && productName && productName + " · "}{label}
-              {deltaE !== null && ` · ΔE ${deltaE.toFixed(2)}`} · {match} match
-            </li>)}
-          </ul> : <p className={status === "no-close-shade" ? "text-danger mb-0" : "text-muted mb-0"}>{warnings[status]}</p>}
-        </li>)}
-      </ul>
-      <small className="text-muted d-block mt-2">Monk Skin Tone Scale by Ellis Monk and Google, CC BY 4.0.</small>
+    {visibleResult && <div className="row g-3 mt-2">
+      <div className="col-12 col-md-5">
+        <SampleFacePreview key={recipeId} shades={previewShades} />
+      </div>
+      <div className="col-12 col-md-7" aria-live="polite">
+        <p>Reference swatch <Swatch color={visibleResult.reference} /></p>
+        <ul className="list-group">
+          {visibleResult.steps.map(({ _id, title, role, product, status, shades, required }) => <li key={_id} className="list-group-item">
+            <strong>{title}</strong>{required === false && " (optional)"} {product && " · " + product}
+            {shades.length > 0 ? <ul className="list-unstyled mt-1 mb-0">
+              {shades.map(({ id, label, hex, deltaE, match, productName }) => {
+                const description = [!product && productName, label].filter(Boolean).join(" · ");
+                return <li key={id} className="my-1">
+                  {canPreviewShade(role) && shades.length > 1
+                    ? <button type="button" className="btn btn-sm btn-outline-dark me-1"
+                      aria-label={`Preview ${description} for ${title}`}
+                      aria-pressed={(selectedShades[_id] || shades[0].id) === id}
+                      onClick={() => setSelectedShades((current) => ({ ...current, [_id]: id }))}>
+                      <Swatch color={hex} /> {description}
+                    </button>
+                    : <><Swatch color={hex} /> {description}</>}
+                  {Number.isFinite(deltaE) && ` · ΔE ${deltaE.toFixed(2)}`}
+                  {match && ` · ${match} match`}
+                </li>;
+              })}
+            </ul> : <p className={status === "no-close-shade" ? "text-danger mb-0" : "text-muted mb-0"}>{warnings[status]}</p>}
+          </li>)}
+        </ul>
+        <small className="text-muted d-block mt-2">Monk Skin Tone Scale by Ellis Monk and Google, CC BY 4.0.</small>
+      </div>
     </div>}
   </section>;
 }

@@ -78,9 +78,9 @@ function Limits({ onSaved }) {
         <p>{form.provider.name} · {form.provider.model}
           <button type="button" className="btn btn-sm btn-outline-secondary ms-2" onClick={() => testModel("vision")}>Test vision connection</button>
         </p>
-        <p>Claude advisor · {form.advisor?.configured ? form.advisor.model : "Configuration required"}
+        <p>Advisor · {form.advisor?.configured ? `${form.advisor.name} · ${form.advisor.model}` : "Configuration required"}
           {form.advisor?.configured && <button type="button" className="btn btn-sm btn-outline-secondary ms-2"
-            onClick={() => testModel("claude")}>Test Claude connection</button>}
+            onClick={() => testModel("advisor")}>Test advisor connection</button>}
         </p>
         <div className="row g-2">
           <label className="col-md-4">Monthly requests
@@ -193,7 +193,7 @@ export default function AIUsage({ canManage }) {
     {data && <>
       <section className="card card-body mb-3">
         <h2 className="h5">Usage for {data.month}</h2>
-        <p className="mb-1">{data.usage.requests || 0} model requests · {data.usage.advisorRequests || 0} Claude requests · {data.usage.failed || 0} provider failures</p>
+        <p className="mb-1">{data.usage.requests || 0} model requests · {data.usage.advisorRequests || 0} advisor requests · {data.usage.failed || 0} provider failures</p>
         <p className="mb-1">{data.usage.inputTokens || 0} input tokens · {data.usage.outputTokens || 0} output tokens</p>
         <p className="mb-0">Estimated cost {money(data.usage.estimatedPaise)}
           {data.costPerScanPaise != null && ` · ${money(data.costPerScanPaise)} per completed model request`}</p>

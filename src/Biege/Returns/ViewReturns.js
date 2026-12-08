@@ -8,6 +8,7 @@ import React, {
 import DataTable from "react-data-table-component";
 import { toast } from "react-toastify";
 import { makeApiRequest } from "../../AxiosServices/apiCall";
+import useRecordQuery from "../useRecordQuery";
 
 const theme = {
   headBg: "#f0e5d3",
@@ -251,7 +252,7 @@ function ViewReturns() {
 
   // DETAILS
   const [selectedReturn, setSelectedReturn] = useState(null);
-  const [showDetails, setShowDetails] = useState(false);
+  const [returnId, selectReturn, navigationKey] = useRecordQuery("returnId");
 
   // ACTION MODALS
   const [showRejectModal, setShowRejectModal] = useState(false);
@@ -383,39 +384,30 @@ function ViewReturns() {
   // GET RETURN DETAILS
   // ------------------------------------------------
 
-  const handleViewDetails = async (id) => {
-    try {
-      const response = await makeApiRequest({
-        url: `get-return/${id}`,
-        method: "GET",
-      });
-
-      console.log("get-return details", response);
-
-      const payload = getPayload(response);
-
+  useEffect(() => {
+    if (!returnId) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    makeApiRequest({
+      url: `get-return/${encodeURIComponent(returnId)}`,
+      method: "GET",
+      signal,
+    }).then((response) => {
+      if (signal.aborted) return;
       if (response?.status) {
-        setSelectedReturn(
-          payload.return || payload.data || payload
-        );
-        setShowDetails(true);
+        const payload = getPayload(response);
+        setSelectedReturn(payload.return || payload.data || payload);
       } else {
-        toast.error(
-          response?.message || "Failed to fetch return details"
-        );
+        toast.error(response?.message || "Failed to fetch return details");
       }
-    } catch (error) {
-      console.error("Return details error:", error);
-
-      toast.error(
-        error?.response?.data?.message ||
-        "Failed to fetch return details"
-      );
-    }
-  };
+    }).catch((error) => {
+      if (!signal.aborted) toast.error(error?.response?.data?.message || "Failed to fetch return details");
+    });
+    return () => controller.abort();
+  }, [returnId, navigationKey]);
 
   const closeDetails = () => {
-    setShowDetails(false);
+    selectReturn(null);
     setSelectedReturn(null);
   };
 
@@ -1046,7 +1038,7 @@ function ViewReturns() {
           <div className="flex flex-wrap items-center justify-center gap-2 py-2">
             <button
               type="button"
-              onClick={() => handleViewDetails(row._id)}
+              onClick={() => selectReturn(row._id)}
               className={`${actBase} border border-[#e9ebf3] bg-white text-[#6f533b] hover:bg-[#fff9ef]`}
             >
               <i className="fa fa-eye"></i>
@@ -1114,7 +1106,7 @@ function ViewReturns() {
         ),
       },
     ],
-    [page, limit, submitting]
+    [page, limit, selectReturn, submitting]
   );
 
   // ------------------------------------------------
@@ -1344,7 +1336,7 @@ function ViewReturns() {
 
       {/* RETURN DETAILS MODAL */}
 
-      {showDetails && selectedReturn && (
+      {selectedReturn && selectedReturn._id === returnId && (
         <Modal
           title="Return Details"
           size="max-w-5xl"

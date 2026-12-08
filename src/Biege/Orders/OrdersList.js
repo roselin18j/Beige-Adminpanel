@@ -19,6 +19,7 @@ import {
 } from "react-icons/fa";
 
 import { makeApiRequest } from "../../AxiosServices/apiCall";
+import useRecordQuery from "../useRecordQuery";
 
 
 
@@ -295,6 +296,7 @@ const AddressBlock = ({ title, address }) => (
 const OrdersList = () => {
   const [orders, setOrders] = useState([]);
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const [orderId, selectOrder, navigationKey] = useRecordQuery("orderId");
   const [bulkSelected, setBulkSelected] = useState([]);
   const [clearBulk, setClearBulk] = useState(false);
 
@@ -427,15 +429,17 @@ const OrdersList = () => {
 
 
 
-  const fetchOrderDetails = async (id) => {
+  const fetchOrderDetails = useCallback(async (id, signal) => {
     try {
       setDetailLoading(true);
 
       const response = await makeApiRequest({
-        url: `orders/get-order/${id}`,
+        url: `orders/get-order/${encodeURIComponent(id)}`,
         method: "GET",
+        signal,
       });
 
+      if (signal?.aborted) return;
       if (response?.status === false || response?.data?.status === false) {
         toast.error(
           response?.message ||
@@ -481,12 +485,20 @@ const OrdersList = () => {
       });
       setNote("");
     } catch (error) {
+      if (signal?.aborted) return;
       console.error("Fetch order details error:", error);
-      toast.error("Failed to fetch order details");
+      toast.error(error?.response?.data?.message || "Failed to fetch order details");
     } finally {
-      setDetailLoading(false);
+      if (!signal?.aborted) setDetailLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (!orderId) return;
+    const controller = new AbortController();
+    fetchOrderDetails(orderId, controller.signal);
+    return () => controller.abort();
+  }, [orderId, navigationKey, fetchOrderDetails]);
 
 
 
@@ -795,7 +807,7 @@ const OrdersList = () => {
         cell: (row) => (
           <button
             type="button"
-            onClick={() => fetchOrderDetails(row._id)}
+            onClick={() => selectOrder(row._id)}
             className="flex items-center gap-2 rounded-lg bg-[#514536] px-3 py-2 text-xs font-medium text-white transition hover:bg-[#77664f]"
           >
             <FaEye />
@@ -804,7 +816,7 @@ const OrdersList = () => {
         ),
       },
     ],
-    []
+    [selectOrder]
   );
 
   // --------------------------------------------------
@@ -906,7 +918,7 @@ const OrdersList = () => {
   // RENDER DETAIL VIEW
   // --------------------------------------------------
 
-  if (selectedOrder) {
+  if (selectedOrder && selectedOrder._id === orderId) {
     return (
       <div className="min-h-screen bg-[#faf8f4] p-3 sm:p-5">
         <div className="mx-auto max-w-7xl">
@@ -914,7 +926,7 @@ const OrdersList = () => {
             <div>
               <button
                 type="button"
-                onClick={() => setSelectedOrder(null)}
+                onClick={() => { selectOrder(null); setSelectedOrder(null); }}
                 className="mb-3 flex items-center gap-2 text-sm font-medium text-[#77664f] hover:text-[#514536]"
               >
                 <FaArrowLeft />

@@ -1,7 +1,9 @@
 import ScanPhoto from "./ScanPhoto";
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { saveAs } from "file-saver";
 import { makeApiRequest } from "../../AxiosServices/apiCall";
+import useRecordQuery from "../useRecordQuery";
 
 const endpoint = "api/admin/v1/ai";
 const emptyFilters = { mode: "", from: "", to: "", feedback: "", converted: "", flagged: "", model: "", qualityMin: "", qualityMax: "", confidenceMin: "", confidenceMax: "" };
@@ -69,7 +71,13 @@ function Availability({ canManage }) {
   </form>;
 }
 
-function ScanDetail({ scan, canEdit, staff = [], onReviewed, onFlagged, onClose }) {
+function RecordLink({ id, label, path, parameter, allowed }) {
+  return id && allowed
+    ? <Link to={`${path}?${new URLSearchParams({ [parameter]: id })}`}>{label}</Link>
+    : label;
+}
+
+function ScanDetail({ scan, canEdit, recordAccess, staff = [], onReviewed, onFlagged, onClose }) {
   const [review, setReview] = useState({
     reviewStatus: scan.feedback?.reviewStatus || "NEW",
     cause: scan.feedback?.cause || "",
@@ -117,7 +125,10 @@ function ScanDetail({ scan, canEdit, staff = [], onReviewed, onFlagged, onClose 
     </div>
     <dl className="row mb-2">
       <dt className="col-sm-4">Scan ID</dt><dd className="col-sm-8">{scan._id}</dd>
-      <dt className="col-sm-4">Customer ID</dt><dd className="col-sm-8">{scan.userId || "Anonymous"}</dd>
+      <dt className="col-sm-4">Customer ID</dt><dd className="col-sm-8">
+        <RecordLink id={scan.userId} label={scan.userId || "Anonymous"}
+          path="/customers" parameter="customerId" allowed={recordAccess.customer} />
+      </dd>
       <dt className="col-sm-4">Model</dt><dd className="col-sm-8">{scan.model || "Unavailable"}</dd>
       <dt className="col-sm-4">Capture quality</dt>
       <dd className="col-sm-8">{scan.captureQuality == null ? "Unavailable" : scan.captureQuality.toFixed(2)}</dd>
@@ -127,9 +138,19 @@ function ScanDetail({ scan, canEdit, staff = [], onReviewed, onFlagged, onClose 
       <dd className="col-sm-8">{scan.processingMs == null ? "Unavailable" : (scan.processingMs / 1000).toFixed(2) + " s"}</dd>
       <dt className="col-sm-4">Device</dt>
       <dd className="col-sm-8">{scan.client ? [scan.client.device, scan.client.os, scan.client.browser].join(" · ") : "Unavailable"}</dd>
-      <dt className="col-sm-4">Paid orders</dt><dd className="col-sm-8">{scan.paidOrders.map((order) => order.orderId).join(", ") || "None"}</dd>
+      <dt className="col-sm-4">Paid orders</dt>
+      <dd className="col-sm-8">{scan.paidOrders?.length ? <ul className="list-unstyled mb-0">
+        {scan.paidOrders.map(({ _id, orderId }) => <li key={_id || orderId}>
+          <RecordLink id={_id} label={orderId || _id} path="/orderslist" parameter="orderId" allowed={recordAccess.order} />
+        </li>)}
+      </ul> : "None"}</dd>
       <dt className="col-sm-4">Returns</dt>
-      <dd className="col-sm-8">{scan.returns?.map(({ returnId, status }) => `${returnId} (${String(status).toLowerCase()})`).join(", ") || "None"}</dd>
+      <dd className="col-sm-8">{scan.returns?.length ? <ul className="list-unstyled mb-0">
+        {scan.returns.map(({ _id, returnId, status }) => <li key={_id || returnId}>
+          <RecordLink id={_id} label={returnId || _id} path="/returns-refunds" parameter="returnId" allowed={recordAccess.return} />
+          {status && ` (${String(status).toLowerCase().replaceAll("_", " ")})`}
+        </li>)}
+      </ul> : "None"}</dd>
     </dl>
     {canEdit && scan.hasPhoto && <ScanPhoto key={scan._id} path={`scans/${scan._id}/image`} />}
     <RecommendationTable scan={scan} />
@@ -226,12 +247,12 @@ function scanParams(filters, queue) {
   return params;
 }
 
-export default function ScanLogs({ canEdit, canManage, canExport }) {
+export default function ScanLogs({ canEdit, canManage, canExport, recordAccess = {} }) {
   const [queue, setQueue] = useState(false);
   const [filters, setFilters] = useState(emptyFilters);
   const [query, setQuery] = useState({ filters: emptyFilters, page: 1 });
   const [scans, setScans] = useState(null);
-  const [selectedId, setSelectedId] = useState(null);
+  const [selectedId, selectScan, navigationKey] = useRecordQuery("scanId");
   const [detail, setDetail] = useState(null);
   const [listError, setListError] = useState("");
   const [detailError, setDetailError] = useState("");
@@ -249,13 +270,15 @@ export default function ScanLogs({ canEdit, canManage, canExport }) {
   }, [query, queue]);
 
   useEffect(() => {
+    setDetail(null);
+    setDetailError("");
     if (!selectedId) return;
     let active = true;
-    request("GET", "scans/" + selectedId)
+    request("GET", "scans/" + encodeURIComponent(selectedId))
       .then((result) => { if (active) setDetail(result.scan); })
       .catch((error) => { if (active) setDetailError(message(error, "Unable to load scan details.")); });
     return () => { active = false; };
-  }, [selectedId]);
+  }, [selectedId, navigationKey]);
 
   function changeQuery(page, currentFilters = query.filters) {
     setListError("");
@@ -276,13 +299,6 @@ export default function ScanLogs({ canEdit, canManage, canExport }) {
     } finally {
       setExporting(false);
     }
-  }
-
-  function selectScan(id) {
-    if (id === selectedId) return;
-    setDetail(null);
-    setDetailError("");
-    setSelectedId(id);
   }
 
   function updateDetail(changes) {
@@ -361,7 +377,8 @@ export default function ScanLogs({ canEdit, canManage, canExport }) {
     </div>}
     {detailError && <p role="alert" className="text-danger">{detailError}</p>}
     {selectedId && !detail && !detailError && <p role="status">Loading scan details…</p>}
-    {detail && <ScanDetail key={detail._id} scan={detail} canEdit={canEdit} staff={scans?.staff}
+    {detail?._id === selectedId && <ScanDetail key={detail._id} scan={detail} canEdit={canEdit}
+      recordAccess={recordAccess} staff={scans?.staff}
       onClose={() => selectScan(null)} onReviewed={(feedback) => updateDetail({ feedback })} onFlagged={(flaggedAt) => {
         updateDetail({ flaggedAt });
         if (queue || query.filters.flagged) changeQuery(query.page);

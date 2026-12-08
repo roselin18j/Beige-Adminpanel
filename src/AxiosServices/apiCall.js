@@ -39,6 +39,7 @@ export const makeApiRequest = async (params) => {
     const requestConfig = {
       headers,
       withCredentials: true,
+      signal: params.signal,
     };
 
     let response;
@@ -86,10 +87,9 @@ export const makeApiRequest = async (params) => {
     return response.data;
 
   } catch (error) {
-    console.error(
-      "Axios API Error:",
-      error.response?.data || error.message
-    );
+    if (!axios.isCancel(error)) {
+      console.error("Axios API Error:", error.response?.data || error.message);
+    }
 
     throw error;
   }

@@ -8,6 +8,7 @@ import React, {
 import DataTable from "react-data-table-component";
 import { toast } from "react-toastify";
 import { makeApiRequest } from "../../AxiosServices/apiCall";
+import useRecordQuery from "../useRecordQuery";
 
 const theme = {
   headBg: "#f0e5d3",
@@ -179,6 +180,7 @@ const Customers = () => {
   const [totalRows, setTotalRows] = useState(0);
 
   const [selectedCustomer, setSelectedCustomer] = useState(null);
+  const [customerId, selectCustomer, navigationKey] = useRecordQuery("customerId");
   const [customerDetails, setCustomerDetails] = useState(null);
   const [detailsLoading, setDetailsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
@@ -245,7 +247,7 @@ const Customers = () => {
   // CUSTOMER DETAILS
   // --------------------------------------------------
 
-  const openCustomer = async (customer) => {
+  const openCustomer = useCallback(async (customer, signal) => {
     const customerId = customer?._id || customer?.id;
 
     if (!customerId) {
@@ -260,25 +262,36 @@ const Customers = () => {
 
     try {
       const response = await makeApiRequest({
-        url: `customers/${customerId}`,
+        url: `customers/${encodeURIComponent(customerId)}`,
         method: "GET",
+        signal,
       });
 
+      if (signal?.aborted) return;
       const payload = getPayload(response);
 
       setCustomerDetails(payload?.customer || payload);
     } catch (error) {
+      if (signal?.aborted) return;
       console.error("Customer details error:", error);
       toast.error(
         error?.response?.data?.message ||
         "Failed to fetch customer details"
       );
     } finally {
-      setDetailsLoading(false);
+      if (!signal?.aborted) setDetailsLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (!customerId) return;
+    const controller = new AbortController();
+    openCustomer({ _id: customerId }, controller.signal);
+    return () => controller.abort();
+  }, [customerId, navigationKey, openCustomer]);
 
   const closeCustomer = () => {
+    selectCustomer(null);
     setSelectedCustomer(null);
     setCustomerDetails(null);
     setNote("");
@@ -634,7 +647,7 @@ const Customers = () => {
         cell: (row) => (
           <button
             type="button"
-            onClick={() => openCustomer(row)}
+            onClick={() => selectCustomer(row._id || row.id)}
             className="rounded-lg border border-[#e9ebf3] bg-white px-3 py-2 text-xs font-semibold text-[#6f533b] hover:bg-[#fff9ef]"
           >
             View
@@ -642,7 +655,7 @@ const Customers = () => {
         ),
       },
     ],
-    []
+    [selectCustomer]
   );
 
   const customStyles = {
@@ -1328,7 +1341,7 @@ const Customers = () => {
 
       {/* CUSTOMER PROFILE MODAL */}
 
-      {selectedCustomer && (
+      {selectedCustomer && selectedCustomer._id === customerId && (
         <Modal
           title="Customer Profile"
           onClose={closeCustomer}

@@ -795,7 +795,9 @@ function SideBar() {
           <Route path="/skin-ai-settings" element={<SkinAITexts canEdit={hasPermission("SKIN_AI", "edit")} />} />
           <Route path="/ai-usage" element={<AIUsage canManage={role === "SUPER_ADMIN"} />} />
           <Route path="/ai-scan-logs" element={<ScanLogs canEdit={hasPermission("AI_SCAN_LOGS", "edit")}
-            canManage={role === "SUPER_ADMIN"} canExport={hasPermission("AI_SCAN_LOGS", "export")} />} />
+            canManage={role === "SUPER_ADMIN"} canExport={hasPermission("AI_SCAN_LOGS", "export")}
+            recordAccess={{ customer: hasPermission("CUSTOMERS", "view"), order: hasPermission("ORDERS", "view"),
+              return: hasPermission("RETURNS", "view") }} />} />
           <Route path="/ai-dermatologist-audit" element={loadingPermissions ? <p className="p-4">Loading workspace…</p>
             : hasModuleAccess("AI_DERM_AUDIT")
               ? <DermatologistAudit canCreate={hasPermission("AI_DERM_AUDIT", "create")} canLabel={hasPermission("AI_DERM_AUDIT", "edit")}

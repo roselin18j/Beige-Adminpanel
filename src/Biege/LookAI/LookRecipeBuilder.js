@@ -5,11 +5,12 @@ import { makeApiRequest } from "../../AxiosServices/apiCall";
 
 let stepSequence = 0;
 const stepDefaults = { role: "", required: true, finish: "", coverage: "", colorRule: { mode: "manual", offset: 0, family: "" },
-  tutorialImage: "", tutorialVideo: "" };
+  tutorialImage: "", tutorialVideo: "", placements: [] };
 const newStep = () => ({ id: `new-${++stepSequence}`, title: "", instruction: "", productId: "", variantId: "", ...stepDefaults });
 const newRecipe = () => ({ name: "", slug: "", enabled: false, steps: [newStep()], category: "everyday",
   description: "", coverImage: "", beforeImage: "", afterImage: "", difficulty: "beginner", minutes: null,
   occasionTags: [], tagInput: "", featured: false, inspiredBy: "", imageCredit: "", licenseConfirmed: false });
+const featureLabels = { faceShape: "Face shape", eyeShape: "Eye shape", lipShape: "Lip shape" };
 const difficultyLabels = { beginner: "Beginner", intermediate: "Intermediate", pro: "Pro" };
 
 export default function LookRecipeBuilder({ canCreate, canEdit, canDelete }) {
@@ -280,6 +281,41 @@ export default function LookRecipeBuilder({ canCreate, canEdit, canDelete }) {
                       onChange={(event) => updateStep(index, { instruction: event.target.value })} />
                   </label>
                 </div>
+                <details className="mt-3">
+                  <summary>Placement by facial feature</summary>
+                  {(step.placements || []).map((placement, position) => {
+                    const editPlacement = (change) => updateStep(index, { placements: step.placements.map((item, at) =>
+                      at === position ? { ...item, ...change } : item) });
+                    return <div className="row g-2 align-items-end mt-1" key={position}>
+                      <label className="col-md-3">Feature
+                        <select className="form-select" required value={placement.feature}
+                          onChange={(event) => editPlacement({ feature: event.target.value, shape: "" })}>
+                          {Object.keys(stepOptions.featureOptions || {}).map((feature) => <option key={feature} value={feature}>{featureLabels[feature]}</option>)}
+                        </select>
+                      </label>
+                      <label className="col-md-3">Shape
+                        <select className="form-select" required value={placement.shape}
+                          onChange={(event) => editPlacement({ shape: event.target.value })}>
+                          <option value="">Choose shape</option>
+                          {(stepOptions.featureOptions?.[placement.feature] || []).map((shape) =>
+                            <option key={shape} value={shape}>{shape.replaceAll("_", " ")}</option>)}
+                        </select>
+                      </label>
+                      <label className="col-md-4">Instruction
+                        <input className="form-control" required maxLength={400} value={placement.instruction}
+                          onChange={(event) => editPlacement({ instruction: event.target.value })} />
+                      </label>
+                      <div className="col-md-2">
+                        <button type="button" className="btn btn-outline-secondary" onClick={() =>
+                          updateStep(index, { placements: step.placements.filter((_, at) => position !== at) })}>Remove</button>
+                      </div>
+                    </div>;
+                  })}
+                  {stepOptions.featureOptions && <button type="button" className="btn btn-sm btn-outline-dark mt-2"
+                    disabled={step.placements.length >= 12} onClick={() => updateStep(index, {
+                      placements: [...step.placements, { feature: "faceShape", shape: "", instruction: "" }],
+                    })}>Add placement</button>}
+                </details>
                 <div className="d-flex gap-2 mt-3">
                   <button type="button" className="btn btn-sm btn-outline-secondary" disabled={index === 0} onClick={() => moveStep(index, index - 1)}>Move up</button>
                   <button type="button" className="btn btn-sm btn-outline-secondary" disabled={index === draft.steps.length - 1} onClick={() => moveStep(index, index + 1)}>Move down</button>

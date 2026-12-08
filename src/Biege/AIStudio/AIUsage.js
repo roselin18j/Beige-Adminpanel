@@ -20,8 +20,8 @@ function Limits({ onSaved }) {
 
   useEffect(() => {
     let active = true;
-    request("settings/limits").then(({ usage, revision, provider }) => {
-      if (active) setForm({ usage, revision, provider });
+    request("settings/limits").then(({ usage, revision, provider, advisor }) => {
+      if (active) setForm({ usage, revision, provider, advisor });
     }).catch((failure) => {
       if (active) setError(failure.response?.data?.message || "Unable to load AI usage limits.");
     });
@@ -54,12 +54,12 @@ function Limits({ onSaved }) {
     } finally { setBusy(false); }
   }
 
-  async function testModel() {
+  async function testModel(provider) {
     setError("");
     setNotice("");
     setBusy(true);
     try {
-      const response = await request("settings/models/test", "POST");
+      const response = await request("settings/models/test", "POST", { provider });
       setNotice(response.message);
     } catch (failure) {
       setError(failure.response?.data?.message || "Unable to test the model connection.");
@@ -76,7 +76,11 @@ function Limits({ onSaved }) {
     {form && <form onSubmit={save}>
       <fieldset disabled={busy}>
         <p>{form.provider.name} · {form.provider.model}
-          <button type="button" className="btn btn-sm btn-outline-secondary ms-2" onClick={testModel}>Test model connection</button>
+          <button type="button" className="btn btn-sm btn-outline-secondary ms-2" onClick={() => testModel("vision")}>Test vision connection</button>
+        </p>
+        <p>Claude advisor · {form.advisor?.configured ? form.advisor.model : "Configuration required"}
+          {form.advisor?.configured && <button type="button" className="btn btn-sm btn-outline-secondary ms-2"
+            onClick={() => testModel("claude")}>Test Claude connection</button>}
         </p>
         <div className="row g-2">
           <label className="col-md-4">Monthly requests
@@ -108,7 +112,6 @@ function Limits({ onSaved }) {
   </section>;
 }
 
-// LOG-27: how long scan results are kept. Face images are never stored.
 function Retention() {
   const [form, setForm] = useState(null);
   const [notice, setNotice] = useState("");
@@ -117,7 +120,7 @@ function Retention() {
 
   useEffect(() => {
     let active = true;
-    request("settings/retention").then(({ retention, revision }) => active && setForm({ scanMonths: retention.scanMonths, revision }))
+    request("settings/retention").then(({ retention, revision, imagesStored }) => active && setForm({ ...retention, revision, imagesStored }))
       .catch((failure) => active && setNotice(failure.response?.data?.message || "Unable to load data retention."));
     return () => { active = false; };
   }, [reload]);
@@ -127,8 +130,8 @@ function Retention() {
     setBusy(true);
     setNotice("");
     try {
-      const result = await request("settings/retention", "PATCH", { scanMonths: Number(form.scanMonths), revision: form.revision });
-      setForm({ scanMonths: result.retention.scanMonths, revision: result.revision });
+      const result = await request("settings/retention", "PATCH", { scanMonths: Number(form.scanMonths), photoDays: Number(form.photoDays), revision: form.revision });
+      setForm({ ...result.retention, revision: result.revision, imagesStored: form.imagesStored });
       setNotice(result.auditRecorded ? "Data retention saved." : "Data retention saved. Audit logging failed.");
     } catch (failure) {
       setNotice(failure.response?.data?.message || "Unable to save data retention.");
@@ -138,11 +141,16 @@ function Retention() {
 
   return <form className="card card-body mb-3" onSubmit={save}>
     <h2 className="h5">Data retention</h2>
-    <p className="small mb-2">Face images are analysed and discarded; they are never stored. Scan results are deleted automatically after the period below. Unsaved guest scans are kept for at most 90 days.</p>
-    {form && <fieldset disabled={busy} className="d-flex gap-2 align-items-end">
+    <p className="small mb-2">Face photos are discarded by default. Photos saved with separate consent expire automatically. Unsaved guest scans are kept for at most 90 days.</p>
+    {form && !form.imagesStored && <p className="small">Photo retention is unavailable on this server.</p>}
+    {form && <fieldset disabled={busy} className="d-flex flex-wrap gap-2 align-items-end">
       <label>Keep scan results (months)
         <input type="number" className="form-control" min={1} max={120} required value={form.scanMonths}
           onChange={(event) => setForm({ ...form, scanMonths: event.target.value })} />
+      </label>
+      <label>Keep opted-in photos (days)
+        <input type="number" className="form-control" min={1} max={365} required value={form.photoDays}
+          onChange={(event) => setForm({ ...form, photoDays: event.target.value })} />
       </label>
       <button className="btn btn-dark">{busy ? "Saving…" : "Save retention"}</button>
     </fieldset>}
@@ -185,10 +193,10 @@ export default function AIUsage({ canManage }) {
     {data && <>
       <section className="card card-body mb-3">
         <h2 className="h5">Usage for {data.month}</h2>
-        <p className="mb-1">{data.usage.requests || 0} model requests · {data.usage.failed || 0} provider failures</p>
+        <p className="mb-1">{data.usage.requests || 0} model requests · {data.usage.advisorRequests || 0} Claude requests · {data.usage.failed || 0} provider failures</p>
         <p className="mb-1">{data.usage.inputTokens || 0} input tokens · {data.usage.outputTokens || 0} output tokens</p>
         <p className="mb-0">Estimated cost {money(data.usage.estimatedPaise)}
-          {data.costPerScanPaise != null && ` · ${money(data.costPerScanPaise)} per completed scan`}</p>
+          {data.costPerScanPaise != null && ` · ${money(data.costPerScanPaise)} per completed model request`}</p>
       </section>
       {data.funnel && <section className="card card-body mb-3">
         <h2 className="h5">Scan drop-off by step</h2>
@@ -223,7 +231,7 @@ export default function AIUsage({ canManage }) {
       </section>
       {data.feedbackByTone?.length > 0 && <section className="card card-body mb-3">
         <h2 className="h5">Accuracy feedback by skin-tone group</h2>
-        <p className="small text-muted">Tone is known for LookAI scans; SkinAI scans count as Unknown until a tone vendor is connected.</p>
+        <p className="small text-muted">Scans without a confirmed or estimated Monk level are shown as Unknown.</p>
         {["Monk 1–3", "Monk 4–6", "Monk 7–10", "Unknown"].map((tone) => {
           const items = data.feedbackByTone.filter(({ _id }) => _id.tone === tone);
           const total = items.reduce((sum, { count }) => sum + count, 0);

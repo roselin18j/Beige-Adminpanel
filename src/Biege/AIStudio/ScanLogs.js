@@ -1,3 +1,4 @@
+import ScanPhoto from "./ScanPhoto";
 import { useEffect, useState } from "react";
 import { saveAs } from "file-saver";
 import { makeApiRequest } from "../../AxiosServices/apiCall";
@@ -130,6 +131,7 @@ function ScanDetail({ scan, canEdit, staff = [], onReviewed, onFlagged, onClose 
       <dt className="col-sm-4">Returns</dt>
       <dd className="col-sm-8">{scan.returns?.map(({ returnId, status }) => `${returnId} (${String(status).toLowerCase()})`).join(", ") || "None"}</dd>
     </dl>
+    {canEdit && scan.hasPhoto && <ScanPhoto key={scan._id} path={`scans/${scan._id}/image`} />}
     <RecommendationTable scan={scan} />
     {[
       ["Analysis result", scan.analysis || scan.makeup],

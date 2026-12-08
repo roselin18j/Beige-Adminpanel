@@ -2372,10 +2372,9 @@ function ViewReturns() {
               </div>
 
               <div className="rounded-lg bg-[#fff3d6] p-3 text-xs text-[#8a651d]">
-                Gateway refunds must be processed and verified through the
-                payment gateway. Do not mark a refund as successful until
-                the gateway confirms it. Store credit should be recorded
-                separately in the customer's wallet.
+                {refundValues.refundMethod === "STORE_CREDIT"
+                  ? "This amount goes to the customer’s store-credit balance and can pay for a future order."
+                  : "Razorpay processes the refund to the original payment method."}
               </div>
             </div>
           </Modal>

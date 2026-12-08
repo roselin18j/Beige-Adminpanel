@@ -323,6 +323,8 @@ const OrdersList = () => {
   });
 
   const [showShipmentForm, setShowShipmentForm] = useState(false);
+  const [shipmentMode, setShipmentMode] = useState("manual");
+  const [parcel, setParcel] = useState({});
   const [courierName, setCourierName] = useState("");
   const [trackingNumber, setTrackingNumber] = useState("");
   const [trackingUrl, setTrackingUrl] = useState("");
@@ -471,6 +473,12 @@ const OrdersList = () => {
       );
 
       setShowShipmentForm(false);
+      setShipmentMode("manual");
+      setParcel({
+        city: order.delivery_Address?.city || "",
+        state: order.delivery_Address?.state || "",
+        pincode: order.delivery_Address?.pincode || "",
+      });
       setNote("");
     } catch (error) {
       console.error("Fetch order details error:", error);
@@ -579,6 +587,10 @@ const OrdersList = () => {
 
   const handleCreateShipment = (event) => {
     event.preventDefault();
+    if (shipmentMode === "shiprocket") {
+      performOrderAction("create-shipment", { mode: "shiprocket", ...parcel });
+      return;
+    }
 
     if (!courierName.trim()) {
       toast.error("Please enter courier name");
@@ -1063,6 +1075,28 @@ const OrdersList = () => {
                     onSubmit={handleCreateShipment}
                     className="mt-5 grid grid-cols-1 gap-3 rounded-lg bg-[#faf8f4] p-4 md:grid-cols-3"
                   >
+                    {selectedOrder?.orderStatus === "PACKED" && !trackingNumber && (
+                      <label className="block text-sm font-medium md:col-span-3">Shipment method
+                        <select value={shipmentMode} onChange={(event) => setShipmentMode(event.target.value)}
+                          className="mt-1 w-full rounded-lg border border-[#d9cdbc] px-3 py-2">
+                          <option value="manual">Enter courier tracking</option>
+                          <option value="shiprocket">Request a Shiprocket AWB</option>
+                        </select>
+                      </label>
+                    )}
+                    {shipmentMode === "shiprocket" ? <>
+                      {[["city", "City"], ["state", "State"], ["pincode", "Pincode"],
+                        ["length", "Length (cm)"], ["breadth", "Width (cm)"], ["height", "Height (cm)"], ["weight", "Weight (kg)"]]
+                        .map(([key, label], index) => (
+                          <label className="block text-sm font-medium" key={key}>{label}
+                            <input className="mt-1 w-full rounded-lg border border-[#d9cdbc] px-3 py-2"
+                              required type={index >= 3 ? "number" : "text"} step={index >= 3 ? "any" : undefined}
+                              min={index >= 3 ? (key === "weight" ? 0.01 : 0.51) : undefined}
+                              value={parcel[key] || ""} onChange={(event) =>
+                                setParcel({ ...parcel, [key]: event.target.value })} />
+                          </label>
+                        ))}
+                    </> : <>
                     <div>
                       <label className="mb-1 block text-sm font-medium text-gray-700">
                         Courier Name
@@ -1108,13 +1142,15 @@ const OrdersList = () => {
                       />
                     </div>
 
+                    </>}
+
                     <div className="flex gap-2 md:col-span-3">
                       <button
                         type="submit"
                         disabled={actionLoading}
                         className="rounded-lg bg-[#514536] px-4 py-2 text-sm text-white hover:bg-[#77664f] disabled:opacity-50"
                       >
-                        Save Shipment
+                        {shipmentMode === "shiprocket" ? "Request AWB" : "Save Shipment"}
                       </button>
 
                       <button

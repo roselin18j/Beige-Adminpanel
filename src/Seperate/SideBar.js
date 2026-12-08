@@ -76,6 +76,7 @@ import RoutineTemplates from "../Biege/AIStudio/RoutineTemplates";
 import SkinTypes from "../Biege/AIStudio/SkinTypes";
 import SkinAITexts from "../Biege/AIStudio/SkinAITexts";
 import AIUsage from "../Biege/AIStudio/AIUsage";
+import DermatologistAudit from "../Biege/AIStudio/DermatologistAudit";
 import ScanLogs from "../Biege/AIStudio/ScanLogs";
 import AISafetyRules from "../Biege/LookAI/AISafetyRules";
 import LookCategorySettings from "../Biege/LookAI/LookCategorySettings";
@@ -181,6 +182,7 @@ function SideBar() {
   const [allowedModules, setAllowedModules] = useState([]);
   const [modulePermissions, setModulePermissions] = useState([]);
   const [role, setRole] = useState("");
+  const [roleName, setRoleName] = useState("");
   const [loadingPermissions, setLoadingPermissions] = useState(true);
 
   useEffect(() => {
@@ -198,6 +200,7 @@ function SideBar() {
           setAllowedModules(responseBody.data?.modules || []);
           setModulePermissions(responseBody.data?.permissions || []);
           setRole(responseBody.data?.role || "");
+          setRoleName(responseBody.data?.roleName || "");
         } else {
           setAllowedModules([]);
         }
@@ -219,6 +222,8 @@ function SideBar() {
 
   const hasPermission = (module, action) => role === "SUPER_ADMIN" ||
     modulePermissions.some((permission) => permission.module === module && permission[action] === true);
+
+  const canManageSafety = role === "SUPER_ADMIN" || roleName === "AI_MANAGER";
 
   const logOut = async () => {
     try {
@@ -404,6 +409,12 @@ function SideBar() {
       to: "/ai-scan-logs",
       module: "AI_SCAN_LOGS",
       active: pathname === "/ai-scan-logs",
+    },
+    {
+      label: "Dermatologist audit",
+      to: "/ai-dermatologist-audit",
+      module: "AI_DERM_AUDIT",
+      active: pathname === "/ai-dermatologist-audit",
     },
     {
       label: "AI safety rules",
@@ -785,8 +796,13 @@ function SideBar() {
           <Route path="/ai-usage" element={<AIUsage canManage={role === "SUPER_ADMIN"} />} />
           <Route path="/ai-scan-logs" element={<ScanLogs canEdit={hasPermission("AI_SCAN_LOGS", "edit")}
             canManage={role === "SUPER_ADMIN"} canExport={hasPermission("AI_SCAN_LOGS", "export")} />} />
-          <Route path="/ai-safety-rules" element={<AISafetyRules canCreate={hasPermission("AI_SAFETY", "create")} canEdit={hasPermission("AI_SAFETY", "edit")}
-            canDelete={hasPermission("AI_SAFETY", "delete")} canReplay={hasPermission("AI_SCAN_LOGS", "view")} />} />
+          <Route path="/ai-dermatologist-audit" element={loadingPermissions ? <p className="p-4">Loading workspace…</p>
+            : hasModuleAccess("AI_DERM_AUDIT")
+              ? <DermatologistAudit canCreate={hasPermission("AI_DERM_AUDIT", "create")} canLabel={hasPermission("AI_DERM_AUDIT", "edit")}
+                canReport={hasPermission("AI_DERM_AUDIT", "export")} />
+              : <Navigate to="/dashboard" replace />} />
+          <Route path="/ai-safety-rules" element={<AISafetyRules canCreate={canManageSafety && hasPermission("AI_SAFETY", "create")} canEdit={canManageSafety && hasPermission("AI_SAFETY", "edit")}
+            canDelete={canManageSafety && hasPermission("AI_SAFETY", "delete")} canReplay={hasPermission("AI_SCAN_LOGS", "view")} />} />
           <Route path="/look-categories" element={<LookCategorySettings canEdit={hasPermission("LOOK_AI", "edit")} />} />
           <Route path="/look-recipes" element={<LookRecipeBuilder
             canCreate={hasPermission("LOOK_AI", "create")} canEdit={hasPermission("LOOK_AI", "edit")}

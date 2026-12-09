@@ -78,6 +78,7 @@ import SkinAITexts from "../Biege/AIStudio/SkinAITexts";
 import AIUsage from "../Biege/AIStudio/AIUsage";
 import DermatologistAudit from "../Biege/AIStudio/DermatologistAudit";
 import ScanLogs from "../Biege/AIStudio/ScanLogs";
+import ModuleTabsPage from "../Biege/AIStudio/ModuleTabsPage";
 import AISafetyRules from "../Biege/LookAI/AISafetyRules";
 import LookCategorySettings from "../Biege/LookAI/LookCategorySettings";
 import LookRecipeBuilder from "../Biege/LookAI/LookRecipeBuilder";
@@ -219,6 +220,9 @@ function SideBar() {
   const hasModuleAccess = (module) => {
     return allowedModules.includes(module);
   };
+
+  const canOpen = (item) =>
+    (item.modules || [item.module]).some((module) => hasModuleAccess(module));
 
   const hasPermission = (module, action) => role === "SUPER_ADMIN" ||
     modulePermissions.some((permission) => permission.module === module && permission[action] === true);
@@ -363,82 +367,28 @@ function SideBar() {
       active: pathname === "/content-management",
     },
     {
-      label: "SkinAI concerns",
-      to: "/skin-ai-concerns",
-      module: "SKIN_AI",
-      active: pathname === "/skin-ai-concerns",
+      label: "SkinAI Settings",
+      to: "/skin-ai",
+      modules: ["SKIN_AI"],
+      active: pathname === "/skin-ai",
     },
     {
-      label: "Skin types",
-      to: "/skin-ai-types",
-      module: "SKIN_AI",
-      active: pathname === "/skin-ai-types",
+      label: "LookAI Settings",
+      to: "/look-ai",
+      modules: ["LOOK_AI"],
+      active: pathname === "/look-ai",
     },
     {
-      label: "SkinAI routines",
-      to: "/skin-ai-routines",
-      module: "SKIN_AI",
-      active: pathname === "/skin-ai-routines",
-    },
-    {
-      label: "SkinAI questions",
-      to: "/skin-ai-questions",
-      module: "SKIN_AI",
-      active: pathname === "/skin-ai-questions",
-    },
-    {
-      label: "SkinAI capture",
-      to: "/skin-ai-capture",
-      module: "SKIN_AI",
-      active: pathname === "/skin-ai-capture",
-    },
-    {
-      label: "SkinAI settings",
-      to: "/skin-ai-settings",
-      module: "SKIN_AI",
-      active: pathname === "/skin-ai-settings",
-    },
-    {
-      label: "AI usage and metrics",
-      to: "/ai-usage",
-      module: "AI_SCAN_LOGS",
-      active: pathname === "/ai-usage",
-    },
-    {
-      label: "AI scan logs",
-      to: "/ai-scan-logs",
-      module: "AI_SCAN_LOGS",
-      active: pathname === "/ai-scan-logs",
-    },
-    {
-      label: "Dermatologist audit",
-      to: "/ai-dermatologist-audit",
-      module: "AI_DERM_AUDIT",
-      active: pathname === "/ai-dermatologist-audit",
-    },
-    {
-      label: "AI safety rules",
+      label: "Safety Rules",
       to: "/ai-safety-rules",
-      module: "AI_SAFETY",
+      modules: ["AI_SAFETY"],
       active: pathname === "/ai-safety-rules",
     },
     {
-      label: "LookAI questions",
-      to: "/look-ai-questions",
-      module: "LOOK_AI",
-      active: pathname === "/look-ai-questions",
-    },
-    {
-      label: "LookAI categories",
-      to: "/look-categories",
-      module: "LOOK_AI",
-      active: pathname === "/look-categories",
-    },
-    {
-      label: "Look recipes",
-      to: "/look-recipes",
-      module: "LOOK_AI",
-      active: pathname === "/look-recipes",
+      label: "Scan Logs & Feedback",
+      to: "/ai-scan-logs",
+      modules: ["AI_SCAN_LOGS", "AI_DERM_AUDIT"],
+      active: pathname === "/ai-scan-logs",
     },
     {
       label: "Shades",
@@ -531,10 +481,7 @@ function SideBar() {
         <nav>
           <ul className="m-0 flex list-none flex-col gap-[7px] p-0">
             {menuItems.map((item) => {
-              if (
-                item.module &&
-                (loadingPermissions || !hasModuleAccess(item.module))
-              ) {
+              if (loadingPermissions || !canOpen(item)) {
                 return null;
               }
 
@@ -576,8 +523,8 @@ function SideBar() {
           <Route path="/dashboard" element={
             loadingPermissions ? <p className="p-4">Loading workspace…</p>
               : hasModuleAccess("DASHBOARD") ? <Dashboard />
-                : menuItems.some(({ module }) => hasModuleAccess(module))
-                  ? <Navigate to={menuItems.find(({ module }) => hasModuleAccess(module)).to} replace />
+                : menuItems.some(canOpen)
+                  ? <Navigate to={menuItems.find(canOpen).to} replace />
                   : <p className="p-4">No workspace modules are assigned to this account.</p>
           } />
 
@@ -785,31 +732,53 @@ function SideBar() {
 
           <Route path="/content-management" element={<ContentManagement />} />
 
-          <Route path="/skin-ai-concerns" element={<ConcernLibrary canCreate={hasPermission("SKIN_AI", "create")}
-            canEdit={hasPermission("SKIN_AI", "edit")} canDelete={hasPermission("SKIN_AI", "delete")} />} />
-          <Route path="/skin-ai-types" element={<SkinTypes canEdit={hasPermission("SKIN_AI", "edit")} />} />
-          <Route path="/skin-ai-routines" element={<RoutineTemplates canEdit={hasPermission("SKIN_AI", "edit")} />} />
-          <Route path="/skin-ai-questions" element={<QuestionBank key="skin" module="skin" canEdit={hasPermission("SKIN_AI", "edit")} />} />
-          <Route path="/look-ai-questions" element={<QuestionBank key="look" module="look" canEdit={hasPermission("LOOK_AI", "edit")} />} />
-          <Route path="/skin-ai-capture" element={<CaptureSettings canEdit={hasPermission("SKIN_AI", "edit")} />} />
-          <Route path="/skin-ai-settings" element={<SkinAITexts canEdit={hasPermission("SKIN_AI", "edit")} />} />
-          <Route path="/ai-usage" element={<AIUsage canManage={role === "SUPER_ADMIN"} />} />
-          <Route path="/ai-scan-logs" element={<ScanLogs canEdit={hasPermission("AI_SCAN_LOGS", "edit")}
-            canManage={role === "SUPER_ADMIN"} canExport={hasPermission("AI_SCAN_LOGS", "export")}
-            recordAccess={{ customer: hasPermission("CUSTOMERS", "view"), order: hasPermission("ORDERS", "view"),
-              return: hasPermission("RETURNS", "view") }} />} />
-          <Route path="/ai-dermatologist-audit" element={loadingPermissions ? <p className="p-4">Loading workspace…</p>
-            : hasModuleAccess("AI_DERM_AUDIT")
-              ? <DermatologistAudit canCreate={hasPermission("AI_DERM_AUDIT", "create")} canLabel={hasPermission("AI_DERM_AUDIT", "edit")}
-                canReport={hasPermission("AI_DERM_AUDIT", "export")} />
-              : <Navigate to="/dashboard" replace />} />
-          <Route path="/ai-safety-rules" element={<AISafetyRules canCreate={canManageSafety && hasPermission("AI_SAFETY", "create")} canEdit={canManageSafety && hasPermission("AI_SAFETY", "edit")}
-            canDelete={canManageSafety && hasPermission("AI_SAFETY", "delete")} canReplay={hasPermission("AI_SCAN_LOGS", "view")} />} />
-          <Route path="/look-categories" element={<LookCategorySettings canEdit={hasPermission("LOOK_AI", "edit")} />} />
-          <Route path="/look-recipes" element={<LookRecipeBuilder
-            canCreate={hasPermission("LOOK_AI", "create")} canEdit={hasPermission("LOOK_AI", "edit")}
-            canDelete={hasPermission("LOOK_AI", "delete")}
-          />} />
+          <Route path="/skin-ai" element={<ModuleTabsPage title="SkinAI Settings" loading={loadingPermissions}
+            description="Concerns, skin types, routines, questions, capture and texts used by SkinAI."
+            tabs={[
+              { key: "concerns", label: "Concerns", render: () => <ConcernLibrary canCreate={hasPermission("SKIN_AI", "create")}
+                canEdit={hasPermission("SKIN_AI", "edit")} canDelete={hasPermission("SKIN_AI", "delete")} /> },
+              { key: "skin-types", label: "Skin types", render: () => <SkinTypes canEdit={hasPermission("SKIN_AI", "edit")} /> },
+              { key: "routines", label: "Routines", render: () => <RoutineTemplates canEdit={hasPermission("SKIN_AI", "edit")} /> },
+              { key: "questions", label: "Questions", render: () => <QuestionBank module="skin" canEdit={hasPermission("SKIN_AI", "edit")} /> },
+              { key: "capture", label: "Capture", render: () => <CaptureSettings canEdit={hasPermission("SKIN_AI", "edit")} /> },
+              { key: "texts", label: "Texts", render: () => <SkinAITexts canEdit={hasPermission("SKIN_AI", "edit")} /> },
+            ].map((tab) => ({ ...tab, hidden: !hasModuleAccess("SKIN_AI") }))} />} />
+          <Route path="/look-ai" element={<ModuleTabsPage title="LookAI Settings" loading={loadingPermissions}
+            description="Look categories, look recipes and questions used by LookAI."
+            tabs={[
+              { key: "categories", label: "Categories", render: () => <LookCategorySettings canEdit={hasPermission("LOOK_AI", "edit")} /> },
+              { key: "recipes", label: "Look recipes", render: () => <LookRecipeBuilder canCreate={hasPermission("LOOK_AI", "create")}
+                canEdit={hasPermission("LOOK_AI", "edit")} canDelete={hasPermission("LOOK_AI", "delete")} /> },
+              { key: "questions", label: "Questions", render: () => <QuestionBank module="look" canEdit={hasPermission("LOOK_AI", "edit")} /> },
+            ].map((tab) => ({ ...tab, hidden: !hasModuleAccess("LOOK_AI") }))} />} />
+          <Route path="/ai-safety-rules" element={<ModuleTabsPage title="Safety Rules" loading={loadingPermissions}
+            tabs={[
+              { key: "rules", label: "Safety rules", hidden: !hasModuleAccess("AI_SAFETY"), render: () => <AISafetyRules
+                canCreate={canManageSafety && hasPermission("AI_SAFETY", "create")} canEdit={canManageSafety && hasPermission("AI_SAFETY", "edit")}
+                canDelete={canManageSafety && hasPermission("AI_SAFETY", "delete")} canReplay={hasPermission("AI_SCAN_LOGS", "view")} /> },
+            ]} />} />
+          <Route path="/ai-scan-logs" element={<ModuleTabsPage title="Scan Logs & Feedback" loading={loadingPermissions}
+            description="Monitor AI quality: scan logs, customer feedback, usage and dermatologist audits."
+            tabs={[
+              { key: "logs", label: "Scan logs", hidden: !hasModuleAccess("AI_SCAN_LOGS"), render: () => <ScanLogs
+                canEdit={hasPermission("AI_SCAN_LOGS", "edit")} canManage={role === "SUPER_ADMIN"} canExport={hasPermission("AI_SCAN_LOGS", "export")}
+                recordAccess={{ customer: hasPermission("CUSTOMERS", "view"), order: hasPermission("ORDERS", "view"),
+                  return: hasPermission("RETURNS", "view") }} /> },
+              { key: "usage", label: "Usage & metrics", hidden: !hasModuleAccess("AI_SCAN_LOGS"),
+                render: () => <AIUsage canManage={role === "SUPER_ADMIN"} /> },
+              { key: "dermatologist-audit", label: "Dermatologist audit", hidden: !hasModuleAccess("AI_DERM_AUDIT"),
+                render: () => <DermatologistAudit canCreate={hasPermission("AI_DERM_AUDIT", "create")}
+                  canLabel={hasPermission("AI_DERM_AUDIT", "edit")} canReport={hasPermission("AI_DERM_AUDIT", "export")} /> },
+            ]} />} />
+
+          {/* Old submodule URLs open the matching tab */}
+          {[["/skin-ai-concerns", "/skin-ai?tab=concerns"], ["/skin-ai-types", "/skin-ai?tab=skin-types"],
+            ["/skin-ai-routines", "/skin-ai?tab=routines"], ["/skin-ai-questions", "/skin-ai?tab=questions"],
+            ["/skin-ai-capture", "/skin-ai?tab=capture"], ["/skin-ai-settings", "/skin-ai?tab=texts"],
+            ["/look-categories", "/look-ai?tab=categories"], ["/look-recipes", "/look-ai?tab=recipes"],
+            ["/look-ai-questions", "/look-ai?tab=questions"], ["/ai-usage", "/ai-scan-logs?tab=usage"],
+            ["/ai-dermatologist-audit", "/ai-scan-logs?tab=dermatologist-audit"],
+          ].map(([from, to]) => <Route key={from} path={from} element={<Navigate to={to} replace />} />)}
           <Route path="/shades" element={<ShadeLibrary canEdit={hasPermission("SHADES", "edit")} />} />
           <Route path="/notifications" element={<NotificationManagement />} />
           <Route path="/reports" element={<Reports canExport={hasPermission("REPORTS", "export")} />} />

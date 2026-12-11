@@ -1,91 +1,189 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { makeApiRequest } from "../../AxiosServices/apiCall";
 
-const defaultProfile = { hex: "#A87347", undertone: "neutral", finish: "satin", depth: 5, swatchUrl: "" };
+const emptyShade = {
+  name: "", code: "", hex: "#A87347", lab: { l: "", a: "", b: "" },
+  undertone: "neutral", finish: "satin", depth: 5, colorFamily: "", swatchUrl: "", variantIds: [],
+};
 const undertones = ["warm", "cool", "neutral", "olive"];
 const finishes = ["matte", "dewy", "satin", "shimmer"];
+const validHex = /^#[0-9a-f]{6}$/i;
+const requestError = (error, fallback) => error.response?.data?.message || fallback;
+const variantLabel = ({ productId, variantName, sku }) => `${productId.productname} · ${variantName} (${sku})`;
 
-function ShadeForm({ shade, families, onSave, onCancel }) {
-  const [profile, setProfile] = useState(shade.shadeProfile || defaultProfile);
-  const [busy, setBusy] = useState(false);
+function ShadeForm({ shade, families, variants, owners, onSave, onCancel, onReload }) {
+  const [profile, setProfile] = useState(() => ({ ...emptyShade, ...shade, lab: { ...emptyShade.lab, ...shade?.lab } }));
+  const [photo, setPhoto] = useState(null);
+  const [photoPreview, setPhotoPreview] = useState("");
+  const [pending, setPending] = useState("");
   const [error, setError] = useState("");
-  const update = (event) => setProfile({ ...profile, [event.target.name]: event.target.value });
+  const [notice, setNotice] = useState("");
+  const [conflict, setConflict] = useState(false);
+  const update = ({ target: { name, value } }) => setProfile((current) => ({ ...current, [name]: value }));
+  const img = photoPreview || profile.swatchUrl;
 
-  async function samplePhoto(event) {
-    const image = event.target.files[0];
-    if (!image) return;
+  useEffect(() => {
+    if (!photo) {
+      setPhotoPreview("");
+      return undefined;
+    }
+    const url = URL.createObjectURL(photo);
+    setPhotoPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photo]);
+
+  function choosePhoto(event) {
+    const file = event.target.files[0];
+    if (file?.size > 5 * 1024 * 1024) {
+      event.target.value = "";
+      setPhoto(null);
+      setError("Choose a photo up to 5 MB.");
+      return;
+    }
+    setPhoto(file || null);
     setError("");
+    setNotice("");
+  }
+
+  async function measurePhoto() {
+    if (!photo) return;
+    setPending("measuring");
+    setError("");
+    setNotice("");
     try {
-      const bitmap = await createImageBitmap(image);
-      try {
-        const canvas = document.createElement("canvas");
-        canvas.width = canvas.height = 1;
-        const context = canvas.getContext("2d");
-        const side = Math.max(1, Math.floor(Math.min(bitmap.width, bitmap.height) / 10));
-        context.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, 1, 1);
-        const [r, g, b, alpha] = context.getImageData(0, 0, 1, 1).data;
-        if (!alpha) throw new Error("Transparent swatch");
-        const hex = "#" + [r, g, b].map((channel) => channel.toString(16).padStart(2, "0")).join("");
-        setProfile((current) => ({ ...current, hex }));
-      } finally {
-        bitmap.close();
-      }
-    } catch {
-      setError("Unable to read a colour from that photo.");
+      const data = new FormData();
+      data.append("swatch", photo);
+      const { hex, lab } = await makeApiRequest({ url: "shades/measure", method: "POST", data });
+      setProfile((current) => ({ ...current, hex, lab }));
+      setNotice("HEX and LAB updated from the centre of the photo.");
+    } catch (err) {
+      setError(requestError(err, "Unable to measure that photo."));
+    } finally {
+      setPending("");
     }
   }
 
   async function submit(event) {
     event.preventDefault();
-    setBusy(true);
+    setPending("saving");
+    setConflict(false);
     setError("");
+    setNotice("");
     try {
-      const result = await makeApiRequest({ url: `shades/${shade._id}`, method: "PUT", data: profile });
-      onSave(shade._id, result.shadeProfile);
+      let data = profile;
+      if (photo) {
+        data = new FormData();
+        data.append("swatch", photo);
+        data.append("shade", JSON.stringify(profile));
+      }
+      const result = await makeApiRequest({
+        url: shade ? `shades/${shade._id}` : "shades",
+        method: shade ? "PUT" : "POST",
+        data,
+      });
+      onSave(result.shade);
     } catch (err) {
-      setError(err.response?.data?.message || "Unable to save the shade.");
+      setError(requestError(err, "Unable to save the shade."));
+      setConflict(err.response?.status === 409);
     } finally {
-      setBusy(false);
+      setPending("");
     }
   }
 
   return (
     <form onSubmit={submit} className="card p-3 mb-4">
-      <fieldset disabled={busy}>
-        <legend className="h5">{shade.productId.productname} · {shade.variantName}</legend>
+      <fieldset disabled={Boolean(pending)}>
+        <legend className="h5">{shade ? `Edit ${shade.name}` : "New shade"}</legend>
         <div className="row g-3">
-          <label className="col-sm-3">Hex colour
-            <input className="form-control form-control-color" name="hex" type="color" value={profile.hex} onChange={update} />
+          <label className="col-sm-6">Shade name
+            <input name="name" className="form-control" value={profile.name} onChange={update} maxLength={120} required />
           </label>
+          <label className="col-sm-6">Shade code
+            <input name="code" className="form-control" value={profile.code} onChange={update} maxLength={64} required />
+          </label>
+          <div className="col-sm-3">
+            <label htmlFor="shade-hex">HEX colour</label>
+            <div className="d-flex gap-2">
+              <input type="color" aria-label="Pick shade colour" name="hex" className="form-control form-control-color"
+                value={validHex.test(profile.hex) ? profile.hex : "#000000"} onChange={update} />
+              <input id="shade-hex" name="hex" className="form-control" value={profile.hex} onChange={update}
+                pattern="#[0-9A-Fa-f]{6}" maxLength={7} required />
+            </div>
+          </div>
+          {["l", "a", "b"].map((channel) => (
+            <label className="col-sm-3" key={channel}>{channel === "l" ? "L*" : `${channel}*`}
+              <input type="number" step="any" required className="form-control"
+                min={channel === "l" ? 0 : undefined} max={channel === "l" ? 100 : undefined}
+                value={profile.lab[channel]} onChange={(event) => {
+                  const { value } = event.target;
+                  setProfile((current) => ({ ...current, lab: { ...current.lab, [channel]: value } }));
+                }} />
+            </label>
+          ))}
           <label className="col-sm-3">Undertone
-            <select name="undertone" className="form-select" value={profile.undertone} onChange={update}>
+            <select name="undertone" className="form-select text-capitalize" value={profile.undertone} onChange={update}>
               {undertones.map((name) => <option key={name}>{name}</option>)}
             </select>
           </label>
           <label className="col-sm-3">Finish
-            <select name="finish" className="form-select" value={profile.finish} onChange={update}>
+            <select name="finish" className="form-select text-capitalize" value={profile.finish} onChange={update}>
               {finishes.map((name) => <option key={name}>{name}</option>)}
             </select>
           </label>
-          <label className="col-sm-3">Monk depth (1–10)
-            <input name="depth" type="number" min="1" max="10" required className="form-control" value={profile.depth} onChange={update} />
+          <label className="col-sm-3">Depth (Monk scale)
+            <select name="depth" className="form-select" value={profile.depth} onChange={update} required>
+              {Array.from({ length: 10 }, (_, index) => index + 1).map((depth) => (
+                <option key={depth} value={depth}>{depth}{depth === 1 ? " · Fair" : depth === 10 ? " · Deep" : ""}</option>
+              ))}
+            </select>
           </label>
-          <label className="col-sm-6">Colour family
+          <label className="col-sm-3">Colour family
             <select name="colorFamily" className="form-select text-capitalize" value={profile.colorFamily || ""} onChange={update}>
               <option value="">Unspecified</option>
               {families.map((name) => <option key={name}>{name}</option>)}
             </select>
           </label>
+          <div className="col-sm-6">
+            <label className="d-block">Swatch photo
+              <input type="file" accept="image/jpeg,image/png,image/webp" className="form-control"
+                onChange={choosePhoto} />
+            </label>
+            <button type="button" disabled={!photo} className="btn btn-sm btn-outline-secondary mt-2" onClick={measurePhoto}>
+              {pending === "measuring" ? "Measuring…" : "Measure from swatch photo"}
+            </button>
+          </div>
           <label className="col-sm-6">Swatch image URL
-            <input name="swatchUrl" type="url" className="form-control" value={profile.swatchUrl || ""} onChange={update} />
+            <input name="swatchUrl" type="url" disabled={Boolean(photo)} required={!photo} className="form-control"
+              value={profile.swatchUrl || ""} onChange={update} />
+            {img && <img className="rounded mt-2" src={img} alt="Swatch preview" width="72" height="72" style={{ objectFit: "cover" }} />}
           </label>
-          <label className="col-sm-6">Sample the centre of a swatch photo
-            <input type="file" accept="image/*" className="form-control" onChange={samplePhoto} />
-          </label>
+          <div className="col-12">
+            <label htmlFor="shade-variants" className="form-label">Linked beauty variants</label>
+            <select multiple id="shade-variants" className="form-select" size={Math.max(2, Math.min(6, variants.length))}
+              aria-describedby="shade-variant-help" value={profile.variantIds}
+              onChange={(event) => {
+                const variantIds = Array.from(event.target.selectedOptions, ({ value }) => value);
+                setProfile((current) => ({ ...current, variantIds }));
+              }}>
+              {variants.map((variant) => {
+                const assigned = owners.get(variant._id);
+                const unavailable = assigned && assigned._id !== shade?._id;
+                return <option key={variant._id} value={variant._id} disabled={Boolean(unavailable)}>
+                  {variantLabel(variant)}{unavailable ? ` · Linked to ${assigned.name}` : ""}
+                </option>;
+              })}
+            </select>
+            <div id="shade-variant-help" className="form-text">{variants.length
+              ? "Select one or more variants. Use Ctrl or Command to change a multi-selection."
+              : "Add a SHADE variant to a beauty product to link it here."}</div>
+          </div>
         </div>
-        {error && <p className="text-danger mt-2" role="alert">{error}</p>}
+        {error && <p className="text-danger mt-2" role="alert">
+          {error} {conflict && <button type="button" className="btn btn-link btn-sm" onClick={onReload}>Reload library</button>}
+        </p>}
+        {notice && <p className="text-success mt-2" role="status">{notice}</p>}
         <div className="d-flex gap-2 mt-3">
-          <button type="submit" className="btn btn-primary">{busy ? "Saving…" : "Save shade"}</button>
+          <button type="submit" className="btn btn-primary">{pending === "saving" ? "Saving…" : "Save shade"}</button>
           <button type="button" className="btn btn-outline-secondary" onClick={onCancel}>Cancel</button>
         </div>
       </fieldset>
@@ -93,71 +191,106 @@ function ShadeForm({ shade, families, onSave, onCancel }) {
   );
 }
 
-export default function ShadeLibrary({ canEdit }) {
-  const [shades, setShades] = useState(null);
-  const [families, setFamilies] = useState([]);
-  const [editingId, setEditingId] = useState(null);
+export default function ShadeLibrary({ canCreate, canEdit, canDelete }) {
+  const [library, setLibrary] = useState(null);
+  const [form, setForm] = useState(null);
+  const [deleting, setDeleting] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  useEffect(() => {
-    let active = true;
-    makeApiRequest({ url: "shades", method: "GET" }).then((result) => {
-      if (active) { setShades(result.shades); setFamilies(result.families || []); }
-    }).catch((err) => {
-      if (active) setError(err.response?.data?.message || "Unable to load shades.");
-    });
-    return () => { active = false; };
+  const load = useCallback(async (signal) => {
+    setError("");
+    try {
+      const response = await makeApiRequest({ url: "shades", method: "GET", signal });
+      if (!signal?.aborted) setLibrary(response);
+    } catch (err) {
+      if (!signal?.aborted) setError(requestError(err, "Unable to load shades."));
+    }
   }, []);
 
-  function save(id, shadeProfile) {
-    setShades((current) => current.map((shade) => shade._id === id ? { ...shade, shadeProfile } : shade));
-    setEditingId(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    load(controller.signal);
+    return () => controller.abort();
+  }, [load]);
+
+  function save(shade) {
+    setLibrary((current) => ({ ...current, shades: [...current.shades.filter(({ _id }) => _id !== shade._id), shade] }));
+    setForm(null);
     setNotice("Shade saved.");
   }
 
-  const editing = shades?.find((shade) => shade._id === editingId);
-  const sorted = [...(shades || [])].sort((a, b) =>
-    (a.shadeProfile?.depth ?? 11) - (b.shadeProfile?.depth ?? 11) ||
-    a.variantName.localeCompare(b.variantName));
+  async function remove(shade) {
+    if (!window.confirm(`Delete ${shade.name} and remove its shade details from linked variants?`)) return;
+    setDeleting(shade._id);
+    setNotice("");
+    setError("");
+    try {
+      await makeApiRequest({ url: `shades/${shade._id}`, method: "DELETE", data: { version: shade.version } });
+      setLibrary((current) => ({ ...current, shades: current.shades.filter(({ _id }) => _id !== shade._id) }));
+      setNotice("Shade deleted.");
+    } catch (err) {
+      setError(requestError(err, "Unable to delete the shade."));
+    } finally {
+      setDeleting("");
+    }
+  }
+
+  const sorted = [...(library?.shades || [])].sort((left, right) =>
+    (left.depth ?? 11) - (right.depth ?? 11) || left.name.localeCompare(right.name));
+  const variants = library?.variants || [];
+  const owners = new Map(sorted.flatMap((shade) => shade.variantIds.map((id) => [id, shade])));
+  const variantsById = new Map(variants.map((variant) => [variant._id, variant]));
+  function openForm(shade) {
+    setError("");
+    setNotice("");
+    setForm({ shade });
+  }
 
   return (
     <section className="container-fluid py-4">
-      <h1 className="h3 mb-4">Shade library</h1>
+      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+        <h1 className="h3 mb-0">Shade library</h1>
+        <div className="d-flex gap-2">
+          {error && <button className="btn btn-outline-secondary" type="button" onClick={() => load()}>Reload</button>}
+          {canCreate && <button type="button" className="btn btn-primary" disabled={!library || Boolean(form || deleting)}
+            onClick={() => openForm(null)}>New shade</button>}
+        </div>
+      </div>
       {error && <p role="alert" className="text-danger">{error}</p>}
       {notice && <p role="status" className="text-success">{notice}</p>}
-      {!shades && !error && <p role="status">Loading shades…</p>}
-      {shades?.length === 0 && <p>Create a shade variant on a beauty product to add its swatch.</p>}
-      {editing && canEdit && <ShadeForm key={editing._id} shade={editing} families={families} onSave={save} onCancel={() => setEditingId(null)} />}
+      {!library && !error && <p role="status">Loading shades…</p>}
+      {library && !sorted.length && !form && <p>No shades yet.</p>}
+      {form && <ShadeForm key={form.shade?._id || "new"} shade={form.shade} families={library.families}
+        variants={variants} owners={owners} onSave={save} onCancel={() => setForm(null)}
+        onReload={() => { setForm(null); load(); }} />}
       <div className="row g-3">
-        {sorted.map((shade) => {
-          const profile = shade.shadeProfile;
-          return (
-            <article className="col-sm-6 col-xl-3" key={shade._id}>
-              <div className="card p-3 h-100">
-                {profile && (
-                  <div className="ratio ratio-4x3 mb-2 rounded" style={{ backgroundColor: profile.hex }}>
-                    {profile.swatchUrl && <img className="object-fit-cover rounded" src={profile.swatchUrl} alt={`${shade.variantName} swatch`} />}
-                  </div>
-                )}
-                <h2 className="h6 mb-1">{shade.variantName}</h2>
-                <p className="small text-secondary mb-2">{shade.productId.productname} · {shade.sku}</p>
-                {profile ? (
-                  <p className="small mb-2">
-                    {profile.hex} · {profile.undertone} · {profile.finish} · Depth {profile.depth}
-                    <br />L* {profile.lab.l}, a* {profile.lab.a}, b* {profile.lab.b}
-                  </p>
-                ) : <p className="small">Swatch details needed</p>}
-                {canEdit && (
-                  <button type="button" className="btn btn-sm btn-outline-primary align-self-start mt-auto"
-                    onClick={() => { setNotice(""); setEditingId(shade._id); }}>
-                    {profile ? "Edit shade" : "Add swatch"}
-                  </button>
-                )}
+        {sorted.map((shade) => (
+          <article className="col-sm-6 col-xl-3" key={shade._id}>
+            <div className="card p-3 h-100">
+              <div className="ratio ratio-4x3 mb-2 rounded overflow-hidden" style={{ backgroundColor: shade.hex }}>
+                {shade.swatchUrl && <img src={shade.swatchUrl} loading="lazy" alt={`${shade.name} swatch`} style={{ objectFit: "cover" }} />}
               </div>
-            </article>
-          );
-        })}
+              <h2 className="h6 mb-1">{shade.name}</h2>
+              <p className="small text-secondary mb-2">{shade.code}</p>
+              <p className="small mb-2">
+                {shade.hex} · {shade.undertone} · {shade.finish} · Monk {shade.depth}
+                <br />{shade.lab ? `L* ${shade.lab.l}, a* ${shade.lab.a}, b* ${shade.lab.b}` : "LAB values needed"}
+                {!shade.swatchUrl && <><br />Swatch image needed</>}
+              </p>
+              {shade.variantIds.length
+                ? <ul className="small ps-3">{shade.variantIds.map((id) => variantsById.has(id) &&
+                  <li key={id}>{variantLabel(variantsById.get(id))}</li>)}</ul>
+                : <p className="small text-secondary">No linked variants</p>}
+              <div className="d-flex gap-2 mt-auto">
+                {canEdit && <button type="button" className="btn btn-sm btn-outline-primary" disabled={Boolean(form || deleting)}
+                  onClick={() => openForm(shade)}>Edit shade</button>}
+                {canDelete && <button type="button" className="btn btn-sm btn-outline-danger" disabled={Boolean(form || deleting)}
+                  onClick={() => remove(shade)}>{deleting === shade._id ? "Deleting…" : "Delete"}</button>}
+              </div>
+            </div>
+          </article>
+        ))}
       </div>
     </section>
   );

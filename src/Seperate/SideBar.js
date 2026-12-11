@@ -779,7 +779,8 @@ function SideBar() {
             ["/look-ai-questions", "/look-ai?tab=questions"], ["/ai-usage", "/ai-scan-logs?tab=usage"],
             ["/ai-dermatologist-audit", "/ai-scan-logs?tab=dermatologist-audit"],
           ].map(([from, to]) => <Route key={from} path={from} element={<Navigate to={to} replace />} />)}
-          <Route path="/shades" element={<ShadeLibrary canEdit={hasPermission("SHADES", "edit")} />} />
+          <Route path="/shades" element={<ShadeLibrary canCreate={hasPermission("SHADES", "create")}
+            canEdit={hasPermission("SHADES", "edit")} canDelete={hasPermission("SHADES", "delete")} />} />
           <Route path="/notifications" element={<NotificationManagement />} />
           <Route path="/reports" element={<Reports canExport={hasPermission("REPORTS", "export")} />} />
           <Route path="/settings" element={<Settings />} />

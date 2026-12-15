@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -31,8 +30,7 @@ const EditProductAiTags = () => {
   const [editing, setEditing] = useState(false);
   const [showForm, setShowForm] = useState(true);
 
-  const [showRecommendations, setShowRecommendations] =
-    useState(false);
+  const [showRecommendations, setShowRecommendations] = useState(false);
 
   // LOAD PRODUCT AND EXISTING AI TAGS
   useEffect(() => {
@@ -54,15 +52,18 @@ const EditProductAiTags = () => {
         method: "GET",
       });
 
+      console.log("productResponse-------", productResponse);
       if (!productResponse?.status || !productResponse.data) {
-        toast.error(
-          productResponse?.message || "Product not found"
-        );
+        toast.error(productResponse?.message || "Product not found");
         setProduct(null);
         return;
       }
 
-      const productData = productResponse.data;
+      const productData = {
+        ...productResponse.data,
+        name: productResponse.data.productname,
+        type: productResponse.data.productType,
+      };
 
       setProduct(productData);
 
@@ -70,16 +71,13 @@ const EditProductAiTags = () => {
 
       setAiMode(productType);
 
-      // FETCH ALL AI TAGS
       const tagResponse = await makeApiRequest({
         url: "getproduct-ai-tags",
         method: "GET",
       });
 
       if (!tagResponse?.status) {
-        toast.error(
-          tagResponse?.message || "Unable to fetch AI tags"
-        );
+        toast.error(tagResponse?.message || "Unable to fetch AI tags");
         return;
       }
 
@@ -118,52 +116,40 @@ const EditProductAiTags = () => {
         productId: id,
         productType,
 
-        skinTypes: getArrayValue(
-          existingTag.skinTypes
-        ).map((item) => String(item).toLowerCase()),
+        skinTypes: getArrayValue(existingTag.skinTypes).map((item) =>
+          String(item).toLowerCase(),
+        ),
 
-        concerns: getArrayValue(
-          existingTag.concerns
-        ).map((item) => ({
+        concerns: getArrayValue(existingTag.concerns).map((item) => ({
           name: normalizeEnum(item.name),
           strength: Number(item.strength) || 2,
         })),
 
-        routineStep: String(
-          existingTag.routineStep || ""
-        ).toLowerCase(),
+        routineStep: String(existingTag.routineStep || "").toLowerCase(),
 
-        timeOfUse: normalizeEnum(
-          existingTag.timeOfUse || "BOTH"
+        timeOfUse: normalizeEnum(existingTag.timeOfUse || "BOTH"),
+
+        contraindications: getArrayValue(existingTag.contraindications).map(
+          (item) => String(item).toLowerCase(),
         ),
 
-        contraindications: getArrayValue(
-          existingTag.contraindications
-        ).map((item) => String(item).toLowerCase()),
-
-      safetyTags: getArrayValue(existingTag.safetyTags).join(", "),
+        safetyTags: getArrayValue(existingTag.safetyTags).join(", "),
 
         beauty: {
           productRole: String(
-            existingTag.beauty?.productRole || ""
+            existingTag.beauty?.productRole || "",
           ).toLowerCase(),
 
-          finish: String(
-            existingTag.beauty?.finish || ""
-          ).toLowerCase(),
+          finish: String(existingTag.beauty?.finish || "").toLowerCase(),
 
-          coverage: String(
-            existingTag.beauty?.coverage || ""
-          ).toLowerCase(),
+          coverage: String(existingTag.beauty?.coverage || "").toLowerCase(),
 
-          suitableLooks: getArrayValue(
-            existingTag.beauty?.suitableLooks
-          ).map((item) => String(item).toLowerCase()),
+          suitableLooks: getArrayValue(existingTag.beauty?.suitableLooks).map(
+            (item) => String(item).toLowerCase(),
+          ),
         },
 
-        priceBand: String(
-          existingTag.priceBand || ""
-        ).toLowerCase(),
+        priceBand: String(existingTag.priceBand || "").toLowerCase(),
 
         includeInAIRecommendations:
           existingTag.includeInAIRecommendations !== false,
@@ -174,10 +160,7 @@ const EditProductAiTags = () => {
     } catch (error) {
       console.error("Fetch edit AI tags error:", error);
 
-      toast.error(
-        error?.response?.data?.message ||
-        "Unable to load AI tags"
-      );
+      toast.error(error?.response?.data?.message || "Unable to load AI tags");
     } finally {
       setPageLoading(false);
     }
@@ -219,15 +202,9 @@ const EditProductAiTags = () => {
   };
 
   // HANDLE BEAUTY MULTI SELECT
-  const handleBeautyMultiSelect = (
-    field,
-    value,
-    checked
-  ) => {
+  const handleBeautyMultiSelect = (field, value, checked) => {
     setForm((previous) => {
-      const currentValues = getArrayValue(
-        previous.beauty?.[field]
-      );
+      const currentValues = getArrayValue(previous.beauty?.[field]);
 
       return {
         ...previous,
@@ -249,7 +226,7 @@ const EditProductAiTags = () => {
       const currentConcerns = [...previous.concerns];
 
       const existingIndex = currentConcerns.findIndex(
-        (item) => item.name === concernName
+        (item) => item.name === concernName,
       );
 
       if (existingIndex >= 0) {
@@ -272,10 +249,7 @@ const EditProductAiTags = () => {
   };
 
   // HANDLE CONCERN CHECKBOX
-  const handleConcernCheckbox = (
-    concernName,
-    checked
-  ) => {
+  const handleConcernCheckbox = (concernName, checked) => {
     setForm((previous) => {
       const currentConcerns = [...previous.concerns];
 
@@ -283,17 +257,13 @@ const EditProductAiTags = () => {
         ...previous,
         concerns: checked
           ? [
-            ...currentConcerns.filter(
-              (item) => item.name !== concernName
-            ),
-            {
-              name: concernName,
-              strength: 2,
-            },
-          ]
-          : currentConcerns.filter(
-            (item) => item.name !== concernName
-          ),
+              ...currentConcerns.filter((item) => item.name !== concernName),
+              {
+                name: concernName,
+                strength: 2,
+              },
+            ]
+          : currentConcerns.filter((item) => item.name !== concernName),
       };
     });
   };
@@ -305,26 +275,20 @@ const EditProductAiTags = () => {
 
       productType: normalizeEnum(product?.type),
 
-      skinTypes: getArrayValue(
-        form.skinTypes
-      ).map(normalizeEnum),
+      skinTypes: getArrayValue(form.skinTypes).map(normalizeEnum),
 
-      concerns: getArrayValue(
-        form.concerns
-      ).map((item) => ({
+      concerns: getArrayValue(form.concerns).map((item) => ({
         name: normalizeEnum(item.name),
         strength: Number(item.strength),
       })),
 
-      routineStep: form.routineStep
-        ? normalizeEnum(form.routineStep)
-        : "",
+      routineStep: form.routineStep ? normalizeEnum(form.routineStep) : "",
 
       timeOfUse: normalizeEnum(form.timeOfUse),
 
-      contraindications: getArrayValue(
-        form.contraindications
-      ).map(normalizeEnum),
+      contraindications: getArrayValue(form.contraindications).map(
+        normalizeEnum,
+      ),
 
       safetyTags: splitSafetyTags(form.safetyTags),
 
@@ -333,25 +297,20 @@ const EditProductAiTags = () => {
           ? normalizeEnum(form.beauty.productRole)
           : "",
 
-        finish: form.beauty.finish
-          ? normalizeEnum(form.beauty.finish)
-          : "",
+        finish: form.beauty.finish ? normalizeEnum(form.beauty.finish) : "",
 
         coverage: form.beauty.coverage
           ? normalizeEnum(form.beauty.coverage)
           : "",
 
-        suitableLooks: getArrayValue(
-          form.beauty.suitableLooks
-        ).map(normalizeEnum),
+        suitableLooks: getArrayValue(form.beauty.suitableLooks).map(
+          normalizeEnum,
+        ),
       },
 
-      priceBand: form.priceBand
-        ? normalizeEnum(form.priceBand)
-        : "",
+      priceBand: form.priceBand ? normalizeEnum(form.priceBand) : "",
 
-      includeInAIRecommendations:
-        form.includeInAIRecommendations,
+      includeInAIRecommendations: form.includeInAIRecommendations,
     };
   };
 
@@ -364,18 +323,12 @@ const EditProductAiTags = () => {
       return;
     }
 
-    if (
-      aiMode === "SKIN_CARE" &&
-      form.skinTypes.length === 0
-    ) {
+    if (aiMode === "SKIN_CARE" && form.skinTypes.length === 0) {
       toast.error("Please select at least one skin type");
       return;
     }
 
-    if (
-      aiMode === "BEAUTY" &&
-      !form.beauty.productRole
-    ) {
+    if (aiMode === "BEAUTY" && !form.beauty.productRole) {
       toast.error("Please select product role");
       return;
     }
@@ -386,9 +339,7 @@ const EditProductAiTags = () => {
       const payload = buildPayload();
 
       const response = await makeApiRequest({
-        url: editing
-          ? `updateproduct-ai-tags/${id}`
-          : "createproduct-ai-tags",
+        url: editing ? `updateproduct-ai-tags/${id}` : "createproduct-ai-tags",
         method: editing ? "PUT" : "POST",
         data: payload,
       });
@@ -396,24 +347,19 @@ const EditProductAiTags = () => {
       if (response?.status) {
         toast.success(
           response.message ||
-          (editing
-            ? "AI tags updated successfully"
-            : "AI tags created successfully")
+            (editing
+              ? "AI tags updated successfully"
+              : "AI tags created successfully"),
         );
 
         await fetchEditData();
       } else {
-        toast.error(
-          response?.message || "Unable to save AI tags"
-        );
+        toast.error(response?.message || "Unable to save AI tags");
       }
     } catch (error) {
       console.error("Save AI tags error:", error);
 
-      toast.error(
-        error?.response?.data?.message ||
-        "Unable to save AI tags"
-      );
+      toast.error(error?.response?.data?.message || "Unable to save AI tags");
     } finally {
       setLoading(false);
     }
@@ -440,18 +386,11 @@ const EditProductAiTags = () => {
   if (pageLoading) {
     return (
       <div className="container-fluid text-center py-5">
-        <div
-          className="spinner-border text-primary"
-          role="status"
-        >
-          <span className="visually-hidden">
-            Loading...
-          </span>
+        <div className="spinner-border text-primary" role="status">
+          <span className="visually-hidden">Loading...</span>
         </div>
 
-        <p className="mt-2">
-          Loading product AI tags...
-        </p>
+        <p className="mt-2">Loading product AI tags...</p>
       </div>
     );
   }
@@ -460,9 +399,7 @@ const EditProductAiTags = () => {
   if (!product) {
     return (
       <div className="container-fluid">
-        <div className="alert alert-danger">
-          Product not found.
-        </div>
+        <div className="alert alert-danger">Product not found.</div>
 
         <button
           type="button"
@@ -477,23 +414,17 @@ const EditProductAiTags = () => {
 
   return (
     <div className="container-fluid">
-
       {/* PAGE HEADING */}
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <h4 className="mb-0">
-          Edit Product AI Tags
-        </h4>
+        <h4 className="mb-0">Edit Product AI Tags</h4>
       </div>
 
       {/* PRODUCT DETAILS */}
       <div className="card mb-4">
         <div className="card-body">
           <div className="row">
-
             <div className="col-md-6">
-              <label className="form-label fw-semibold">
-                Product Name
-              </label>
+              <label className="form-label fw-semibold">Product Name</label>
 
               <input
                 type="text"
@@ -504,9 +435,7 @@ const EditProductAiTags = () => {
             </div>
 
             <div className="col-md-3">
-              <label className="form-label fw-semibold">
-                SKU
-              </label>
+              <label className="form-label fw-semibold">SKU</label>
 
               <input
                 type="text"
@@ -517,9 +446,7 @@ const EditProductAiTags = () => {
             </div>
 
             <div className="col-md-3">
-              <label className="form-label fw-semibold">
-                Product Type
-              </label>
+              <label className="form-label fw-semibold">Product Type</label>
 
               <input
                 type="text"
@@ -528,7 +455,6 @@ const EditProductAiTags = () => {
                 disabled
               />
             </div>
-
           </div>
         </div>
       </div>
@@ -554,11 +480,9 @@ const EditProductAiTags = () => {
 
       {/* SKIN AI AND LOOK AI BUTTONS */}
 
-
       {/* AI RECOMMENDATION BUTTON - PRODUCT TYPE BASED */}
       <div className="card mb-4">
         <div className="card-body d-flex justify-content-between align-items-center">
-
           <div>
             <h5 className="mb-1">
               {product.type === "SKIN_CARE"
@@ -596,14 +520,12 @@ const EditProductAiTags = () => {
               Look AI
             </button>
           )}
-
         </div>
       </div>
 
       {/* AI RECOMMENDATIONS */}
       {showRecommendations && (
         <div className="card mb-4">
-
           <div className="card-header d-flex justify-content-between align-items-center">
             <h5 className="mb-0">
               {activeAI === "SKIN_CARE"
@@ -626,23 +548,16 @@ const EditProductAiTags = () => {
           </div>
 
           <div className="card-body">
-
             {activeAI === "SKIN_CARE" && (
-              <AIRecommendations
-                productId={product._id}
-              />
+              <AIRecommendations productId={product._id} />
             )}
 
             {activeAI === "BEAUTY" && (
-              <LookAIRecommendations
-                productId={product._id}
-              />
+              <LookAIRecommendations productId={product._id} />
             )}
-
           </div>
         </div>
       )}
-
     </div>
   );
 };

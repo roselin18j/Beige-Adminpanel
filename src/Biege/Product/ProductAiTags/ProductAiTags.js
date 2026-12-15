@@ -1,10 +1,8 @@
 import useSkinTagOptions from "./useSkinTagOptions";
-
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import { makeApiRequest } from "../../../AxiosServices/apiCall.js";
-
 import AIRecommendations from "./AIRecommendations.js";
 
 import {
@@ -45,8 +43,7 @@ const ProductAiTags = () => {
   const tags = useSkinTagOptions(form, showForm && aiMode === "SKIN_CARE");
 
   // AI Recommendation States
-  const [recommendationProductId, setRecommendationProductId] =
-    useState("");
+  const [recommendationProductId, setRecommendationProductId] = useState("");
   const [showRecommendations, setShowRecommendations] = useState(false);
 
   // INITIAL LOAD
@@ -79,8 +76,7 @@ const ProductAiTags = () => {
 
         if (isWizard) {
           const selectedProduct = productList.find(
-            (product) =>
-              String(product._id) === String(wizardProductId)
+            (product) => String(product._id) === String(wizardProductId),
           );
 
           if (!selectedProduct) {
@@ -97,9 +93,7 @@ const ProductAiTags = () => {
           }));
         }
       } else {
-        toast.error(
-          response?.message || "Unable to fetch products"
-        );
+        toast.error(response?.message || "Unable to fetch products");
       }
     } catch (error) {
       console.error("Fetch products error:", error);
@@ -129,28 +123,20 @@ const ProductAiTags = () => {
   const filteredProducts = useMemo(() => {
     if (isWizard) {
       return products.filter(
-        (product) =>
-          String(product._id) === String(wizardProductId)
+        (product) => String(product._id) === String(wizardProductId),
       );
     }
 
-    return products.filter(
-      (product) => product.type === aiMode
-    );
+    return products.filter((product) => product.type === aiMode);
   }, [products, aiMode, isWizard, wizardProductId]);
-
 
   const filteredTags = useMemo(() => {
     return aiTags.filter((tag) => {
-      const productType =
-        tag.product?.type ||
-        tag.productType ||
-        "";
+      const productType = tag.product?.type || tag.productType || "";
 
       return productType === aiMode;
     });
   }, [aiTags, aiMode]);
-
 
   const resetForm = () => {
     setForm({
@@ -199,9 +185,7 @@ const ProductAiTags = () => {
   // HANDLE BEAUTY MULTI SELECT
   const handleBeautyMultiSelect = (field, value, checked) => {
     setForm((previous) => {
-      const currentValues = getArrayValue(
-        previous.beauty?.[field]
-      );
+      const currentValues = getArrayValue(previous.beauty?.[field]);
 
       return {
         ...previous,
@@ -221,7 +205,7 @@ const ProductAiTags = () => {
       const currentConcerns = [...previous.concerns];
 
       const existingIndex = currentConcerns.findIndex(
-        (item) => item.name === concernName
+        (item) => item.name === concernName,
       );
 
       if (existingIndex >= 0) {
@@ -252,17 +236,13 @@ const ProductAiTags = () => {
         ...previous,
         concerns: checked
           ? [
-            ...currentConcerns.filter(
-              (item) => item.name !== concernName
-            ),
-            {
-              name: concernName,
-              strength: 2,
-            },
-          ]
-          : currentConcerns.filter(
-            (item) => item.name !== concernName
-          ),
+              ...currentConcerns.filter((item) => item.name !== concernName),
+              {
+                name: concernName,
+                strength: 2,
+              },
+            ]
+          : currentConcerns.filter((item) => item.name !== concernName),
       };
     });
   };
@@ -293,7 +273,7 @@ const ProductAiTags = () => {
       productType,
 
       skinTypes: getArrayValue(tag.skinTypes).map((item) =>
-        String(item).toLowerCase()
+        String(item).toLowerCase(),
       ),
 
       concerns: getArrayValue(tag.concerns).map((item) => ({
@@ -305,41 +285,33 @@ const ProductAiTags = () => {
 
       timeOfUse: normalizeEnum(tag.timeOfUse || "BOTH"),
 
-      contraindications: getArrayValue(
-        tag.contraindications
-      ).map((item) => String(item).toLowerCase()),
+      contraindications: getArrayValue(tag.contraindications).map((item) =>
+        String(item).toLowerCase(),
+      ),
 
       safetyTags: getArrayValue(tag.safetyTags).join(", "),
 
       beauty: {
-        productRole: String(
-          tag.beauty?.productRole || ""
-        ).toLowerCase(),
+        productRole: String(tag.beauty?.productRole || "").toLowerCase(),
 
-        finish: String(
-          tag.beauty?.finish || ""
-        ).toLowerCase(),
+        finish: String(tag.beauty?.finish || "").toLowerCase(),
 
-        coverage: String(
-          tag.beauty?.coverage || ""
-        ).toLowerCase(),
+        coverage: String(tag.beauty?.coverage || "").toLowerCase(),
 
-        suitableLooks: getArrayValue(
-          tag.beauty?.suitableLooks
-        ).map((item) => String(item).toLowerCase()),
+        suitableLooks: getArrayValue(tag.beauty?.suitableLooks).map((item) =>
+          String(item).toLowerCase(),
+        ),
       },
 
       priceBand: String(tag.priceBand || "").toLowerCase(),
 
-      includeInAIRecommendations:
-        tag.includeInAIRecommendations !== false,
+      includeInAIRecommendations: tag.includeInAIRecommendations !== false,
     });
 
     setEditing(true);
     setShowForm(true);
   };
 
-  // BUILD PAYLOAD
   const buildPayload = () => {
     return {
       productId: form.productId,
@@ -352,15 +324,11 @@ const ProductAiTags = () => {
         strength: Number(item.strength),
       })),
 
-      routineStep: form.routineStep
-        ? normalizeEnum(form.routineStep)
-        : "",
+      routineStep: form.routineStep ? normalizeEnum(form.routineStep) : "",
 
       timeOfUse: normalizeEnum(form.timeOfUse),
 
-      contraindications: form.contraindications.map(
-        normalizeEnum
-      ),
+      contraindications: form.contraindications.map(normalizeEnum),
 
       safetyTags: splitSafetyTags(form.safetyTags),
 
@@ -369,31 +337,33 @@ const ProductAiTags = () => {
           ? normalizeEnum(form.beauty.productRole)
           : "",
 
-        finish: form.beauty.finish
-          ? normalizeEnum(form.beauty.finish)
-          : "",
+        finish: form.beauty.finish ? normalizeEnum(form.beauty.finish) : "",
 
         coverage: form.beauty.coverage
           ? normalizeEnum(form.beauty.coverage)
           : "",
 
-        suitableLooks: form.beauty.suitableLooks.map(
-          normalizeEnum
-        ),
+        suitableLooks: form.beauty.suitableLooks.map(normalizeEnum),
       },
 
-      priceBand: form.priceBand
-        ? normalizeEnum(form.priceBand)
-        : "",
+      priceBand: form.priceBand ? normalizeEnum(form.priceBand) : "",
 
-      includeInAIRecommendations:
-        form.includeInAIRecommendations,
+      includeInAIRecommendations: form.includeInAIRecommendations,
     };
   };
 
-  // CREATE / UPDATE AI TAGS
   const handleSubmit = async (event) => {
     event.preventDefault();
+
+    const getTagProductId = (tag) => {
+      return (
+        tag.product?._id ||
+        tag.productId?._id ||
+        tag.productId ||
+        tag.product?._id?.toString() ||
+        ""
+      ).toString();
+    };
 
     if (!form.productId) {
       toast.error("Please select a product");
@@ -401,26 +371,17 @@ const ProductAiTags = () => {
     }
 
     // Prevent a different product ID from being submitted in wizard
-    if (
-      isWizard &&
-      String(form.productId) !== String(wizardProductId)
-    ) {
+    if (isWizard && String(form.productId) !== String(wizardProductId)) {
       toast.error("Invalid product selected");
       return;
     }
 
-    if (
-      aiMode === "SKIN_CARE" &&
-      form.skinTypes.length === 0
-    ) {
+    if (aiMode === "SKIN_CARE" && form.skinTypes.length === 0) {
       toast.error("Please select at least one skin type");
       return;
     }
 
-    if (
-      aiMode === "BEAUTY" &&
-      !form.beauty.productRole
-    ) {
+    if (aiMode === "BEAUTY" && !form.beauty.productRole) {
       toast.error("Please select product role");
       return;
     }
@@ -432,8 +393,7 @@ const ProductAiTags = () => {
 
       // Check whether AI tags already exist for this product
       const existingTag = aiTags.find(
-        (tag) =>
-          String(tag.product?._id) === String(form.productId)
+        (tag) => String(tag.product?._id) === String(form.productId),
       );
 
       const shouldUpdate = editing || Boolean(existingTag);
@@ -449,9 +409,9 @@ const ProductAiTags = () => {
       if (response?.status) {
         toast.success(
           response.message ||
-          (shouldUpdate
-            ? "AI tags updated successfully"
-            : "AI tags created successfully")
+            (shouldUpdate
+              ? "AI tags updated successfully"
+              : "AI tags created successfully"),
         );
 
         if (isWizard) {
@@ -462,29 +422,19 @@ const ProductAiTags = () => {
         resetForm();
         fetchAiTags();
       } else {
-        toast.error(
-          response?.message || "Something went wrong"
-        );
+        toast.error(response?.message || "Something went wrong");
       }
     } catch (error) {
       console.error("Save AI tags error:", error);
 
-      toast.error(
-        error?.response?.data?.message ||
-        "Unable to save AI tags"
-      );
+      toast.error(error?.response?.data?.message || "Unable to save AI tags");
     } finally {
       setLoading(false);
     }
   };
 
-  // DELETE AI TAGS
   const handleDelete = async (productId) => {
-    if (
-      !window.confirm(
-        "Are you sure you want to delete this AI tag?"
-      )
-    ) {
+    if (!window.confirm("Are you sure you want to delete this AI tag?")) {
       return;
     }
 
@@ -495,43 +445,33 @@ const ProductAiTags = () => {
       });
 
       if (response?.status) {
-        toast.success(
-          response.message || "AI tags deleted successfully"
-        );
+        toast.success(response.message || "AI tags deleted successfully");
 
         fetchAiTags();
       } else {
-        toast.error(
-          response?.message || "Unable to delete AI tags"
-        );
+        toast.error(response?.message || "Unable to delete AI tags");
       }
     } catch (error) {
       console.error("Delete AI tags error:", error);
 
-      toast.error(
-        error?.response?.data?.message ||
-        "Unable to delete AI tags"
-      );
+      toast.error(error?.response?.data?.message || "Unable to delete AI tags");
     }
   };
 
-  // VIEW AI TAGS
   const handleView = (tag) => {
     setSelectedTag(tag);
     setShowView(true);
   };
 
-  // GET PRODUCT NAME
   const getProductName = (tag) => {
     return tag.product?.name || "Product";
   };
 
-  // RENDER CHECKBOX OPTIONS
   const renderCheckboxOptions = (
     options,
     selectedValues,
     onChange,
-    labelFor = formatLabel
+    labelFor = formatLabel,
   ) => {
     return (
       <div className="d-flex flex-wrap gap-3">
@@ -542,9 +482,7 @@ const ProductAiTags = () => {
               type="checkbox"
               id={`${option}-${onChange.name}`}
               checked={selectedValues.includes(option)}
-              onChange={(event) =>
-                onChange(option, event.target.checked)
-              }
+              onChange={(event) => onChange(option, event.target.checked)}
             />
 
             <label
@@ -559,7 +497,6 @@ const ProductAiTags = () => {
     );
   };
 
-  // AI RECOMMENDATION HANDLER
   const handleGetRecommendations = () => {
     if (!recommendationProductId) {
       toast.error("Please select a product");
@@ -589,9 +526,7 @@ const ProductAiTags = () => {
   // CANCEL FORM
   const handleCancel = () => {
     if (isWizard) {
-      navigate(
-        `/add-product/${wizardProductId}/ingredients`
-      );
+      navigate(`/add-product/${wizardProductId}/ingredients`);
       return;
     }
 
@@ -604,11 +539,7 @@ const ProductAiTags = () => {
         <h4 className="mb-0">Product AI Tags</h4>
 
         {!showForm && !isWizard && (
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={handleAdd}
-          >
+          <button type="button" className="btn btn-primary" onClick={handleAdd}>
             Add AI Tags
           </button>
         )}
@@ -619,10 +550,9 @@ const ProductAiTags = () => {
         <div className="d-flex gap-2 mb-4">
           <button
             type="button"
-            className={`btn ${aiMode === "SKIN_CARE"
-              ? "btn-primary"
-              : "btn-outline-primary"
-              }`}
+            className={`btn ${
+              aiMode === "SKIN_CARE" ? "btn-primary" : "btn-outline-primary"
+            }`}
             onClick={() => handleModeChange("SKIN_CARE")}
           >
             Skin AI
@@ -630,10 +560,9 @@ const ProductAiTags = () => {
 
           <button
             type="button"
-            className={`btn ${aiMode === "BEAUTY"
-              ? "btn-primary"
-              : "btn-outline-primary"
-              }`}
+            className={`btn ${
+              aiMode === "BEAUTY" ? "btn-primary" : "btn-outline-primary"
+            }`}
             onClick={() => handleModeChange("BEAUTY")}
           >
             Look AI
@@ -645,9 +574,7 @@ const ProductAiTags = () => {
       {!isWizard && aiMode === "SKIN_CARE" && (
         <div className="card mb-4">
           <div className="card-header">
-            <h5 className="mb-0">
-              AI Product Recommendations
-            </h5>
+            <h5 className="mb-0">AI Product Recommendations</h5>
           </div>
 
           <div className="card-body">
@@ -662,23 +589,16 @@ const ProductAiTags = () => {
                   className="form-select"
                   value={recommendationProductId}
                   onChange={(event) => {
-                    setRecommendationProductId(
-                      event.target.value
-                    );
+                    setRecommendationProductId(event.target.value);
                     setShowRecommendations(false);
                   }}
                 >
                   <option value="">Select Product</option>
 
                   {products
-                    .filter(
-                      (product) => product.type === "SKIN_CARE"
-                    )
+                    .filter((product) => product.type === "SKIN_CARE")
                     .map((product) => (
-                      <option
-                        key={product._id}
-                        value={product._id}
-                      >
+                      <option key={product._id} value={product._id}>
                         {product.name} ({product.sku})
                       </option>
                     ))}
@@ -696,14 +616,11 @@ const ProductAiTags = () => {
               </div>
             </div>
 
-            {showRecommendations &&
-              recommendationProductId && (
-                <div className="mt-3">
-                  <AIRecommendations
-                    productId={recommendationProductId}
-                  />
-                </div>
-              )}
+            {showRecommendations && recommendationProductId && (
+              <div className="mt-3">
+                <AIRecommendations productId={recommendationProductId} />
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -747,18 +664,13 @@ const ProductAiTags = () => {
                 </div>
 
                 <div className="col-md-6 mb-3">
-                  <label className="form-label">
-                    Price Band
-                  </label>
+                  <label className="form-label">Price Band</label>
 
                   <select
                     className="form-select"
                     value={form.priceBand}
                     onChange={(event) =>
-                      updateField(
-                        "priceBand",
-                        event.target.value
-                      )
+                      updateField("priceBand", event.target.value)
                     }
                   >
                     <option value="">Select Price Band</option>
@@ -777,25 +689,17 @@ const ProductAiTags = () => {
                 <>
                   <hr />
 
-                  <h6 className="mb-3">
-                    Skin AI Configuration
-                  </h6>
+                  <h6 className="mb-3">Skin AI Configuration</h6>
 
                   <div className="mb-3">
-                    <label className="form-label">
-                      Suitable Skin Types
-                    </label>
+                    <label className="form-label">Suitable Skin Types</label>
 
                     {renderCheckboxOptions(
                       tags.skinTypes,
                       form.skinTypes,
                       (value, checked) =>
-                        handleMultiSelect(
-                          "skinTypes",
-                          value,
-                          checked
-                        ),
-                      tags.typeLabel
+                        handleMultiSelect("skinTypes", value, checked),
+                      tags.typeLabel,
                     )}
                   </div>
 
@@ -805,10 +709,9 @@ const ProductAiTags = () => {
                     </label>
 
                     {tags.concerns.map((concern) => {
-                      const selectedConcern =
-                        form.concerns.find(
-                          (item) => item.name === concern
-                        );
+                      const selectedConcern = form.concerns.find(
+                        (item) => item.name === concern,
+                      );
 
                       return (
                         <div
@@ -825,7 +728,7 @@ const ProductAiTags = () => {
                                 onChange={(event) =>
                                   handleConcernCheckbox(
                                     concern,
-                                    event.target.checked
+                                    event.target.checked,
                                   )
                                 }
                               />
@@ -843,13 +746,11 @@ const ProductAiTags = () => {
                             <select
                               className="form-select"
                               disabled={!selectedConcern}
-                              value={
-                                selectedConcern?.strength ?? 2
-                              }
+                              value={selectedConcern?.strength ?? 2}
                               onChange={(event) =>
                                 handleConcernChange(
                                   concern,
-                                  Number(event.target.value)
+                                  Number(event.target.value),
                                 )
                               }
                             >
@@ -865,23 +766,16 @@ const ProductAiTags = () => {
 
                   <div className="row">
                     <div className="col-md-6 mb-3">
-                      <label className="form-label">
-                        Routine Step
-                      </label>
+                      <label className="form-label">Routine Step</label>
 
                       <select
                         className="form-select"
                         value={form.routineStep}
                         onChange={(event) =>
-                          updateField(
-                            "routineStep",
-                            event.target.value
-                          )
+                          updateField("routineStep", event.target.value)
                         }
                       >
-                        <option value="">
-                          Select Routine Step
-                        </option>
+                        <option value="">Select Routine Step</option>
 
                         {routineStepOptions.map((item) => (
                           <option key={item} value={item}>
@@ -892,18 +786,13 @@ const ProductAiTags = () => {
                     </div>
 
                     <div className="col-md-6 mb-3">
-                      <label className="form-label">
-                        Time of Use
-                      </label>
+                      <label className="form-label">Time of Use</label>
 
                       <select
                         className="form-select"
                         value={form.timeOfUse}
                         onChange={(event) =>
-                          updateField(
-                            "timeOfUse",
-                            event.target.value
-                          )
+                          updateField("timeOfUse", event.target.value)
                         }
                       >
                         {timeOfUseOptions.map((item) => (
@@ -916,27 +805,33 @@ const ProductAiTags = () => {
                   </div>
 
                   <div className="mb-3">
-                    <label className="form-label">
-                      Contraindications
-                    </label>
+                    <label className="form-label">Contraindications</label>
 
                     {renderCheckboxOptions(
                       contraindicationOptions,
                       form.contraindications,
                       (value, checked) =>
-                        handleMultiSelect(
-                          "contraindications",
-                          value,
-                          checked
-                        )
+                        handleMultiSelect("contraindications", value, checked),
                     )}
                   </div>
                   <div className="mb-3">
-                    <label className="form-label" htmlFor="safety-tags">Safety tags</label>
-                    <input id="safety-tags" className="form-control" maxLength={600}
-                      value={form.safetyTags || ""} placeholder="e.g. retinoid, strong-exfoliant"
-                      onChange={(event) => updateField("safetyTags", event.target.value)} />
-                    <div className="form-text">Comma separated. Used by AI safety rules. Common tags: {safetyTagSuggestions.join(", ")}.</div>
+                    <label className="form-label" htmlFor="safety-tags">
+                      Safety tags
+                    </label>
+                    <input
+                      id="safety-tags"
+                      className="form-control"
+                      maxLength={600}
+                      value={form.safetyTags || ""}
+                      placeholder="e.g. retinoid, strong-exfoliant"
+                      onChange={(event) =>
+                        updateField("safetyTags", event.target.value)
+                      }
+                    />
+                    <div className="form-text">
+                      Comma separated. Used by AI safety rules. Common tags:{" "}
+                      {safetyTagSuggestions.join(", ")}.
+                    </div>
                   </div>
                 </>
               )}
@@ -946,29 +841,20 @@ const ProductAiTags = () => {
                 <>
                   <hr />
 
-                  <h6 className="mb-3">
-                    Look AI Configuration
-                  </h6>
+                  <h6 className="mb-3">Look AI Configuration</h6>
 
                   <div className="row">
                     <div className="col-md-4 mb-3">
-                      <label className="form-label">
-                        Product Role
-                      </label>
+                      <label className="form-label">Product Role</label>
 
                       <select
                         className="form-select"
                         value={form.beauty.productRole}
                         onChange={(event) =>
-                          updateBeautyField(
-                            "productRole",
-                            event.target.value
-                          )
+                          updateBeautyField("productRole", event.target.value)
                         }
                       >
-                        <option value="">
-                          Select Product Role
-                        </option>
+                        <option value="">Select Product Role</option>
 
                         {beautyRoleOptions.map((item) => (
                           <option key={item} value={item}>
@@ -979,18 +865,13 @@ const ProductAiTags = () => {
                     </div>
 
                     <div className="col-md-4 mb-3">
-                      <label className="form-label">
-                        Finish
-                      </label>
+                      <label className="form-label">Finish</label>
 
                       <select
                         className="form-select"
                         value={form.beauty.finish}
                         onChange={(event) =>
-                          updateBeautyField(
-                            "finish",
-                            event.target.value
-                          )
+                          updateBeautyField("finish", event.target.value)
                         }
                       >
                         <option value="">Select Finish</option>
@@ -1004,18 +885,13 @@ const ProductAiTags = () => {
                     </div>
 
                     <div className="col-md-4 mb-3">
-                      <label className="form-label">
-                        Coverage
-                      </label>
+                      <label className="form-label">Coverage</label>
 
                       <select
                         className="form-select"
                         value={form.beauty.coverage}
                         onChange={(event) =>
-                          updateBeautyField(
-                            "coverage",
-                            event.target.value
-                          )
+                          updateBeautyField("coverage", event.target.value)
                         }
                       >
                         <option value="">Select Coverage</option>
@@ -1030,9 +906,7 @@ const ProductAiTags = () => {
                   </div>
 
                   <div className="mb-3">
-                    <label className="form-label">
-                      Suitable Looks
-                    </label>
+                    <label className="form-label">Suitable Looks</label>
 
                     {renderCheckboxOptions(
                       suitableLookOptions,
@@ -1041,8 +915,8 @@ const ProductAiTags = () => {
                         handleBeautyMultiSelect(
                           "suitableLooks",
                           value,
-                          checked
-                        )
+                          checked,
+                        ),
                     )}
                   </div>
                 </>
@@ -1059,7 +933,7 @@ const ProductAiTags = () => {
                   onChange={(event) =>
                     updateField(
                       "includeInAIRecommendations",
-                      event.target.checked
+                      event.target.checked,
                     )
                   }
                 />
@@ -1078,11 +952,7 @@ const ProductAiTags = () => {
                   className="btn btn-primary"
                   disabled={loading}
                 >
-                  {loading
-                    ? "Please wait..."
-                    : editing
-                      ? "Update"
-                      : "Save"}
+                  {loading ? "Please wait..." : editing ? "Update" : "Save"}
                 </button>
 
                 <button
@@ -1103,9 +973,7 @@ const ProductAiTags = () => {
         <div className="card">
           <div className="card-header">
             <h5 className="mb-0">
-              {aiMode === "SKIN_CARE"
-                ? "Skin AI Tags"
-                : "Look AI Tags"}
+              {aiMode === "SKIN_CARE" ? "Skin AI Tags" : "Look AI Tags"}
             </h5>
           </div>
 
@@ -1153,34 +1021,20 @@ const ProductAiTags = () => {
 
                           <td>
                             {getArrayValue(tag.concerns)
-                              .map((item) =>
-                                formatLabel(item.name)
-                              )
+                              .map((item) => formatLabel(item.name))
                               .join(", ") || "-"}
                           </td>
 
-                          <td>
-                            {formatLabel(tag.routineStep || "-")}
-                          </td>
+                          <td>{formatLabel(tag.routineStep || "-")}</td>
                         </>
                       ) : (
                         <>
-                          <td>
-                            {formatLabel(
-                              tag.beauty?.productRole || "-"
-                            )}
-                          </td>
+                          <td>{formatLabel(tag.beauty?.productRole || "-")}</td>
+
+                          <td>{formatLabel(tag.beauty?.finish || "-")}</td>
 
                           <td>
-                            {formatLabel(
-                              tag.beauty?.finish || "-"
-                            )}
-                          </td>
-
-                          <td>
-                            {getArrayValue(
-                              tag.beauty?.suitableLooks
-                            )
+                            {getArrayValue(tag.beauty?.suitableLooks)
                               .map(formatLabel)
                               .join(", ") || "-"}
                           </td>
@@ -1189,10 +1043,11 @@ const ProductAiTags = () => {
 
                       <td>
                         <span
-                          className={`badge ${tag.includeInAIRecommendations
-                            ? "bg-success"
-                            : "bg-secondary"
-                            }`}
+                          className={`badge ${
+                            tag.includeInAIRecommendations
+                              ? "bg-success"
+                              : "bg-secondary"
+                          }`}
                         >
                           {tag.includeInAIRecommendations
                             ? "Enabled"
@@ -1255,9 +1110,7 @@ const ProductAiTags = () => {
 
                           <button
                             type="button"
-                            onClick={() =>
-                              handleDelete(tag.product?._id)
-                            }
+                            onClick={() => handleDelete(tag.product?._id)}
                             style={{
                               display: "inline-flex",
                               alignItems: "center",
@@ -1281,10 +1134,7 @@ const ProductAiTags = () => {
                   ))
                 ) : (
                   <tr>
-                    <td
-                      colSpan="8"
-                      className="text-center py-4"
-                    >
+                    <td colSpan="8" className="text-center py-4">
                       No AI tags found
                     </td>
                   </tr>
@@ -1307,9 +1157,7 @@ const ProductAiTags = () => {
           <div className="modal-dialog modal-lg modal-dialog-centered">
             <div className="modal-content">
               <div className="modal-header">
-                <h5 className="modal-title">
-                  AI Tag Details
-                </h5>
+                <h5 className="modal-title">AI Tag Details</h5>
 
                 <button
                   type="button"
@@ -1320,23 +1168,21 @@ const ProductAiTags = () => {
 
               <div className="modal-body">
                 <p>
-                  <strong>Product:</strong>{" "}
-                  {getProductName(selectedTag)}
+                  <strong>Product:</strong> {getProductName(selectedTag)}
                 </p>
 
                 <p>
                   <strong>Product Type:</strong>{" "}
                   {formatLabel(
                     selectedTag.product?.type ||
-                    selectedTag.productType ||
-                    selectedTag.type ||
-                    ""
+                      selectedTag.productType ||
+                      selectedTag.type ||
+                      "",
                   )}
                 </p>
 
                 {selectedTag.product?.type === "SKIN_CARE" ||
-                  (!selectedTag.product?.type &&
-                    aiMode === "SKIN_CARE") ? (
+                (!selectedTag.product?.type && aiMode === "SKIN_CARE") ? (
                   <>
                     <p>
                       <strong>Skin Types:</strong>{" "}
@@ -1350,35 +1196,29 @@ const ProductAiTags = () => {
                     </p>
 
                     <ul>
-                      {getArrayValue(
-                        selectedTag.concerns
-                      ).map((item, index) => (
-                        <li key={index}>
-                          {formatLabel(item.name)} -{" "}
-                          {formatLabel(item.strength)}
-                        </li>
-                      ))}
+                      {getArrayValue(selectedTag.concerns).map(
+                        (item, index) => (
+                          <li key={index}>
+                            {formatLabel(item.name)} -{" "}
+                            {formatLabel(item.strength)}
+                          </li>
+                        ),
+                      )}
                     </ul>
 
                     <p>
                       <strong>Routine Step:</strong>{" "}
-                      {formatLabel(
-                        selectedTag.routineStep || "-"
-                      )}
+                      {formatLabel(selectedTag.routineStep || "-")}
                     </p>
 
                     <p>
                       <strong>Time of Use:</strong>{" "}
-                      {formatLabel(
-                        selectedTag.timeOfUse || "-"
-                      )}
+                      {formatLabel(selectedTag.timeOfUse || "-")}
                     </p>
 
                     <p>
                       <strong>Contraindications:</strong>{" "}
-                      {getArrayValue(
-                        selectedTag.contraindications
-                      )
+                      {getArrayValue(selectedTag.contraindications)
                         .map(formatLabel)
                         .join(", ")}
                     </p>
@@ -1387,30 +1227,22 @@ const ProductAiTags = () => {
                   <>
                     <p>
                       <strong>Product Role:</strong>{" "}
-                      {formatLabel(
-                        selectedTag.beauty?.productRole || "-"
-                      )}
+                      {formatLabel(selectedTag.beauty?.productRole || "-")}
                     </p>
 
                     <p>
                       <strong>Finish:</strong>{" "}
-                      {formatLabel(
-                        selectedTag.beauty?.finish || "-"
-                      )}
+                      {formatLabel(selectedTag.beauty?.finish || "-")}
                     </p>
 
                     <p>
                       <strong>Coverage:</strong>{" "}
-                      {formatLabel(
-                        selectedTag.beauty?.coverage || "-"
-                      )}
+                      {formatLabel(selectedTag.beauty?.coverage || "-")}
                     </p>
 
                     <p>
                       <strong>Suitable Looks:</strong>{" "}
-                      {getArrayValue(
-                        selectedTag.beauty?.suitableLooks
-                      )
+                      {getArrayValue(selectedTag.beauty?.suitableLooks)
                         .map(formatLabel)
                         .join(", ")}
                     </p>

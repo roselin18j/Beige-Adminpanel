@@ -411,23 +411,12 @@ function ViewInventory() {
       if (!productId) return;
 
       const response = await makeApiRequest({
-        url: "getproduct-variant",
+        url: `get-inventory-variants/${encodeURIComponent(productId)}`,
         method: "GET",
       });
 
-      console.log("getproduct-variant", response);
-
       if (response?.status && Array.isArray(response.data)) {
-        const filteredVariants = response.data.filter((variant) => {
-          const variantProductId =
-            typeof variant.productId === "object"
-              ? variant.productId?._id
-              : variant.productId;
-
-          return String(variantProductId) === String(productId);
-        });
-
-        setVariants(filteredVariants);
+        setVariants(response.data);
       } else {
         setVariants([]);
       }

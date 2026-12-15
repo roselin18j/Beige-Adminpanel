@@ -8,6 +8,7 @@ import React, {
 import DataTable from "react-data-table-component";
 import { toast } from "react-toastify";
 import { makeApiRequest } from "../../AxiosServices/apiCall";
+import useRecordQuery from "../useRecordQuery";
 
 const theme = {
   headBg: "#f0e5d3",
@@ -251,7 +252,7 @@ function ViewReturns() {
 
   // DETAILS
   const [selectedReturn, setSelectedReturn] = useState(null);
-  const [showDetails, setShowDetails] = useState(false);
+  const [returnId, selectReturn, navigationKey] = useRecordQuery("returnId");
 
   // ACTION MODALS
   const [showRejectModal, setShowRejectModal] = useState(false);
@@ -358,11 +359,9 @@ function ViewReturns() {
   const getWarehouses = async () => {
     try {
       const response = await makeApiRequest({
-        url: "warehouse/get-warehouses",
+        url: "return-restock-warehouses",
         method: "GET",
       });
-
-      console.log("get-warehouses", response);
 
       const payload = getPayload(response);
 
@@ -385,39 +384,30 @@ function ViewReturns() {
   // GET RETURN DETAILS
   // ------------------------------------------------
 
-  const handleViewDetails = async (id) => {
-    try {
-      const response = await makeApiRequest({
-        url: `get-return/${id}`,
-        method: "GET",
-      });
-
-      console.log("get-return details", response);
-
-      const payload = getPayload(response);
-
+  useEffect(() => {
+    if (!returnId) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    makeApiRequest({
+      url: `get-return/${encodeURIComponent(returnId)}`,
+      method: "GET",
+      signal,
+    }).then((response) => {
+      if (signal.aborted) return;
       if (response?.status) {
-        setSelectedReturn(
-          payload.return || payload.data || payload
-        );
-        setShowDetails(true);
+        const payload = getPayload(response);
+        setSelectedReturn(payload.return || payload.data || payload);
       } else {
-        toast.error(
-          response?.message || "Failed to fetch return details"
-        );
+        toast.error(response?.message || "Failed to fetch return details");
       }
-    } catch (error) {
-      console.error("Return details error:", error);
-
-      toast.error(
-        error?.response?.data?.message ||
-        "Failed to fetch return details"
-      );
-    }
-  };
+    }).catch((error) => {
+      if (!signal.aborted) toast.error(error?.response?.data?.message || "Failed to fetch return details");
+    });
+    return () => controller.abort();
+  }, [returnId, navigationKey]);
 
   const closeDetails = () => {
-    setShowDetails(false);
+    selectReturn(null);
     setSelectedReturn(null);
   };
 
@@ -1048,7 +1038,7 @@ function ViewReturns() {
           <div className="flex flex-wrap items-center justify-center gap-2 py-2">
             <button
               type="button"
-              onClick={() => handleViewDetails(row._id)}
+              onClick={() => selectReturn(row._id)}
               className={`${actBase} border border-[#e9ebf3] bg-white text-[#6f533b] hover:bg-[#fff9ef]`}
             >
               <i className="fa fa-eye"></i>
@@ -1116,7 +1106,7 @@ function ViewReturns() {
         ),
       },
     ],
-    [page, limit, submitting]
+    [page, limit, selectReturn, submitting]
   );
 
   // ------------------------------------------------
@@ -1346,7 +1336,7 @@ function ViewReturns() {
 
       {/* RETURN DETAILS MODAL */}
 
-      {showDetails && selectedReturn && (
+      {selectedReturn && selectedReturn._id === returnId && (
         <Modal
           title="Return Details"
           size="max-w-5xl"
@@ -2177,8 +2167,7 @@ function ViewReturns() {
                 </label>
 
                 <p className="mt-2 text-xs text-[#7f8ba5]">
-                  Only products inspected and approved as sellable should be
-                  added back to inventory.
+                  Restocking puts sellable items back into their original unexpired batches. Select the warehouse that holds those batches.
                 </p>
 
                 {receiveValues.restock && (
@@ -2205,7 +2194,7 @@ function ViewReturns() {
                           key={warehouse._id}
                           value={warehouse._id}
                         >
-                          {warehouse.name} ({warehouse.code})
+                          {warehouse.warehouseName} ({warehouse.warehouseCode})
                         </option>
                       ))}
                     </select>
@@ -2375,10 +2364,9 @@ function ViewReturns() {
               </div>
 
               <div className="rounded-lg bg-[#fff3d6] p-3 text-xs text-[#8a651d]">
-                Gateway refunds must be processed and verified through the
-                payment gateway. Do not mark a refund as successful until
-                the gateway confirms it. Store credit should be recorded
-                separately in the customer's wallet.
+                {refundValues.refundMethod === "STORE_CREDIT"
+                  ? "This amount goes to the customer’s store-credit balance and can pay for a future order."
+                  : "Razorpay processes the refund to the original payment method."}
               </div>
             </div>
           </Modal>

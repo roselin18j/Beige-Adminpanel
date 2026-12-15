@@ -3,41 +3,13 @@ import React, { useEffect, useState } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { useNavigate } from "react-router-dom";
+import RolePresetPicker from "./RolePresetPicker";
 import { makeApiRequest } from "../../AxiosServices/apiCall";
 import { toast } from "react-toastify";
 
 
 
 
-const normalizeModules = (response) => {
-  // Support both Axios response and directly returned API response
-  const result = response?.data?.status !== undefined
-    ? response.data
-    : response;
-
-  if (result?.status !== true || !Array.isArray(result.data)) {
-    console.error("Invalid modules response:", response);
-    return [];
-  }
-
-  return [
-    ...new Set(
-      result.data.flatMap((item) => {
-        if (typeof item === "string") {
-          return [item];
-        }
-
-        if (item && typeof item === "object" && !Array.isArray(item)) {
-          return Object.values(item).filter(
-            (value) => typeof value === "string" && value.trim()
-          );
-        }
-
-        return [];
-      })
-    ),
-  ];
-};
 
 
 
@@ -63,6 +35,9 @@ const validationSchema = Yup.object({
         module: Yup.string().required(),
         view: Yup.boolean(),
         edit: Yup.boolean(),
+        create: Yup.boolean(),
+        delete: Yup.boolean(),
+        export: Yup.boolean(),
       })
     )
     .test(
@@ -94,7 +69,6 @@ function AddSubadmin() {
           method: "GET",
         });
 
-        console.log("GET MODULES API RESPONSE:", response);
 
         // Handle Axios response or directly returned API response
         const result =
@@ -137,7 +111,6 @@ function AddSubadmin() {
           ),
         ];
 
-        console.log("NORMALIZED MODULES:", moduleData);
 
         if (moduleData.length === 0) {
           throw new Error("No modules found in backend response.");
@@ -167,6 +140,7 @@ function AddSubadmin() {
       name: "",
       email: "",
       status: "ACTIVE",
+      roleName: "",
       permissions: [],
     },
 
@@ -184,6 +158,9 @@ function AddSubadmin() {
             module: permission.module,
             view: permission.view || permission.edit,
             edit: permission.edit,
+            create: permission.create === true,
+            delete: permission.delete === true,
+            export: permission.export === true,
           }));
 
         const response = await makeApiRequest({
@@ -193,11 +170,12 @@ function AddSubadmin() {
             name: values.name.trim(),
             email: values.email.trim().toLowerCase(),
             status: values.status,
+            roleName: values.roleName,
             permissions,
           },
         });
 
-        const result = response?.data ?? response;
+        const result = response;
 
         if (
           result?.success === false ||
@@ -229,41 +207,14 @@ function AddSubadmin() {
 
   // Handle permission changes
   const handlePermissionChange = (module, type, checked) => {
-    const permissions = [...formik.values.permissions];
-
-    const existingIndex = permissions.findIndex(
-      (permission) => permission.module === module
-    );
-
-    if (existingIndex === -1) {
-      permissions.push({
-        module,
-        view: type === "view" ? checked : checked,
-        edit: type === "edit" ? checked : false,
-      });
-
-      // Edit automatically includes View
-      if (type === "edit" && checked) {
-        permissions[permissions.length - 1].view = true;
-      }
-    } else {
-      const updatedPermission = {
-        ...permissions[existingIndex],
-        [type]: checked,
-      };
-
-      // Edit selected -> View automatically selected
-      if (type === "edit" && checked) {
-        updatedPermission.view = true;
-      }
-
-      // View unselected -> Edit automatically unselected
-      if (type === "view" && !checked) {
-        updatedPermission.edit = false;
-      }
-
-      permissions[existingIndex] = updatedPermission;
+    const permissions = formik.values.permissions.filter((item) => item.module !== module);
+    const previous = formik.values.permissions.find((item) => item.module === module);
+    const updated = { ...previous, module, [type]: checked };
+    if (checked) updated.view = true;
+    if (type === "view" && !checked) {
+      Object.assign(updated, { create: false, edit: false, delete: false, export: false });
     }
+    permissions.push(updated);
 
     formik.setFieldValue("permissions", permissions);
     formik.setFieldTouched("permissions", true, false);
@@ -384,6 +335,11 @@ function AddSubadmin() {
                 )}
               </div>
 
+              <RolePresetPicker value={formik.values.roleName} onApply={(roleName, permissions) => {
+                formik.setFieldValue("roleName", roleName);
+                if (permissions) formik.setFieldValue("permissions", permissions);
+              }} />
+
               {/* Module Permissions */}
               <div className="col-12">
                 <h5 className="mb-1">
@@ -401,13 +357,16 @@ function AddSubadmin() {
                         <th>Module</th>
                         <th className="text-center">View</th>
                         <th className="text-center">Edit</th>
+                            <th className="text-center">Create</th>
+                            <th className="text-center">Delete</th>
+                            <th className="text-center">Export</th>
                       </tr>
                     </thead>
 
                     <tbody>
                       {modulesLoading ? (
                         <tr>
-                          <td colSpan="3" className="text-center py-3">
+                          <td colSpan="6" className="text-center py-3">
                             Loading modules...
                           </td>
                         </tr>
@@ -451,12 +410,24 @@ function AddSubadmin() {
                                   }
                                 />
                               </td>
-                            </tr>
+                              {["create", "delete", "export"].map((action) => (
+                                    <td key={action} className="text-center">
+                                      <input
+                                        type="checkbox"
+                                        className="form-check-input"
+                                        aria-label={`${module} ${action} permission`}
+                                        checked={permission?.[action] === true}
+                                        disabled={loading}
+                                        onChange={(event) => handlePermissionChange(module, action, event.target.checked)}
+                                      />
+                                    </td>
+                                  ))}
+                                </tr>
                           );
                         })
                       ) : (
                         <tr>
-                          <td colSpan="3" className="text-center py-3">
+                          <td colSpan="6" className="text-center py-3">
                             No modules available.
                           </td>
                         </tr>

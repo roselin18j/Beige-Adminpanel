@@ -1,10 +1,10 @@
+import useSkinTagOptions from "./useSkinTagOptions";
 
 import React from "react";
 
 import {
-  skinTypeOptions,
-  concernOptions,
   contraindicationOptions,
+  safetyTagSuggestions,
   routineStepOptions,
   timeOfUseOptions,
   beautyRoleOptions,
@@ -32,11 +32,14 @@ const AiTagsForm = ({
   handleConcernCheckbox,
   handleCancel,
 }) => {
+  const tags = useSkinTagOptions(form, showForm && aiMode === "SKIN_CARE");
+
   // Render common checkbox options
   const renderCheckboxOptions = (
     options,
     selectedValues = [],
-    onChange
+    onChange,
+    labelFor = formatLabel
   ) => {
     return (
       <div className="d-flex flex-wrap gap-3">
@@ -56,7 +59,7 @@ const AiTagsForm = ({
               className="form-check-label"
               htmlFor={`${option}-${onChange.name}`}
             >
-              {formatLabel(option)}
+              {labelFor(option)}
             </label>
           </div>
         ))}
@@ -150,14 +153,15 @@ const AiTagsForm = ({
                 </label>
 
                 {renderCheckboxOptions(
-                  skinTypeOptions,
+                  tags.skinTypes,
                   form.skinTypes,
                   (value, checked) =>
                     handleMultiSelect(
                       "skinTypes",
                       value,
                       checked
-                    )
+                    ),
+                  tags.typeLabel
                 )}
               </div>
 
@@ -167,7 +171,7 @@ const AiTagsForm = ({
                   Skin Concerns and Strength
                 </label>
 
-                {concernOptions.map((concern) => {
+                {tags.concerns.map((concern) => {
                   const selectedConcern = form.concerns.find(
                     (item) => item.name === concern
                   );
@@ -196,7 +200,7 @@ const AiTagsForm = ({
                             className="form-check-label"
                             htmlFor={`concern-${concern}`}
                           >
-                            {formatLabel(concern)}
+                            {tags.concernLabel(concern)}
                           </label>
                         </div>
                       </div>
@@ -292,6 +296,13 @@ const AiTagsForm = ({
                       checked
                     )
                 )}
+              </div>
+              <div className="mb-3">
+                <label className="form-label" htmlFor="safety-tags">Safety tags</label>
+                <input id="safety-tags" className="form-control" maxLength={600}
+                  value={form.safetyTags || ""} placeholder="e.g. retinoid, strong-exfoliant"
+                  onChange={(event) => updateField("safetyTags", event.target.value)} />
+                <div className="form-text">Comma separated. Used by AI safety rules. Common tags: {safetyTagSuggestions.join(", ")}.</div>
               </div>
             </>
           )}

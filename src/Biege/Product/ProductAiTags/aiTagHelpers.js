@@ -59,6 +59,11 @@ export const beautyRoleOptions = [
   "eyeshadow",
   "primer",
   "compact",
+  "contour",
+  "bronzer",
+  "brows",
+  "lip_liner",
+  "setting_spray",
 ];
 
 // Backend enum: MATTE, DEWY, SATIN, SHIMMER
@@ -98,7 +103,8 @@ export const formatLabel = (value = "") => {
   return String(value)
     .replace(/_/g, " ")
     .replace(/-/g, " ")
-    .replace(/([A-Z])/g, " $1")
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .toLowerCase()
     .replace(/\s+/g, " ")
     .trim()
     .replace(/\b\w/g, (char) => char.toUpperCase());
@@ -149,6 +155,7 @@ export const getEmptyAiTagForm = () => ({
   routineStep: "",
   timeOfUse: "BOTH",
   contraindications: [],
+  safetyTags: "",
   beauty: {
     productRole: "",
     finish: "",
@@ -158,3 +165,7 @@ export const getEmptyAiTagForm = () => ({
   priceBand: "MID",
   includeInAIRecommendations: true,
 });
+
+// Tags matched by AI safety rules (e.g. "Pregnancy" excludes retinoid). Entered as a comma separated list.
+export const safetyTagSuggestions = ["retinoid", "aha", "bha", "strong-exfoliant", "strong-peel", "hydroquinone", "high-dose-salicylic-acid", "active"];
+export const splitSafetyTags = (value) => String(value || "").split(",").map((tag) => tag.trim().toLowerCase()).filter(Boolean);

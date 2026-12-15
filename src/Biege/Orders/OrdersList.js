@@ -1,6 +1,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import DataTable from "react-data-table-component";
+import BulkOrderActions from "./BulkOrderActions";
 import { toast } from "react-toastify";
 import {
   FaEye,
@@ -18,8 +19,11 @@ import {
 } from "react-icons/fa";
 
 import { makeApiRequest } from "../../AxiosServices/apiCall";
+import useRecordQuery from "../useRecordQuery";
 
 
+
+const purchaseSources = { DIRECT: "Direct", SKIN_AI: "SkinAI", LOOK_AI: "LookAI", MIXED: "SkinAI and LookAI" };
 
 const formatDate = (date) => {
   if (!date) return "-";
@@ -186,6 +190,8 @@ const getStatusColor = (status) => {
     PROCESSING: "bg-indigo-100 text-indigo-800",
     PACKED: "bg-purple-100 text-purple-800",
     SHIPPED: "bg-cyan-100 text-cyan-800",
+    OUT_FOR_DELIVERY: "bg-teal-100 text-teal-800",
+    RTO: "bg-orange-100 text-orange-800",
     DELIVERED: "bg-green-100 text-green-800",
     CANCELLED: "bg-red-100 text-red-800",
     PAID: "bg-green-100 text-green-800",
@@ -290,6 +296,9 @@ const AddressBlock = ({ title, address }) => (
 const OrdersList = () => {
   const [orders, setOrders] = useState([]);
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const [orderId, selectOrder, navigationKey] = useRecordQuery("orderId");
+  const [bulkSelected, setBulkSelected] = useState([]);
+  const [clearBulk, setClearBulk] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -303,6 +312,7 @@ const OrdersList = () => {
   const [status, setStatus] = useState("");
   const [paymentStatus, setPaymentStatus] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("");
+  const [purchaseSource, setPurchaseSource] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
 
@@ -315,6 +325,8 @@ const OrdersList = () => {
   });
 
   const [showShipmentForm, setShowShipmentForm] = useState(false);
+  const [shipmentMode, setShipmentMode] = useState("manual");
+  const [parcel, setParcel] = useState({});
   const [courierName, setCourierName] = useState("");
   const [trackingNumber, setTrackingNumber] = useState("");
   const [trackingUrl, setTrackingUrl] = useState("");
@@ -336,6 +348,7 @@ const OrdersList = () => {
       if (status) params.append("status", status);
       if (paymentStatus) params.append("paymentStatus", paymentStatus);
       if (paymentMethod) params.append("paymentMethod", paymentMethod);
+      if (purchaseSource) params.append("purchaseSource", purchaseSource);
       if (startDate) params.append("startDate", startDate);
       if (endDate) params.append("endDate", endDate);
 
@@ -405,6 +418,7 @@ const OrdersList = () => {
     status,
     paymentStatus,
     paymentMethod,
+    purchaseSource,
     startDate,
     endDate,
   ]);
@@ -415,15 +429,17 @@ const OrdersList = () => {
 
 
 
-  const fetchOrderDetails = async (id) => {
+  const fetchOrderDetails = useCallback(async (id, signal) => {
     try {
       setDetailLoading(true);
 
       const response = await makeApiRequest({
-        url: `orders/get-order/${id}`,
+        url: `orders/get-order/${encodeURIComponent(id)}`,
         method: "GET",
+        signal,
       });
 
+      if (signal?.aborted) return;
       if (response?.status === false || response?.data?.status === false) {
         toast.error(
           response?.message ||
@@ -461,14 +477,28 @@ const OrdersList = () => {
       );
 
       setShowShipmentForm(false);
+      setShipmentMode("manual");
+      setParcel({
+        city: order.delivery_Address?.city || "",
+        state: order.delivery_Address?.state || "",
+        pincode: order.delivery_Address?.pincode || "",
+      });
       setNote("");
     } catch (error) {
+      if (signal?.aborted) return;
       console.error("Fetch order details error:", error);
-      toast.error("Failed to fetch order details");
+      toast.error(error?.response?.data?.message || "Failed to fetch order details");
     } finally {
-      setDetailLoading(false);
+      if (!signal?.aborted) setDetailLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (!orderId) return;
+    const controller = new AbortController();
+    fetchOrderDetails(orderId, controller.signal);
+    return () => controller.abort();
+  }, [orderId, navigationKey, fetchOrderDetails]);
 
 
 
@@ -543,8 +573,36 @@ const OrdersList = () => {
     });
   };
 
+  const handleOutForDelivery = () => performOrderAction("out-for-delivery");
+
+  const handleReturnToOrigin = () => {
+    const reason = window.prompt("Why did the courier return this order? Stock goes back and a prepaid order is refunded.");
+    if (reason === null) return;
+    performOrderAction("rto", { reason });
+  };
+
+  // These two endpoints are shaped orders/:id/<action>.
+  const performOrderSubAction = async (action, success) => {
+    if (!selectedOrder?._id) return;
+    try {
+      setActionLoading(true);
+      const response = await makeApiRequest({ url: `orders/${selectedOrder._id}/${action}`, method: "POST", data: {} });
+      if (response?.status === false) { toast.error(response?.message || "Action failed"); return; }
+      toast.success(response?.message || success);
+      await fetchOrderDetails(selectedOrder._id);
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Action failed");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
   const handleCreateShipment = (event) => {
     event.preventDefault();
+    if (shipmentMode === "shiprocket") {
+      performOrderAction("create-shipment", { mode: "shiprocket", ...parcel });
+      return;
+    }
 
     if (!courierName.trim()) {
       toast.error("Please enter courier name");
@@ -623,6 +681,7 @@ const OrdersList = () => {
       "Order Status",
       "Payment Status",
       "Payment Method",
+      "Purchase Source",
       "Amount",
     ];
 
@@ -635,11 +694,15 @@ const OrdersList = () => {
       getStatus(order),
       getPaymentStatus(order),
       getPaymentMethod(order),
+      purchaseSources[order.purchaseSource || "DIRECT"],
       getOrderTotal(order),
     ]);
 
-    const escapeCSV = (value) =>
-      `"${String(value ?? "").replace(/"/g, '""')}"`;
+    const escapeCSV = (value) => {
+      const text = String(value ?? "");
+      const safe = typeof value === "string" && /^[\s]*[=+@-]/.test(text) ? "'" + text : text;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
 
     const csv = [
       headers.map(escapeCSV).join(","),
@@ -721,7 +784,9 @@ const OrdersList = () => {
       {
         name: "Order Status",
         minWidth: "130px",
-        cell: (row) => <StatusBadge status={getStatus(row)} />,
+        cell: (row) => (
+          <StatusBadge status={row.stockStatus === "REVIEW" ? "Stock review" : getStatus(row)} />
+        ),
       },
       {
         name: "Payment",
@@ -731,13 +796,18 @@ const OrdersList = () => {
         ),
       },
       {
+        name: "Source",
+        minWidth: "120px",
+        cell: (row) => purchaseSources[row.purchaseSource || "DIRECT"],
+      },
+      {
         name: "Action",
         button: true,
         minWidth: "100px",
         cell: (row) => (
           <button
             type="button"
-            onClick={() => fetchOrderDetails(row._id)}
+            onClick={() => selectOrder(row._id)}
             className="flex items-center gap-2 rounded-lg bg-[#514536] px-3 py-2 text-xs font-medium text-white transition hover:bg-[#77664f]"
           >
             <FaEye />
@@ -746,7 +816,7 @@ const OrdersList = () => {
         ),
       },
     ],
-    []
+    [selectOrder]
   );
 
   // --------------------------------------------------
@@ -848,7 +918,7 @@ const OrdersList = () => {
   // RENDER DETAIL VIEW
   // --------------------------------------------------
 
-  if (selectedOrder) {
+  if (selectedOrder && selectedOrder._id === orderId) {
     return (
       <div className="min-h-screen bg-[#faf8f4] p-3 sm:p-5">
         <div className="mx-auto max-w-7xl">
@@ -856,7 +926,7 @@ const OrdersList = () => {
             <div>
               <button
                 type="button"
-                onClick={() => setSelectedOrder(null)}
+                onClick={() => { selectOrder(null); setSelectedOrder(null); }}
                 className="mb-3 flex items-center gap-2 text-sm font-medium text-[#77664f] hover:text-[#514536]"
               >
                 <FaArrowLeft />
@@ -894,6 +964,11 @@ const OrdersList = () => {
             <>
               {/* ORDER ACTIONS */}
               <SectionCard title="Order Actions">
+                {selectedOrder.stockStatus === "REVIEW" && (
+                  <p className="mb-3 text-sm text-amber-800">
+                    Payment was received. Replenish the required stock, then allocate it to this order.
+                  </p>
+                )}
                 <div className="flex flex-wrap gap-2">
                   {getStatus(selectedOrder) === "PENDING" && (
                     <button
@@ -902,7 +977,7 @@ const OrdersList = () => {
                       onClick={handleConfirmOrder}
                       className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
                     >
-                      Confirm Order
+                      {selectedOrder.stockStatus === "REVIEW" ? "Allocate Stock" : "Confirm Order"}
                     </button>
                   )}
 
@@ -919,7 +994,37 @@ const OrdersList = () => {
                     </button>
                   )}
 
-                  {["PACKED", "SHIPPED"].includes(
+                  {getStatus(selectedOrder) === "SHIPPED" && (
+                    <button type="button" disabled={actionLoading} onClick={handleOutForDelivery}
+                      className="rounded-lg bg-teal-600 px-4 py-2 text-sm text-white hover:bg-teal-700 disabled:opacity-50">
+                      Out for Delivery
+                    </button>
+                  )}
+
+                  {["SHIPPED", "OUT_FOR_DELIVERY"].includes(getStatus(selectedOrder)) && (
+                    <button type="button" disabled={actionLoading} onClick={handleReturnToOrigin}
+                      className="rounded-lg bg-orange-600 px-4 py-2 text-sm text-white hover:bg-orange-700 disabled:opacity-50">
+                      Mark RTO
+                    </button>
+                  )}
+
+                  {["CANCELLED", "RTO"].includes(getStatus(selectedOrder)) && selectedOrder?.refundStatus === "FAILED" && (
+                    <button type="button" disabled={actionLoading} title={selectedOrder.refundError || ""}
+                      onClick={() => performOrderSubAction("refund/retry", "Refund started.")}
+                      className="rounded-lg bg-amber-600 px-4 py-2 text-sm text-white hover:bg-amber-700 disabled:opacity-50">
+                      Retry Refund
+                    </button>
+                  )}
+
+                  {!["CANCELLED", "RTO"].includes(getStatus(selectedOrder)) && (
+                    <button type="button" disabled={actionLoading}
+                      onClick={() => performOrderSubAction("resend-confirmation", "Order confirmation sent again.")}
+                      className="rounded-lg border border-[#d9cdbc] bg-white px-4 py-2 text-sm text-[#514536] hover:bg-[#f5f0e8] disabled:opacity-50">
+                      Resend Confirmation
+                    </button>
+                  )}
+
+                  {["PACKED", "SHIPPED", "OUT_FOR_DELIVERY"].includes(
                     getStatus(selectedOrder)
                   ) && (
                     <>
@@ -945,7 +1050,7 @@ const OrdersList = () => {
                     </>
                   )}
 
-                  {!["DELIVERED", "CANCELLED"].includes(
+                  {["PENDING", "CONFIRMED", "PROCESSING", "PACKED"].includes(
                     getStatus(selectedOrder)
                   ) && (
                     <button
@@ -982,6 +1087,28 @@ const OrdersList = () => {
                     onSubmit={handleCreateShipment}
                     className="mt-5 grid grid-cols-1 gap-3 rounded-lg bg-[#faf8f4] p-4 md:grid-cols-3"
                   >
+                    {selectedOrder?.orderStatus === "PACKED" && !trackingNumber && (
+                      <label className="block text-sm font-medium md:col-span-3">Shipment method
+                        <select value={shipmentMode} onChange={(event) => setShipmentMode(event.target.value)}
+                          className="mt-1 w-full rounded-lg border border-[#d9cdbc] px-3 py-2">
+                          <option value="manual">Enter courier tracking</option>
+                          <option value="shiprocket">Request a Shiprocket AWB</option>
+                        </select>
+                      </label>
+                    )}
+                    {shipmentMode === "shiprocket" ? <>
+                      {[["city", "City"], ["state", "State"], ["pincode", "Pincode"],
+                        ["length", "Length (cm)"], ["breadth", "Width (cm)"], ["height", "Height (cm)"], ["weight", "Weight (kg)"]]
+                        .map(([key, label], index) => (
+                          <label className="block text-sm font-medium" key={key}>{label}
+                            <input className="mt-1 w-full rounded-lg border border-[#d9cdbc] px-3 py-2"
+                              required type={index >= 3 ? "number" : "text"} step={index >= 3 ? "any" : undefined}
+                              min={index >= 3 ? (key === "weight" ? 0.01 : 0.51) : undefined}
+                              value={parcel[key] || ""} onChange={(event) =>
+                                setParcel({ ...parcel, [key]: event.target.value })} />
+                          </label>
+                        ))}
+                    </> : <>
                     <div>
                       <label className="mb-1 block text-sm font-medium text-gray-700">
                         Courier Name
@@ -1027,13 +1154,15 @@ const OrdersList = () => {
                       />
                     </div>
 
+                    </>}
+
                     <div className="flex gap-2 md:col-span-3">
                       <button
                         type="submit"
                         disabled={actionLoading}
                         className="rounded-lg bg-[#514536] px-4 py-2 text-sm text-white hover:bg-[#77664f] disabled:opacity-50"
                       >
-                        Save Shipment
+                        {shipmentMode === "shiprocket" ? "Request AWB" : "Save Shipment"}
                       </button>
 
                       <button
@@ -1104,7 +1233,7 @@ const OrdersList = () => {
                   />
                   <DetailRow
                     label="Source"
-                    value={selectedOrder?.source || "WEBSITE"}
+                    value={purchaseSources[selectedOrder?.purchaseSource || "DIRECT"]}
                   />
                 </SectionCard>
               </div>
@@ -1258,6 +1387,12 @@ const OrdersList = () => {
                     label="Payment Status"
                     value={<StatusBadge status={getPaymentStatus(selectedOrder)} />}
                   />
+                  {selectedOrder?.refundStatus && (
+                    <DetailRow
+                      label="Refund"
+                      value={`${selectedOrder.refundStatus.toLowerCase()}${selectedOrder.refundAmount ? ` · ₹${Number(selectedOrder.refundAmount).toFixed(2)}` : ""}${selectedOrder.refundError ? ` · ${selectedOrder.refundError}` : ""}`}
+                    />
+                  )}
                 </SectionCard>
 
                 <SectionCard title="Order Summary">
@@ -1547,8 +1682,10 @@ const OrdersList = () => {
               <option value="PROCESSING">Processing</option>
               <option value="PACKED">Packed</option>
               <option value="SHIPPED">Shipped</option>
+              <option value="OUT_FOR_DELIVERY">Out for delivery</option>
               <option value="DELIVERED">Delivered</option>
               <option value="CANCELLED">Cancelled</option>
+              <option value="RTO">Returned to origin (RTO)</option>
             </select>
 
             <select
@@ -1565,6 +1702,19 @@ const OrdersList = () => {
               <option value="SUCCESS">Success</option>
               <option value="FAILED">Failed</option>
               <option value="REFUNDED">Refunded</option>
+            </select>
+
+            <select
+              aria-label="Purchase source"
+              value={purchaseSource}
+              onChange={(event) => {
+                setPurchaseSource(event.target.value);
+                setPage(1);
+              }}
+              className="rounded-lg border border-[#d9cdbc] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#8b765b]"
+            >
+              <option value="">All sources</option>
+              {Object.entries(purchaseSources).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
             </select>
 
             <select
@@ -1623,6 +1773,7 @@ const OrdersList = () => {
                   setStatus("");
                   setPaymentStatus("");
                   setPaymentMethod("");
+                  setPurchaseSource("");
                   setStartDate("");
                   setEndDate("");
                   setPage(1);
@@ -1646,9 +1797,18 @@ const OrdersList = () => {
             </span>
           </div>
 
+          <BulkOrderActions selected={bulkSelected} onDone={() => {
+            setBulkSelected([]);
+            setClearBulk((value) => !value);
+            fetchOrders();
+          }} />
+
           <DataTable
             columns={columns}
             data={orders}
+            selectableRows
+            onSelectedRowsChange={({ selectedRows }) => setBulkSelected(selectedRows)}
+            clearSelectedRows={clearBulk}
             progressPending={loading}
             pagination
             paginationServer

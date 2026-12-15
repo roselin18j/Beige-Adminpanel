@@ -6,7 +6,7 @@ import * as XLSX from "xlsx";
 const REPORT_CONFIG = {
   sales: {
     title: "Sales Report",
-    endpoint: "sales",
+    endpoint: "reports/sales",
     icon: "fa-chart-line",
     stats: [
       {
@@ -46,7 +46,7 @@ const REPORT_CONFIG = {
 
   products: {
     title: "Products Report",
-    endpoint: "products",
+    endpoint: "reports/products",
     icon: "fa-box",
     stats: [
       {
@@ -86,7 +86,7 @@ const REPORT_CONFIG = {
 
   customers: {
     title: "Customers Report",
-    endpoint: "customers",
+    endpoint: "reports/customers",
     icon: "fa-users",
     stats: [
       {
@@ -125,48 +125,22 @@ const REPORT_CONFIG = {
   },
 
   ai: {
-    title: "AI Analytics Report",
-    endpoint: "ai",
+    title: "AI Scans and Saved Assessment Conversion",
+    endpoint: "reports/ai",
     icon: "fa-brain",
     stats: [
-      {
-        key: "totalScans",
-        label: "Total AI Scans",
-        icon: "fa-camera",
-        color: "#23965e",
-        bg: "#e4f7ed",
-        type: "number",
-      },
-      {
-        key: "conversions",
-        label: "AI Conversions",
-        icon: "fa-cart-shopping",
-        color: "#5269cb",
-        bg: "#e9edff",
-        type: "number",
-      },
-      {
-        key: "conversionRate",
-        label: "Conversion Rate",
-        icon: "fa-chart-line",
-        color: "#218cac",
-        bg: "#e1f4fb",
-        type: "percentage",
-      },
-      {
-        key: "aiRevenue",
-        label: "AI-led Revenue",
-        icon: "fa-indian-rupee-sign",
-        color: "#b7791f",
-        bg: "#fff3d6",
-        type: "currency",
-      },
+      { key: "totalScans", label: "Skin assessments", icon: "fa-camera", color: "#23965e", bg: "#e4f7ed", type: "number" },
+      { key: "totalLookSessions", label: "Makeup assessments", icon: "fa-palette", color: "#5269cb", bg: "#e9edff", type: "number" },
+      { key: "totalFeedback", label: "With feedback", icon: "fa-comment", color: "#218cac", bg: "#e1f4fb", type: "number" },
+      { key: "flaggedScans", label: "Flagged", icon: "fa-flag", color: "#b7791f", bg: "#fff3d6", type: "number" },
+      { key: "scanToCart", label: "Saved assessment to bag", icon: "fa-cart-shopping", color: "#5269cb", bg: "#e9edff", type: "percentage" },
+      { key: "scanToPurchase", label: "Saved assessment to paid order", icon: "fa-receipt", color: "#23965e", bg: "#e4f7ed", type: "percentage" },
     ],
   },
 
   marketing: {
     title: "Marketing Report",
-    endpoint: "marketing",
+    endpoint: "reports/marketing",
     icon: "fa-bullhorn",
     stats: [
       {
@@ -206,7 +180,7 @@ const REPORT_CONFIG = {
 
   gst: {
     title: "GST Report",
-    endpoint: "gst",
+    endpoint: "reports/gst",
     icon: "fa-file-invoice",
     stats: [
       {
@@ -445,7 +419,7 @@ function StatCard({ card, value }) {
   );
 }
 
-function Reports() {
+function Reports({ canExport = false }) {
   const initialDates = getDefaultDates();
 
   const [activeReport, setActiveReport] = useState("sales");
@@ -792,7 +766,7 @@ function Reports() {
           )}
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        {canExport && <div className="flex flex-wrap gap-2">
           <button
             type="button"
             className={btnGhost}
@@ -812,7 +786,7 @@ function Reports() {
             <i className="fa fa-file-excel mr-2"></i>
             Export Excel
           </button>
-        </div>
+        </div>}
       </div>
 
       <div className="mb-3.5 flex flex-wrap items-center gap-2.5">

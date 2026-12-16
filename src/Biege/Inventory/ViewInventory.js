@@ -259,6 +259,8 @@ function ViewInventory() {
       console.log('getInventory', response)
 
       if (response?.status && Array.isArray(response.data)) {
+
+        console.log('responseData------------', response.data)
         setInventory(response.data);
         setTotalRecords(
           response.pagination?.total ??

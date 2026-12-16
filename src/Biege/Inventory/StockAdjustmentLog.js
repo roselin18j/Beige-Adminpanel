@@ -1,4 +1,3 @@
-
 import React, { useCallback, useEffect, useState } from "react";
 import DataTable from "react-data-table-component";
 import { toast } from "react-toastify";
@@ -31,6 +30,12 @@ const tableCustomStyles = {
   },
 };
 
+const reasonColors = {
+  DAMAGED: { backgroundColor: "#f8d7da", color: "#842029" },
+  EXPIRED: { backgroundColor: "#fff3cd", color: "#664d03" },
+  DEFAULT: { backgroundColor: "#e2e3e5", color: "#41464b" },
+};
+
 function getReferenceName(value, fields = []) {
   if (!value || typeof value !== "object") return "N/A";
 
@@ -40,6 +45,120 @@ function getReferenceName(value, fields = []) {
 
   return "N/A";
 }
+
+// The API sends batchNumber as the text "N/A", so read the inventory record first.
+function getBatchNumber(row) {
+  if (row.inventoryId?.batchNumber) return row.inventoryId.batchNumber;
+  if (row.batchId?.batchNumber) return row.batchId.batchNumber;
+  return row.batchNumber || "N/A";
+}
+
+// Works when the backend populates adjustedBy or performedBy.
+function getAdminName(row) {
+  const fields = ["name", "username", "email"];
+  const performedBy = getReferenceName(row.performedBy, fields);
+
+  return performedBy !== "N/A"
+    ? performedBy
+    : getReferenceName(row.adjustedBy, fields);
+}
+
+function getChange(row) {
+  if (row.movementType === "OUT") return -Number(row.quantity || 0);
+  if (row.movementType === "IN") return Number(row.quantity || 0);
+
+  return (
+    Number(row.afterQuantity ?? row.newStock ?? 0) -
+    Number(row.beforeQuantity ?? row.previousStock ?? 0)
+  );
+}
+
+const columns = [
+  {
+    name: "DATE AND TIME",
+    minWidth: "170px",
+    selector: (row) => row.createdAt || "",
+    sortable: true,
+    cell: (row) =>
+      row.createdAt
+        ? new Date(row.createdAt).toLocaleString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+          })
+        : "N/A",
+  },
+  {
+    name: "SKU",
+    minWidth: "140px",
+    selector: (row) =>
+      row.sku || row.inventoryId?.sku || row.variantId?.sku || "N/A",
+  },
+  {
+    name: "WAREHOUSE",
+    minWidth: "180px",
+    selector: (row) =>
+      getReferenceName(row.warehouseId, ["name", "warehouseName"]),
+    wrap: true,
+  },
+  {
+    name: "REASON",
+    minWidth: "160px",
+    selector: (row) => row.reason || "N/A",
+    cell: (row) => (
+      <span
+        style={{
+          ...(reasonColors[row.reason] || reasonColors.DEFAULT),
+          padding: "5px 10px",
+          borderRadius: "15px",
+          fontSize: "11px",
+          fontWeight: "600",
+        }}
+      >
+        {(row.reason || "N/A").replaceAll("_", " ")}
+      </span>
+    ),
+  },
+  {
+    name: "CHANGE",
+    width: "100px",
+    center: true,
+    selector: getChange,
+    cell: (row) => {
+      const change = getChange(row);
+
+      return (
+        <strong style={{ color: change < 0 ? "#dc3545" : "#198754" }}>
+          {change > 0 ? `+${change}` : change}
+        </strong>
+      );
+    },
+  },
+  {
+    name: "BATCH",
+    minWidth: "120px",
+    selector: getBatchNumber,
+  },
+  {
+    name: "STOCK AFTER",
+    width: "120px",
+    center: true,
+    selector: (row) => row.afterQuantity ?? row.newStock ?? "N/A",
+  },
+  {
+    name: "ADJUSTED BY",
+    minWidth: "150px",
+    selector: getAdminName,
+  },
+  {
+    name: "NOTE",
+    minWidth: "180px",
+    selector: (row) => row.notes || "N/A",
+    wrap: true,
+  },
+];
 
 function StockAdjustmentLog({ warehouses = [], onBack }) {
   const [logs, setLogs] = useState([]);
@@ -57,24 +176,17 @@ function StockAdjustmentLog({ warehouses = [], onBack }) {
       if (warehouseId) params.append("warehouseId", warehouseId);
 
       const query = params.toString();
-
-      // Change this URL only if your backend GET route has a different name.
       const url = query
         ? `get-stock-movements?${query}`
         : "get-stock-movements";
 
-      const response = await makeApiRequest({
-        url,
-        method: "GET",
-      });
-
-      const result = Array.isArray(response?.data)
-        ? response.data
-        : Array.isArray(response?.data?.data)
-          ? response.data.data
-          : [];
+      const response = await makeApiRequest({ url, method: "GET" });
 
       if (response?.status) {
+        const result = Array.isArray(response.data)
+          ? response.data
+          : response.data?.data || [];
+
         setLogs(result);
       } else {
         setLogs([]);
@@ -83,10 +195,8 @@ function StockAdjustmentLog({ warehouses = [], onBack }) {
     } catch (error) {
       console.error("Adjustment log error:", error);
       setLogs([]);
-
       toast.error(
-        error?.response?.data?.message ||
-        "Failed to fetch adjustment log"
+        error?.response?.data?.message || "Failed to fetch adjustment log"
       );
     } finally {
       setLoading(false);
@@ -96,138 +206,6 @@ function StockAdjustmentLog({ warehouses = [], onBack }) {
   useEffect(() => {
     getAdjustmentLogs();
   }, [getAdjustmentLogs]);
-
-  const columns = [
-    {
-      name: "DATE AND TIME",
-      minWidth: "170px",
-      selector: (row) => row.createdAt || "",
-      sortable: true,
-      cell: (row) =>
-        row.createdAt
-          ? new Date(row.createdAt).toLocaleString("en-IN", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-            hour: "2-digit",
-            minute: "2-digit",
-          })
-          : "N/A",
-    },
-    {
-      name: "SKU",
-      minWidth: "130px",
-      selector: (row) =>
-        row.sku || row.inventoryId?.sku || row.variantId?.sku || "N/A",
-    },
-    {
-      name: "WAREHOUSE",
-      minWidth: "140px",
-      selector: (row) =>
-        getReferenceName(row.warehouseId, ["name", "warehouseName"]),
-    },
-    {
-      name: "REASON",
-      minWidth: "120px",
-      selector: (row) => row.reason || "N/A",
-      cell: (row) => {
-        const reasonLabel = (row.reason || "N/A").replaceAll("_", " ");
-
-        return (
-          <span
-            style={{
-              backgroundColor:
-                row.reason === "DAMAGED"
-                  ? "#f8d7da"
-                  : row.reason === "EXPIRED"
-                    ? "#fff3cd"
-                    : "#e2e3e5",
-              color:
-                row.reason === "DAMAGED"
-                  ? "#842029"
-                  : row.reason === "EXPIRED"
-                    ? "#664d03"
-                    : "#41464b",
-              padding: "5px 10px",
-              borderRadius: "15px",
-              fontSize: "11px",
-              fontWeight: "600",
-            }}
-          >
-            {reasonLabel}
-          </span>
-        );
-      },
-    },
-    {
-      name: "CHANGE",
-      width: "100px",
-      center: true,
-      selector: (row) => {
-        if (row.movementType === "OUT") {
-          return -Number(row.quantity || 0);
-        }
-
-        if (row.movementType === "IN") {
-          return Number(row.quantity || 0);
-        }
-
-        return (
-          Number(row.afterQuantity || 0) -
-          Number(row.beforeQuantity || 0)
-        );
-      },
-      cell: (row) => {
-        const change =
-          row.movementType === "OUT"
-            ? -Number(row.quantity || 0)
-            : row.movementType === "IN"
-              ? Number(row.quantity || 0)
-              : Number(row.afterQuantity || 0) -
-              Number(row.beforeQuantity || 0);
-
-        return (
-          <strong
-            style={{
-              color: change < 0 ? "#dc3545" : "#198754",
-            }}
-          >
-            {change > 0 ? `+${change}` : change}
-          </strong>
-        );
-      },
-    },
-    {
-      name: "BATCH",
-      minWidth: "120px",
-      selector: (row) =>
-        row.batchId?.batchNumber ||
-        row.batchNumber ||
-        "N/A",
-    },
-    {
-      name: "STOCK AFTER",
-      width: "120px",
-      center: true,
-      selector: (row) => row.afterQuantity ?? "N/A",
-    },
-    {
-      name: "ADJUSTED BY",
-      minWidth: "150px",
-      selector: (row) =>
-        getReferenceName(row.performedBy, [
-          "name",
-          "username",
-          "email",
-        ]),
-    },
-    {
-      name: "NOTE",
-      minWidth: "180px",
-      selector: (row) => row.notes || "N/A",
-      wrap: true,
-    },
-  ];
 
   return (
     <div className="card">
@@ -253,14 +231,12 @@ function StockAdjustmentLog({ warehouses = [], onBack }) {
         <div className="row g-3 mb-3">
           <div className="col-md-4">
             <label className="form-label">Warehouse</label>
-
             <select
               className="form-select"
               value={warehouseId}
               onChange={(e) => setWarehouseId(e.target.value)}
             >
               <option value="">All warehouses</option>
-
               {warehouses.map((warehouse) => (
                 <option key={warehouse._id} value={warehouse._id}>
                   {warehouse.name}
@@ -271,7 +247,6 @@ function StockAdjustmentLog({ warehouses = [], onBack }) {
 
           <div className="col-md-4">
             <label className="form-label">Reason</label>
-
             <select
               className="form-select"
               value={reason}
@@ -281,7 +256,7 @@ function StockAdjustmentLog({ warehouses = [], onBack }) {
               <option value="DAMAGED">Damaged</option>
               <option value="EXPIRED">Expired</option>
               <option value="CORRECTION">Correction</option>
-              <option value="RECEIVED">Received</option>
+              <option value="STOCK_RECEIVED">Received</option>
             </select>
           </div>
 
@@ -307,9 +282,7 @@ function StockAdjustmentLog({ warehouses = [], onBack }) {
             <div className="p-4">Loading adjustment history...</div>
           }
           noDataComponent={
-            <div className="p-4 text-muted">
-              No adjustment history found
-            </div>
+            <div className="p-4 text-muted">No adjustment history found</div>
           }
           pagination
           paginationPerPage={10}

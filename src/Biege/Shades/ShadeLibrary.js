@@ -17,6 +17,46 @@ const emptyShade = {
 const undertones = ["warm", "cool", "neutral", "olive"];
 const finishes = ["matte", "dewy", "satin", "shimmer", "natural"];
 const validHex = /^#[0-9a-f]{6}$/i;
+// sRGB (D65) conversion kept in step with Backend/utils/shadeColor.js.
+function hexToLab(hex) {
+  if (!validHex.test(hex || "")) return null;
+  const linear = hex.slice(1).match(/../g).map((part) => {
+    const channel = parseInt(part, 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  const xyz = [
+    [0.4124564, 0.3575761, 0.1804375],
+    [0.2126729, 0.7151522, 0.0721750],
+    [0.0193339, 0.1191920, 0.9503041],
+  ].map((row) => row.reduce((sum, weight, index) => sum + weight * linear[index], 0));
+  const white = [0.95047, 1, 1.08883];
+  const delta = 6 / 29;
+  const [x, y, z] = xyz.map((component, index) => {
+    const ratio = component / white[index];
+    return ratio > delta ** 3 ? Math.cbrt(ratio) : ratio / (3 * delta ** 2) + 4 / 29;
+  });
+  const round = (value) => Math.round(value * 100) / 100 || 0;
+  return { l: Math.min(100, round(116 * y - 16)), a: round(500 * (x - y)), b: round(200 * (y - z)) };
+}
+function labToHex(lab) {
+  if (![lab?.l, lab?.a, lab?.b].every((value) => Number.isFinite(Number(value))) || Number(lab.l) < 0 || Number(lab.l) > 100) return null;
+  const [l, a, b] = [Number(lab.l), Number(lab.a), Number(lab.b)];
+  const delta = 6 / 29;
+  const inverse = (value) => value > delta ? value ** 3 : 3 * delta ** 2 * (value - 4 / 29);
+  const fy = (l + 16) / 116;
+  const xyz = [inverse(fy + a / 500) * 0.95047, inverse(fy), inverse(fy - b / 200) * 1.08883];
+  const linear = [
+    3.2404542 * xyz[0] - 1.5371385 * xyz[1] - 0.4985314 * xyz[2],
+    -0.969266 * xyz[0] + 1.8760108 * xyz[1] + 0.041556 * xyz[2],
+    0.0556434 * xyz[0] - 0.2040259 * xyz[1] + 1.0572252 * xyz[2],
+  ];
+  if (linear.some((channel) => channel < -0.0005 || channel > 1.0005)) return null;
+  const srgb = linear.map((channel) => {
+    const bounded = Math.max(0, Math.min(1, channel));
+    return Math.round(255 * (bounded <= 0.0031308 ? 12.92 * bounded : 1.055 * bounded ** (1 / 2.4) - 0.055));
+  });
+  return `#${srgb.map((channel) => channel.toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+}
 const requestError = (error, fallback) =>
   error.response?.data?.message || fallback;
 const variantLabel = ({ productId, variantName, sku }) =>
@@ -39,13 +79,17 @@ function ShadeForm({
     variantIds: idsOf(shade),
   }));
   const [photo, setPhoto] = useState(null);
+  const [photoMeasured, setPhotoMeasured] = useState(false);
   const [photoPreview, setPhotoPreview] = useState("");
   const [pending, setPending] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [conflict, setConflict] = useState(false);
-  const update = ({ target: { name, value } }) =>
-    setProfile((current) => ({ ...current, [name]: value }));
+  const update = ({ target: { name, value } }) => setProfile((current) => ({
+    ...current,
+    [name]: value,
+    ...(name === "hex" && validHex.test(value) ? { lab: hexToLab(value) } : {}),
+  }));
   const img = photoPreview || profile.swatchUrl;
 
   useEffect(() => {
@@ -67,8 +111,15 @@ function ShadeForm({
       return;
     }
     setPhoto(file || null);
+    if (file) {
+      setPhotoMeasured(false);
+      setProfile((current) => ({ ...current, swatchUrl: "", lab: { l: "", a: "", b: "" } }));
+      setNotice("Measure this new photo before saving; the previous colour values were cleared.");
+    } else {
+      setPhotoMeasured(false);
+    }
     setError("");
-    setNotice("");
+    if (!file) setNotice("");
   }
 
   async function measurePhoto() {
@@ -84,7 +135,11 @@ function ShadeForm({
         method: "POST",
         data,
       });
+      if (!validHex.test(hex || "") || !lab || ![lab.l, lab.a, lab.b].every(Number.isFinite)) {
+        throw new Error("The measurement did not return valid HEX and LAB values.");
+      }
       setProfile((current) => ({ ...current, hex, lab }));
+      setPhotoMeasured(true);
       setNotice("HEX and LAB updated from the centre of the photo.");
     } catch (err) {
       setError(requestError(err, "Unable to measure that photo."));
@@ -95,6 +150,15 @@ function ShadeForm({
 
   async function submit(event) {
     event.preventDefault();
+    const channels = [profile.lab?.l, profile.lab?.a, profile.lab?.b];
+    if (!validHex.test(profile.hex || "") || channels.some((value) => value === "" || value === null || value === undefined || !Number.isFinite(Number(value))) || Number(profile.lab.l) < 0 || Number(profile.lab.l) > 100) {
+      setError("Enter a valid HEX colour and all three finite LAB values (L* from 0 to 100).");
+      return;
+    }
+    if (photo && !photoMeasured) {
+      setError("Measure the new swatch photo before saving.");
+      return;
+    }
     setPending("saving");
     setConflict(false);
     setError("");
@@ -186,10 +250,12 @@ function ShadeForm({
                 value={profile.lab?.[channel] ?? ""}
                 onChange={(event) => {
                   const { value } = event.target;
-                  setProfile((current) => ({
-                    ...current,
-                    lab: { ...current.lab, [channel]: value },
-                  }));
+                  setProfile((current) => {
+                    const lab = { ...current.lab, [channel]: value };
+                    const complete = [lab.l, lab.a, lab.b].every((item) => item !== "" && Number.isFinite(Number(item)));
+                    const hex = complete ? labToHex(lab) : null;
+                    return { ...current, lab, ...(hex ? { hex } : {}) };
+                  });
                 }}
               />
             </label>
@@ -383,6 +449,9 @@ export default function ShadeLibrary({ canCreate, canEdit, canDelete }) {
   const [notice, setNotice] = useState("");
   const [query, setQuery] = useState("");
   const [undertoneFilter, setUndertoneFilter] = useState("");
+  const [finishFilter, setFinishFilter] = useState("");
+  const [familyFilter, setFamilyFilter] = useState("");
+  const [depthFilter, setDepthFilter] = useState("");
   const [page, setPage] = useState(1);
   const pageSize = 12;
 
@@ -458,6 +527,9 @@ export default function ShadeLibrary({ canCreate, canEdit, canDelete }) {
   const filtered = sorted.filter(
     (shade) =>
       (!undertoneFilter || shade.undertone === undertoneFilter) &&
+      (!finishFilter || shade.finish === finishFilter) &&
+      (!familyFilter || shade.colorFamily === familyFilter) &&
+      (!depthFilter || Number(shade.depth) === Number(depthFilter)) &&
       (!query.trim() ||
         [shade.name, shade.code, shade.colorFamily, shade.hex].some((value) =>
           String(value || "")
@@ -555,6 +627,27 @@ export default function ShadeLibrary({ canCreate, canEdit, canDelete }) {
               ))}
             </select>
           </label>
+          <label className="col-md-2">
+            Finish
+            <select className="form-select" value={finishFilter} onChange={(event) => { setFinishFilter(event.target.value); setPage(1); }}>
+              <option value="">All finishes</option>
+              {finishes.map((item) => <option key={item} value={item}>{item}</option>)}
+            </select>
+          </label>
+          <label className="col-md-2">
+            Colour family
+            <select className="form-select" value={familyFilter} onChange={(event) => { setFamilyFilter(event.target.value); setPage(1); }}>
+              <option value="">All families</option>
+              {(library.families || []).map((item) => <option key={item} value={item}>{item}</option>)}
+            </select>
+          </label>
+          <label className="col-md-2">
+            Monk depth
+            <select className="form-select" value={depthFilter} onChange={(event) => { setDepthFilter(event.target.value); setPage(1); }}>
+              <option value="">All depths</option>
+              {Array.from({ length: 10 }, (_, index) => index + 1).map((item) => <option key={item} value={item}>{item}</option>)}
+            </select>
+          </label>
         </div>
       )}
       {form && (
@@ -606,6 +699,11 @@ export default function ShadeLibrary({ canCreate, canEdit, canDelete }) {
                     Swatch image needed
                   </>
                 )}
+              </p>
+              <p className="small mb-2" role="status">
+                LookAI: {validHex.test(shade.hex || "") && shade.lab && [shade.lab.l, shade.lab.a, shade.lab.b].every((value) => Number.isFinite(Number(value)))
+                  ? (idsOf(shade).length ? "Shade data ready; product eligibility depends on active AI settings and stock." : "Not eligible · link a Beauty shade variant")
+                  : "Not eligible · valid HEX and LAB values required"}
               </p>
               {idsOf(shade).length ? (
                 <ul className="small ps-3">

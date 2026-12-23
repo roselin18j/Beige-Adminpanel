@@ -5,21 +5,18 @@ import { makeApiRequest } from "../../AxiosServices/apiCall";
 import { Card, Choice, ConfirmDialog, Empty, Field, IconButton, Loading, MoveButtons, Notice, Pill, SectionHead, Switch } from "./ui";
 
 const url = "api/admin/v1/ai/routine-templates";
-const labels = { basic: "Basic (3 steps)", complete: "Complete (5 steps)", advanced: "Advanced (6–12 steps)" };
 const periods = { AM: "Morning", PM: "Evening" };
-const stepLimits = { basic: [3, 3], complete: [5, 5], advanced: [6, 12] };
 const newStep = (role = "cleanser") => ({ period: "AM", role, required: true, count: 1 });
 const newTemplate = () => ({ key: "", name: "", skinType: "", concern: "", size: "basic",
   steps: ["cleanser", "moisturiser", "sunscreen"].map(newStep) });
 
 // The server checks every template on each save, so one bad template blocks them all.
-function problemsIn({ size, skinType, concern, steps }, data) {
-  const [least, most] = stepLimits[size] || [];
+function problemsIn({ size, skinType, steps }, data) {
+  const [least, most] = data.stepLimits?.[size] || [];
   return [
     !data.sizes.includes(size) && "size is not offered",
     least && (steps.length < least || steps.length > most) && `needs ${least === most ? least : `${least} to ${most}`} steps, has ${steps.length}`,
     skinType && !data.skinTypes.some(({ key }) => key === skinType) && "skin type is not in the list",
-    concern && !data.concerns.some(({ key }) => key === concern) && "concern is not in the library",
     steps.some(({ role }) => !data.roles.includes(role)) && "a product role is not offered",
   ].filter(Boolean).join("; ");
 }
@@ -156,7 +153,13 @@ export default function RoutineTemplates({ canEdit }) {
     {!error && <Loading>Loading templates…</Loading>}
   </section>;
 
-  const sizeName = (key) => labels[key] || readableLabel(key);
+  // Saved templates may use a concern that is not in the library; keep it selectable.
+  const concernChoices = [...data.concerns, ...[...new Set(data.templates.map(({ concern }) => concern))]
+    .filter((key) => key && !data.concerns.some((concern) => concern.key === key)).map((key) => ({ key, name: readableLabel(key) }))];
+  const sizeName = (key) => {
+    const [least, most] = data.stepLimits?.[key] || [];
+    return readableLabel(key) + (least ? ` (${least === most ? least : `${least}–${most}`} steps)` : "");
+  };
 
   if (draft) return <section className="studio">
     <SectionHead title={editing ? draft.name || "Edit template" : "New template"} description="The steps SkinAI fills with matching products.">
@@ -183,7 +186,7 @@ export default function RoutineTemplates({ canEdit }) {
             <Choice className="span-4" label="Skin type" value={draft.skinType} onChange={(skinType) => setDraft({ ...draft, skinType })}
               choices={data.skinTypes} placeholder="Any" />
             <Choice className="span-4" label="Main concern" value={draft.concern} onChange={(concern) => setDraft({ ...draft, concern })}
-              choices={data.concerns} placeholder="Any" />
+              choices={concernChoices} placeholder="Any" />
           </div>
         </Card>
         <Card flush title={`Steps (${draft.steps.length} of 12)`} description="Drag a step or use the arrows to change the order."
@@ -248,7 +251,7 @@ export default function RoutineTemplates({ canEdit }) {
         </select>
         <select className="form-select w-auto" aria-label="Filter by concern" value={filter.concern}
           onChange={(event) => setFilter({ ...filter, concern: event.target.value })}>
-          <option value="">All concerns</option>{data.concerns.map(({ key, name }) => <option key={key} value={key}>{name}</option>)}
+          <option value="">All concerns</option>{concernChoices.map(({ key, name }) => <option key={key} value={key}>{name}</option>)}
         </select>
       </>}>
       {!visible.length ? <Empty title="No matching templates">Choose another skin type or concern.</Empty> : <div className="table-responsive">

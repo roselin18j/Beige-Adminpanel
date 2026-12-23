@@ -39,6 +39,10 @@ export const routineStepOptions = [
   "sunscreen",
   "mask",
   "treatment",
+  "eye_cream",
+  "face_oil",
+  "exfoliator",
+  "makeup_remover",
 ];
 
 // Backend enum: AM, PM, BOTH

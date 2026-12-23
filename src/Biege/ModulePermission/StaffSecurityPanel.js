@@ -39,20 +39,20 @@ export default function StaffSecurityPanel({ staff, onClose }) {
 
   const name = staff.name || staff.email;
   return (
-    <section className="mt-5 rounded-xl border border-[#e9ebf3] bg-white p-5" aria-label={`Security for ${name}`}>
+    <section className="mt-5 rounded-xl border border-[#ebe3d9] bg-white p-5" aria-label={`Security for ${name}`}>
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="mb-0 text-base font-semibold text-[#1f2a4a]">Security · {name}</h2>
+        <h2 className="mb-0 text-base font-semibold text-[#2f2822]">Security · {name}</h2>
         <button type="button" onClick={onClose} className="text-sm text-[#6f533b] underline">Close</button>
       </div>
 
       <h3 className="text-sm font-semibold text-[#6f533b]">Active sessions</h3>
-      {sessions === null ? <p className="text-sm text-[#7f8ba5]">Loading…</p>
-        : sessions.length === 0 ? <p className="text-sm text-[#7f8ba5]">No active sessions. Sessions started before this feature appear after the next sign-in.</p>
+      {sessions === null ? <p className="text-sm text-[#75695f]">Loading…</p>
+        : sessions.length === 0 ? <p className="text-sm text-[#75695f]">No active sessions. Sessions started before this feature appear after the next sign-in.</p>
           : (
             <table className="mb-3 w-full text-sm">
-              <thead><tr className="text-left text-[#7f8ba5]"><th>Device</th><th>IP address</th><th>Signed in</th><th>Last active</th><th /></tr></thead>
+              <thead><tr className="text-left text-[#75695f]"><th>Device</th><th>IP address</th><th>Signed in</th><th>Last active</th><th /></tr></thead>
               <tbody>{sessions.map((session) => (
-                <tr key={session.id} className="border-t border-[#e9ebf3]">
+                <tr key={session.id} className="border-t border-[#ebe3d9]">
                   <td className="py-2">{[session.client?.device, session.client?.os, session.client?.browser].filter(Boolean).join(" · ") || "Unknown"}{session.current ? " (this session)" : ""}</td>
                   <td>{session.ip || "—"}</td>
                   <td>{time.format(new Date(session.createdAt))}</td>

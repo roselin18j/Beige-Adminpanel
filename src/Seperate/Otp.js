@@ -1,7 +1,6 @@
+import SignBrand from "./SignBrand";
 import React, { useState } from "react";
 import OtpInput from "react-otp-input";
-import frame2 from "../Assets/images/Frame-2.png";
-import Profile from "../Assets/images/profile.png";
 
 function Otp() {
   const [otp, setOtp] = useState("");
@@ -16,7 +15,7 @@ function Otp() {
                 <div className="col-lg-5">
                   <div className="custom-inside-sign">
                     <div className="text-center">
-                      <img style={{ width: "50px" }} src={Profile}></img>
+                      <span className="admin-brand">Beige</span>
                       <p className="fw-bold">OTP</p>
                     </div>
 
@@ -41,11 +40,7 @@ function Otp() {
                 </div>
                 <div className="col-lg-7 animi">
                   <div className="custom-sign-right">
-                    <img
-                      src={frame2}
-                      class="animated-image"
-                      alt="Animated Image"
-                    ></img>
+                    <SignBrand />
                   </div>
                 </div>
               </div>

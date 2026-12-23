@@ -18,7 +18,7 @@ export default function SendTestModal({
 }) {
   if (!open || !template) return null;
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#1f2a4a]/45 p-3">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#2f2822]/45 p-3">
       <div className="w-full max-w-md overflow-hidden rounded-xl bg-white shadow-xl">
         <div className="flex items-center justify-between bg-[#5a432f] px-5 py-4 text-white">
           <div>
@@ -40,7 +40,7 @@ export default function SendTestModal({
             <p className="text-[11px] font-medium text-[#5a432f]">
               Channel: {channelLabels[template.channel]}
             </p>
-            <p className="mt-1 text-[10px] text-[#7f8ba5]">
+            <p className="mt-1 text-[10px] text-[#75695f]">
               Event: {eventLabels[template.event]}
             </p>
           </div>

@@ -233,7 +233,7 @@ function ProductBasics() {
               alignItems: "center",
               gap: "5px",
               padding: "6px 10px",
-              backgroundColor: "#0d6efd",
+              backgroundColor: "#6f533b",
               color: "#fff",
               border: "none",
               borderRadius: "4px",

@@ -12,24 +12,24 @@ import {
 // ================= TAILWIND CLASS HELPERS =================
 
 const btnPrimary =
-  "rounded-md bg-[#e98d9d] px-[18px] py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#d97589] disabled:cursor-not-allowed disabled:opacity-60";
+  "rounded-md bg-[#6f533b] px-[18px] py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#6f533b] disabled:cursor-not-allowed disabled:opacity-60";
 
 const btnGhost =
-  "rounded-md border border-[#e3c8cc] bg-white px-[18px] py-2.5 text-[13px] font-semibold text-[#8c3d4e] transition hover:border-[#e98d9d] hover:bg-[#faf2f3]";
+  "rounded-md border border-[#e0d3c5] bg-white px-[18px] py-2.5 text-[13px] font-semibold text-[#5a432f] transition hover:border-[#6f533b] hover:bg-[#faf6f0]";
 
 const btnRemove =
   "mt-2 rounded-md border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-600 hover:text-white";
 
 const fieldClass =
-  "w-full rounded-md border border-[#e3c8cc] bg-white px-3 py-2.5 text-[13px] text-[#26334a] outline-none transition focus:border-[#e98d9d] focus:ring-4 focus:ring-[#e98d9d]/30";
+  "w-full rounded-md border border-[#e0d3c5] bg-white px-3 py-2.5 text-[13px] text-[#2f2822] outline-none transition focus:border-[#6f533b] focus:ring-4 focus:ring-[#6f533b]/30";
 
-const labelClass = "text-xs font-semibold text-[#8c3d4e]";
+const labelClass = "text-xs font-semibold text-[#5a432f]";
 
 const fileClass =
-  "w-full rounded-md border border-dashed border-[#e98d9d] bg-[#faf2f3] p-2.5 text-xs file:mr-3 file:cursor-pointer file:rounded file:border-0 file:bg-[#e98d9d] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white";
+  "w-full rounded-md border border-dashed border-[#6f533b] bg-[#faf6f0] p-2.5 text-xs file:mr-3 file:cursor-pointer file:rounded file:border-0 file:bg-[#6f533b] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white";
 
 const previewCard =
-  "flex h-full flex-col overflow-hidden rounded-[13px] border border-[#edf0f5] bg-white shadow-[0_3px_12px_rgba(30,40,70,0.035)]";
+  "flex h-full flex-col overflow-hidden rounded-[13px] border border-[#ebe3d9] bg-white shadow-[0_3px_12px_rgba(30,40,70,0.035)]";
 
 const previewImg = "h-40 w-full object-contain p-2";
 
@@ -350,11 +350,11 @@ function CreateProductmedia() {
   // =====================================
 
   const renderMainImageRadio = (value) => (
-    <label className="pointer-events-auto flex cursor-pointer items-center gap-2 text-[13px] text-[#26334a]">
+    <label className="pointer-events-auto flex cursor-pointer items-center gap-2 text-[13px] text-[#2f2822]">
       <input
         type="radio"
         name="mainImage"
-        className="h-4 w-4 accent-[#e98d9d]"
+        className="h-4 w-4 accent-[#6f533b]"
         checked={mainImage === value}
         onChange={() => handleMainImageChange(value)}
       />
@@ -367,14 +367,14 @@ function CreateProductmedia() {
   // =====================================
 
   return (
-    <div className="min-h-screen bg-[#f6f7fb] p-4 sm:p-7">
+    <div className="min-h-screen bg-[#faf7f3] p-4 text-[#2f2822] md:p-7">
       {/* HEADER */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="mb-1.5 text-[28px] font-bold text-[#e9899d]">
+          <h1 className="mb-1.5 text-[28px] font-bold text-[#6f533b]">
             {isEditWizard ? "Update Product Media" : "Create Product Media"}
-          </h3>
-          <p className="text-sm text-[#8791a5]">
+          </h1>
+          <p className="text-sm text-[#75695f]">
             Upload product images, choose the main image and add a video link.
           </p>
         </div>
@@ -386,10 +386,10 @@ function CreateProductmedia() {
       </div>
 
       {/* CARD */}
-      <div className="rounded-[13px] border border-[#edf0f5] bg-white p-5 shadow-[0_3px_12px_rgba(30,40,70,0.035)] sm:p-6">
+      <div className="rounded-[13px] border border-[#ebe3d9] bg-white p-5 shadow-[0_3px_12px_rgba(30,40,70,0.035)] sm:p-6">
         {loading ? (
-          <div className="py-10 text-center text-[#8791a5]">
-            <div className="mx-auto mb-3 h-7 w-7 animate-spin rounded-full border-[3px] border-[#e3c8cc] border-t-[#e98d9d]" />
+          <div className="py-10 text-center text-[#75695f]">
+            <div className="mx-auto mb-3 h-7 w-7 animate-spin rounded-full border-[3px] border-[#e0d3c5] border-t-[#6f533b]" />
             <p className="text-sm">Loading product media...</p>
           </div>
         ) : (
@@ -449,7 +449,7 @@ function CreateProductmedia() {
                   onChange={handleImageChange}
                 />
 
-                <span className="text-[11px] text-[#8791a5]">
+                <span className="text-[11px] text-[#75695f]">
                   Maximum 10 images allowed.
                   {isEditWizard &&
                     " New images will be added to existing images."}
@@ -461,7 +461,7 @@ function CreateProductmedia() {
 
             {existingImages.length > 0 && (
               <div className="mt-6">
-                <h6 className="mb-3 text-base font-bold text-[#26334a]">
+                <h6 className="mb-3 text-base font-bold text-[#2f2822]">
                   Existing Product Images
                 </h6>
 
@@ -474,10 +474,10 @@ function CreateProductmedia() {
                         className={previewImg}
                       />
 
-                      <div className="mt-auto border-t border-[#edf0f5] p-3">
+                      <div className="mt-auto border-t border-[#ebe3d9] p-3">
                         {renderMainImageRadio(`existing-${index}`)}
 
-                        <span className="mt-1 block text-[11px] text-[#8791a5]">
+                        <span className="mt-1 block text-[11px] text-[#75695f]">
                           Existing image
                         </span>
                       </div>
@@ -491,7 +491,7 @@ function CreateProductmedia() {
 
             {images.length > 0 && (
               <div className="mt-6">
-                <h6 className="mb-3 text-base font-bold text-[#26334a]">
+                <h6 className="mb-3 text-base font-bold text-[#2f2822]">
                   Newly Selected Images
                 </h6>
 
@@ -504,7 +504,7 @@ function CreateProductmedia() {
                         className={previewImg}
                       />
 
-                      <div className="mt-auto border-t border-[#edf0f5] p-3">
+                      <div className="mt-auto border-t border-[#ebe3d9] p-3">
                         {renderMainImageRadio(`new-${index}`)}
 
                         <button
@@ -524,7 +524,7 @@ function CreateProductmedia() {
 
             {/* SUBMIT */}
 
-            <div className="mt-6 flex justify-end border-t border-[#edf0f5] pt-5">
+            <div className="mt-6 flex justify-end border-t border-[#ebe3d9] pt-5">
               <button type="submit" className={btnPrimary} disabled={submitting}>
                 <FontAwesomeIcon icon={faSave} className="mr-2" />
 

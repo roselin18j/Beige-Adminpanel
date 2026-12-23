@@ -73,25 +73,25 @@ const getParentId = (category) =>
 // ================= TAILWIND CLASS HELPERS =================
 
 const btnPrimary =
-  "rounded-md bg-[#5a432f] px-[18px] py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#4e3016]";
+  "rounded-md bg-[#5a432f] px-[18px] py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#5a432f]";
 
 const btnGhost =
-  "rounded-md border border-[#e3c8cc] bg-white px-[18px] py-2.5 text-[13px] font-semibold text-[#6f533b] transition hover:border-[#e98d9d] hover:bg-[#faf2f3]";
+  "rounded-md border border-[#e0d3c5] bg-white px-[18px] py-2.5 text-[13px] font-semibold text-[#6f533b] transition hover:border-[#6f533b] hover:bg-[#faf6f0]";
 
 const btnDanger =
   "mr-auto rounded-md border border-red-200 bg-red-50 px-[18px] py-2.5 text-[13px] font-semibold text-red-700 transition hover:bg-red-600 hover:text-white";
 
 const rowBtn =
-  "whitespace-nowrap rounded-md border border-[#e3c8cc] bg-white px-3 py-[7px] text-xs font-semibold text-[#6f533b] transition hover:bg-[#e3c8cc]";
+  "whitespace-nowrap rounded-md border border-[#e0d3c5] bg-white px-3 py-[7px] text-xs font-semibold text-[#6f533b] transition hover:bg-[#e0d3c5]";
 
 const rowBtnEdit =
-  "whitespace-nowrap rounded-md border border-[#e98d9d] bg-[#6f533b] px-3 py-[7px] text-xs font-semibold text-white transition hover:bg-[#4e3016]";
+  "whitespace-nowrap rounded-md border border-[#6f533b] bg-[#6f533b] px-3 py-[7px] text-xs font-semibold text-white transition hover:bg-[#5a432f]";
 
 const fieldCore =
-  "w-full rounded-md border px-3 py-2.5 text-[13px] text-[#26334a] outline-none transition ";
+  "w-full rounded-md border px-3 py-2.5 text-[13px] text-[#2f2822] outline-none transition ";
 
 const fieldOk =
-  "border-[#e3c8cc] bg-white focus:border-[#e98d9d] focus:ring-[#e98d9d]/30";
+  "border-[#e0d3c5] bg-white focus:border-[#6f533b] focus:ring-[#6f533b]/30";
 
 const fieldBad =
   "border-red-600 bg-red-50 focus:border-red-600 focus:ring-red-200";
@@ -99,7 +99,7 @@ const fieldBad =
 const thClass =
   "whitespace-nowrap px-4 py-3.5 text-left text-[11px] font-bold uppercase tracking-widest text-[#6f533b]";
 
-const tdClass = "border-b border-[#edf0f5] px-4 py-3.5 align-middle text-[13px]";
+const tdClass = "border-b border-[#ebe3d9] px-4 py-3.5 align-middle text-[13px]";
 
 function ViewCategories() {
   const [categories, setCategories] = useState([]);
@@ -452,9 +452,9 @@ function ViewCategories() {
 
   const statCards = [
     { label: "Total Categories", value: totalCount, icon: "fa-tags", color: "#23965e", bg: "#e4f7ed" },
-    { label: "Main Categories", value: mainCount, icon: "fa-sitemap", color: "#5269cb", bg: "#e9edff" },
+    { label: "Main Categories", value: mainCount, icon: "fa-sitemap", color: "#6f533b", bg: "#f3ebe0" },
     { label: "Active", value: activeCount, icon: "fa-check-circle", color: "#218cac", bg: "#e1f4fb" },
-    { label: "Inactive", value: totalCount - activeCount, icon: "fa-ban", color: "#73788b", bg: "#eeeef3" },
+    { label: "Inactive", value: totalCount - activeCount, icon: "fa-ban", color: "#75695f", bg: "#f3ebe0" },
   ];
 
   // ================= HELPERS =================
@@ -473,20 +473,20 @@ function ViewCategories() {
   // ================= RENDER =================
 
   return (
-    <div className="min-h-screen bg-[#f6f7fb] p-4 sm:p-7">
+    <div className="min-h-screen bg-[#faf7f3] p-4 text-[#2f2822] md:p-7">
       {/* HEADER */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="mb-1.5 text-[28px] font-bold text-[#000]">
+          <h1 className="mb-1.5 text-[28px] font-bold text-[#000]">
             Categories
-          </h3>
+          </h1>
           <p className="text-sm text-[#000]">
             Manage parent and child categories for your storefront menu and
             filters.
           </p>
         </div>
 
-        <button type="button" className={"inline-flex cursor-pointer items-center justify-center gap-2 rounded-[4px] border-0 bg-[#6f533b] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#5a432f] focus:outline-none  focus:ring-[#6f533b]/25"} onClick={handleAddCategory}>
+        <button type="button" className={"inline-flex cursor-pointer items-center justify-center gap-2 rounded-[10px] border-0 bg-[#6f533b] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#5a432f] focus:outline-none  focus:ring-[#6f533b]/25"} onClick={handleAddCategory}>
           + Create Category
         </button>
       </div>
@@ -496,11 +496,11 @@ function ViewCategories() {
         {statCards.map((card) => (
           <div
             key={card.label}
-            className="flex items-start justify-between rounded-[13px] border border-[#edf0f5] bg-white px-[22px] py-5 shadow-[0_3px_12px_rgba(30,40,70,0.035)]"
+            className="flex items-start justify-between rounded-[13px] border border-[#ebe3d9] bg-white px-[22px] py-5 shadow-[0_3px_12px_rgba(30,40,70,0.035)]"
           >
             <div>
-              <div className="mb-2 text-sm text-[#8791a5]">{card.label}</div>
-              <div className="text-[30px] font-bold leading-none text-[#26334a]">
+              <div className="mb-2 text-sm text-[#75695f]">{card.label}</div>
+              <div className="text-[30px] font-bold leading-none text-[#2f2822]">
                 {card.value}
               </div>
             </div>
@@ -522,13 +522,13 @@ function ViewCategories() {
           placeholder="Search by name or slug..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="min-w-[220px] max-w-full flex-1 rounded-md border border-[#e3c8cc] bg-white px-3.5 py-2.5 text-[13px] text-[#26334a] outline-none focus:border-[#e98d9d]  focus:ring-[#e98d9d]/30 sm:max-w-[360px]"
+          className="min-w-[220px] max-w-full flex-1 rounded-md border border-[#e0d3c5] bg-white px-3.5 py-2.5 text-[13px] text-[#2f2822] outline-none focus:border-[#6f533b]  focus:ring-[#6f533b]/30 sm:max-w-[360px]"
         />
 
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-md border border-[#e3c8cc] bg-white px-3 py-2.5 text-[13px] text-[#26334a] outline-none focus:border-[#e98d9d]  focus:ring-[#e98d9d]/30"
+          className="rounded-md border border-[#e0d3c5] bg-white px-3 py-2.5 text-[13px] text-[#2f2822] outline-none focus:border-[#6f533b]  focus:ring-[#6f533b]/30"
         >
           <option value="ALL">All status</option>
           <option value="ACTIVE">Active</option>
@@ -550,15 +550,15 @@ function ViewCategories() {
       </div>
 
       {/* TABLE */}
-      <div className="overflow-hidden rounded-[13px] border border-[#edf0f5] bg-white shadow-[0_3px_12px_rgba(30,40,70,0.035)]">
+      <div className="overflow-hidden rounded-[13px] border border-[#ebe3d9] bg-white shadow-[0_3px_12px_rgba(30,40,70,0.035)]">
         {loading ? (
-          <div className="px-5 py-[60px] text-center text-[#8791a5]">
-            <div className="mx-auto mb-3 h-7 w-7 animate-spin rounded-full border-[3px] border-[#e3c8cc] border-t-[#e98d9d]" />
+          <div className="px-5 py-[60px] text-center text-[#75695f]">
+            <div className="mx-auto mb-3 h-7 w-7 animate-spin rounded-full border-[3px] border-[#e0d3c5] border-t-[#6f533b]" />
             <p className="text-sm">Loading categories...</p>
           </div>
         ) : visibleRows.length === 0 ? (
-          <div className="px-5 py-[60px] text-center text-[#8791a5]">
-            <h3 className="mb-1.5 text-[22px] font-bold text-[#26334a]">
+          <div className="px-5 py-[60px] text-center text-[#75695f]">
+            <h3 className="mb-1.5 text-[22px] font-bold text-[#2f2822]">
               {isFiltering ? "No matching categories" : "No categories yet"}
             </h3>
             <p className="text-sm">
@@ -604,7 +604,7 @@ function ViewCategories() {
                               type="button"
                               onClick={() => toggleCollapse(category._id)}
                               aria-label={isCollapsed ? "Expand" : "Collapse"}
-                              className={`h-6 w-6 shrink-0 rounded-[5px] border border-[#e3c8cc] bg-white text-[11px] leading-none text-[#4e3016] transition hover:bg-[#e3c8cc] ${
+                              className={`h-6 w-6 shrink-0 rounded-[5px] border border-[#e0d3c5] bg-white text-[11px] leading-none text-[#5a432f] transition hover:bg-[#e0d3c5] ${
                                 isCollapsed ? "-rotate-90" : ""
                               }`}
                             >
@@ -614,7 +614,7 @@ function ViewCategories() {
                             <span className="inline-block w-6 shrink-0" />
                           )}
 
-                          <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#edf0f5] bg-[#faf2f3] text-[10px] font-bold text-[#8791a5]">
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#ebe3d9] bg-[#faf6f0] text-[10px] font-bold text-[#75695f]">
                             {category.image ? (
                               <img
                                 src={category.image}
@@ -627,10 +627,10 @@ function ViewCategories() {
                           </div>
 
                           <div className="min-w-0">
-                            <div className="text-sm font-semibold text-[#26334a]">
+                            <div className="text-sm font-semibold text-[#2f2822]">
                               {category.name || "-"}
                               {hasChildren && (
-                                <span className="ml-2 text-[11px] font-medium text-[#8791a5]">
+                                <span className="ml-2 text-[11px] font-medium text-[#75695f]">
                                   {category.children.length} sub
                                 </span>
                               )}
@@ -638,7 +638,7 @@ function ViewCategories() {
 
                             {category.description && (
                               <div
-                                className="mt-0.5 max-w-[320px] truncate text-xs text-[#8791a5]"
+                                className="mt-0.5 max-w-[320px] truncate text-xs text-[#75695f]"
                                 title={category.description}
                               >
                                 {category.description}
@@ -649,7 +649,7 @@ function ViewCategories() {
                       </td>
 
                       <td className={tdClass}>
-                        <span className="rounded border border-[#e3c8cc] bg-[#f0e5d3] px-2 py-0.5 font-mono text-xs text-[#6f533b]">
+                        <span className="rounded border border-[#e0d3c5] bg-[#f0e5d3] px-2 py-0.5 font-mono text-xs text-[#6f533b]">
                           {category.slug || "-"}
                         </span>
                       </td>
@@ -719,7 +719,7 @@ function ViewCategories() {
           }}
         >
           <div className="w-full max-w-[720px] overflow-hidden rounded-2xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#e3c8cc] bg-[#5a432f] px-6 py-5">
+            <div className="flex items-center justify-between border-b border-[#e0d3c5] bg-[#5a432f] px-6 py-5">
               <div>
                 <h3 className="text-2xl font-bold text-[#fff]">
                   {editId ? "Edit category" : "Create category"}
@@ -733,7 +733,7 @@ function ViewCategories() {
                 type="button"
                 onClick={resetForm}
                 aria-label="Close"
-                className="h-[34px] w-[34px] rounded-full border border-[#e3c8cc] bg-white text-sm text-[#4e3016] transition hover:bg-[#fff9ef] hover:text-black"
+                className="h-[34px] w-[34px] rounded-full border border-[#e0d3c5] bg-white text-sm text-[#5a432f] transition hover:bg-[#fff9ef] hover:text-black"
               >
                 ✕
               </button>
@@ -743,7 +743,7 @@ function ViewCategories() {
               <div className="grid grid-cols-1 gap-x-5 gap-y-[18px] sm:grid-cols-2">
                 {/* NAME */}
                 <div className="flex min-w-0 flex-col gap-[7px]">
-                  <label className="text-xs font-semibold text-[#4e3016]">
+                  <label className="text-xs font-semibold text-[#5a432f]">
                     Category name <span className="text-red-600">*</span>
                   </label>
                   <input
@@ -763,7 +763,7 @@ function ViewCategories() {
 
                 {/* SLUG */}
                 <div className="flex min-w-0 flex-col gap-[7px]">
-                  <label className="text-xs font-semibold text-[#4e3016]">
+                  <label className="text-xs font-semibold text-[#5a432f]">
                     Slug <span className="text-red-600">*</span>
                   </label>
                   <input
@@ -779,7 +779,7 @@ function ViewCategories() {
                       {errors.slug}
                     </span>
                   ) : (
-                    <span className="text-[11px] text-[#8791a5]">
+                    <span className="text-[11px] text-[#75695f]">
                       Auto-filled from the name. Lowercase, numbers, hyphens.
                     </span>
                   )}
@@ -787,7 +787,7 @@ function ViewCategories() {
 
                 {/* PARENT */}
                 <div className="flex min-w-0 flex-col gap-[7px]">
-                  <label className="text-xs font-semibold text-[#4e3016]">
+                  <label className="text-xs font-semibold text-[#5a432f]">
                     Parent category
                   </label>
                   <select
@@ -815,7 +815,7 @@ function ViewCategories() {
 
                 {/* DISPLAY ORDER */}
                 <div className="flex min-w-0 flex-col gap-[7px]">
-                  <label className="text-xs font-semibold text-[#4e3016]">
+                  <label className="text-xs font-semibold text-[#5a432f]">
                     Display order <span className="text-red-600">*</span>
                   </label>
                   <input
@@ -834,7 +834,7 @@ function ViewCategories() {
 
                 {/* STATUS */}
                 <div className="flex min-w-0 flex-col gap-[7px]">
-                  <label className="text-xs font-semibold text-[#4e3016]">
+                  <label className="text-xs font-semibold text-[#5a432f]">
                     Status <span className="text-red-600">*</span>
                   </label>
                   <select
@@ -855,14 +855,14 @@ function ViewCategories() {
 
                 {/* IMAGE */}
                 <div className="flex min-w-0 flex-col gap-[7px]">
-                  <label className="text-xs font-semibold text-[#4e3016]">
+                  <label className="text-xs font-semibold text-[#5a432f]">
                     Category image
                   </label>
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     onChange={handleImageChange}
-                    className="w-full rounded-md border border-dashed border-[#e98d9d] bg-[#fff9ef] p-2.5 text-xs file:mr-3 file:cursor-pointer file:rounded file:border-0 file:bg-[#4e3016] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+                    className="w-full rounded-md border border-dashed border-[#6f533b] bg-[#fff9ef] p-2.5 text-xs file:mr-3 file:cursor-pointer file:rounded file:border-0 file:bg-[#5a432f] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
                   />
                   {errors.image && (
                     <span className="text-xs font-medium text-red-600">
@@ -873,14 +873,14 @@ function ViewCategories() {
                     <img
                       src={previewImage}
                       alt="Category preview"
-                      className="mt-1 h-24 w-24 rounded-[10px] border border-[#edf0f5] object-cover"
+                      className="mt-1 h-24 w-24 rounded-[10px] border border-[#ebe3d9] object-cover"
                     />
                   )}
                 </div>
 
                 {/* DESCRIPTION */}
                 <div className="flex min-w-0 flex-col gap-[7px] sm:col-span-2">
-                  <label className="text-xs font-semibold text-[#4e3016]">
+                  <label className="text-xs font-semibold text-[#5a432f]">
                     Description
                   </label>
                   <textarea
@@ -900,7 +900,7 @@ function ViewCategories() {
               </div>
 
               {/* ACTIONS */}
-              <div className="-mx-6 mt-6 flex flex-wrap items-center justify-end gap-2.5 border-t border-[#edf0f5] bg-[#fff9ef] px-6 py-4">
+              <div className="-mx-6 mt-6 flex flex-wrap items-center justify-end gap-2.5 border-t border-[#ebe3d9] bg-[#fff9ef] px-6 py-4">
                 {editId && (
                   <button
                     type="button"

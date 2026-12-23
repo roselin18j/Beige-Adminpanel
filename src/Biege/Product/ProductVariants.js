@@ -170,7 +170,7 @@ function ProductVariants() {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              backgroundColor: "#0d6efd",
+              backgroundColor: "#6f533b",
               color: "#fff",
               border: "none",
               borderRadius: "5px",

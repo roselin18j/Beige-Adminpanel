@@ -1,6 +1,5 @@
+import SignBrand from "./SignBrand";
 import React from "react";
-import frame2 from "../Assets/images/forgetpassword1.png";
-import Profile from "../Assets/images/profile.png";
 import { makeApiRequest } from "../AxiosServices/apiCall";
 import { toast, ToastContainer } from "react-toastify";
 import { useFormik } from "formik";
@@ -49,8 +48,8 @@ function Forgetpassword() {
                 <div className="col-lg-5">
                   <div className="custom-inside-sign">
                     <div className="text-center">
-                      <img style={{ width: "50px" }} src={Profile}></img>
-                      <p className="fw-bold">Email Address</p>
+                      <span className="admin-brand">Beige</span>
+                      <p className="fw-bold">Forgot your password?</p>
                     </div>
                     <form onSubmit={formik.handleSubmit}>
                       <div class="mb-3 mt-3">
@@ -61,7 +60,7 @@ function Forgetpassword() {
                           class="form-control custom-input"
                           id="exampleInputEmail1"
                           aria-describedby="emailHelp"
-                          placeholder="Enter The Email.."
+                          placeholder="you@example.com"
                           value={formik.values.email}
                           onChange={formik.handleChange}
                           onBlur={formik.handleBlur}
@@ -74,7 +73,7 @@ function Forgetpassword() {
                       </div>
                       <div className="text-center w-100 mt-4 mb-3">
                         <button type="submit" class="custom-sign-btn w-100">
-                          Forgot password
+                          Send reset link
                         </button>
                       </div>
                     </form>
@@ -83,12 +82,7 @@ function Forgetpassword() {
                 </div>
                 <div className="col-lg-7 animi">
                   <div className="custom-sign-right">
-                    <img
-                      src={frame2}
-                      class="animated-image"
-                      alt="Animated Image"
-                      style={{ objectFit: "cover" }}
-                    ></img>
+                    <SignBrand />
                   </div>
                 </div>
               </div>

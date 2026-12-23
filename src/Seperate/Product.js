@@ -238,7 +238,7 @@ function Product() {
           onClick={() => handleViewClick(row)}
           style={{
             padding: "5px 10px",
-            backgroundColor: "#e98d9d",
+            backgroundColor: "#6f533b",
             color: "white",
             border: "none",
             borderRadius: "5px",
@@ -313,9 +313,9 @@ function Product() {
     option: (provided, state) => ({
       ...provided,
       backgroundColor: state.isSelected
-        ? "#e98d9d"
+        ? "#6f533b"
         : state.isFocused
-          ? "#e3c8cc"
+          ? "#e0d3c5"
           : null,
       color: state.isSelected ? "white" : "black",
     }),

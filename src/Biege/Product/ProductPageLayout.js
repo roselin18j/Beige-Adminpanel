@@ -11,7 +11,7 @@ function ProductPageLayout({ children, activeStep }) {
         style={{
           borderRadius: "10px",
           overflow: "hidden",
-          borderColor: "#e5e7eb",
+          borderColor: "#ebe3d9",
         }}
       >
 

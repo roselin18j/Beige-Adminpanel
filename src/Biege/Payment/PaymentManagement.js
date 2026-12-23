@@ -18,27 +18,27 @@ import { makeApiRequest } from "../../AxiosServices/apiCall";
 const theme = {
   headBg: "#f0e5d3",
   headText: "#6f533b",
-  navy: "#1f2a4a",
-  muted: "#7f8ba5",
-  border: "#e9ebf3",
+  navy: "#2f2822",
+  muted: "#75695f",
+  border: "#ebe3d9",
 };
 
 const inputCls =
-  "w-full rounded-[10px] border border-[#e9ebf3] bg-[#f5f6fb] px-3.5 py-2.5 text-sm text-[#1f2a4a] outline-none transition placeholder:text-[#a9b2c7] disabled:cursor-not-allowed disabled:bg-[#eef0f6]";
+  "w-full rounded-[10px] border border-[#ebe3d9] bg-[#faf7f3] px-3.5 py-2.5 text-sm text-[#2f2822] outline-none transition placeholder:text-[#a3958a] disabled:cursor-not-allowed disabled:bg-[#ebe3d9]";
 
-const labelCls = "mb-1.5 block text-[13px] font-semibold text-[#1f2a4a]";
+const labelCls = "mb-1.5 block text-[13px] font-semibold text-[#2f2822]";
 
 const btnBase =
   "inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[10px] px-[18px] py-[9px] text-[13px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-60";
 
 const btnPrimary = `${btnBase} bg-[#6f533b] text-white shadow-[0_6px_14px_rgba(111,83,59,0.2)]`;
 
-const btnOutline = `${btnBase} border border-[#e9ebf3] bg-white text-[#5a432f] hover:border-[#6f533b] hover:bg-[#fff9ef]`;
+const btnOutline = `${btnBase} border border-[#ebe3d9] bg-white text-[#5a432f] hover:border-[#6f533b] hover:bg-[#fff9ef]`;
 
 const actBase =
   "inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition";
 
-const detailLabel = "text-[13px] font-bold text-[#1f2a4a]";
+const detailLabel = "text-[13px] font-bold text-[#2f2822]";
 const detailValue = "mt-1 break-words text-sm text-[#5a432f]";
 
 
@@ -59,7 +59,7 @@ const statusColors = {
   PENDING: "bg-[#fff3d6] text-[#b7791f]",
   PROCESSING: "bg-[#fff3d6] text-[#b7791f]",
   CREATED: "bg-[#fff3d6] text-[#b7791f]",
-  INITIATED: "bg-[#e9ebff] text-[#6b73d6]",
+  INITIATED: "bg-[#f3ebe0] text-[#6f533b]",
 };
 
 const renderStatus = (value) => {
@@ -67,7 +67,7 @@ const renderStatus = (value) => {
   return (
     <span
       className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold tracking-wide ${
-        statusColors[key] || "bg-[#eef0f6] text-[#7f8ba5]"
+        statusColors[key] || "bg-[#ebe3d9] text-[#75695f]"
       }`}
     >
       <span className="h-1.5 w-1.5 rounded-full bg-current" />
@@ -132,13 +132,13 @@ const tableCustomStyles = {
 function Modal({ title, onClose, size = "max-w-lg", children, footer }) {
   return (
     <div
-      className="fixed inset-0 z-[1050] flex items-center justify-center overflow-y-auto bg-[#1f2a4a]/45 p-4"
+      className="fixed inset-0 z-[1050] flex items-center justify-center overflow-y-auto bg-[#2f2822]/45 p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
       <div
-        className={`w-full ${size} overflow-hidden rounded-2xl bg-white shadow-[0_20px_50px_rgba(31,42,74,0.2)]`}
+        className={`w-full ${size} overflow-hidden rounded-2xl bg-white shadow-[0_20px_50px_rgba(60,45,32,0.2)]`}
       >
         <div className="flex items-center justify-between bg-[#5a432f] px-6 py-[18px]">
           <h5 className="text-lg font-bold text-white">{title}</h5>
@@ -155,7 +155,7 @@ function Modal({ title, onClose, size = "max-w-lg", children, footer }) {
 
         <div className="max-h-[70vh] overflow-y-auto p-6">{children}</div>
 
-        <div className="flex flex-wrap justify-end gap-2.5 border-t border-[#e9ebf3] px-6 py-4">
+        <div className="flex flex-wrap justify-end gap-2.5 border-t border-[#ebe3d9] px-6 py-4">
           {footer}
         </div>
       </div>
@@ -304,7 +304,7 @@ const FilterCard = ({ config, values, onChange, onClear }) => {
     2 + (config.statusOptions ? 1 : 0) + (config.methodOptions ? 1 : 0);
 
   return (
-    <div className="mb-4 rounded-2xl border border-[#e9ebf3] bg-white p-6 shadow-[0_4px_18px_rgba(31,42,74,0.04)]">
+    <div className="mb-4 rounded-2xl border border-[#ebe3d9] bg-white p-6 shadow-[0_4px_18px_rgba(60,45,32,0.04)]">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div className="w-full max-w-[400px]">
           <label className={labelCls}>{config.searchLabel}</label>
@@ -393,12 +393,12 @@ const FilterCard = ({ config, values, onChange, onClear }) => {
 
 
 const TableCard = ({ title, description, count, action, children }) => (
-  <div className="overflow-hidden rounded-2xl border border-[#e9ebf3] bg-white shadow-[0_4px_18px_rgba(31,42,74,0.04)]">
-    <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#e9ebf3] px-6 py-[18px]">
+  <div className="overflow-hidden rounded-2xl border border-[#ebe3d9] bg-white shadow-[0_4px_18px_rgba(60,45,32,0.04)]">
+    <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#ebe3d9] px-6 py-[18px]">
       <div>
-        <h5 className="text-lg font-bold text-[#1f2a4a]">{title}</h5>
+        <h5 className="text-lg font-bold text-[#2f2822]">{title}</h5>
         {description && (
-          <p className="mt-0.5 text-xs text-[#7f8ba5]">{description}</p>
+          <p className="mt-0.5 text-xs text-[#75695f]">{description}</p>
         )}
       </div>
 
@@ -580,7 +580,7 @@ const PaymentManagement = () => {
       type="button"
       onClick={() => openDetails(row, type)}
       title={title}
-      className={`${actBase} border border-[#e9ebf3] bg-white text-[#6f533b] hover:bg-[#fff9ef]`}
+      className={`${actBase} border border-[#ebe3d9] bg-white text-[#6f533b] hover:bg-[#fff9ef]`}
     >
       <FaEye size={12} />
       View
@@ -594,7 +594,7 @@ const PaymentManagement = () => {
   );
 
   const dateCell = (value) => (
-    <span className="text-xs text-[#7f8ba5]">{dateTime(value)}</span>
+    <span className="text-xs text-[#75695f]">{dateTime(value)}</span>
   );
 
 
@@ -617,7 +617,7 @@ const PaymentManagement = () => {
       name: "Gateway",
       selector: (row) => row.gateway || "—",
       sortable: true,
-      cell: (row) => <span className="font-semibold text-[#1f2a4a]">{row.gateway || "N/A"}</span>,
+      cell: (row) => <span className="font-semibold text-[#2f2822]">{row.gateway || "N/A"}</span>,
     },
     {
       name: "Method",
@@ -630,7 +630,7 @@ const PaymentManagement = () => {
       selector: (row) => Number(row.amount || 0),
       sortable: true,
       minWidth: "130px",
-      cell: (row) => <strong className="text-[#1f2a4a]">{money(row.amount, row.currency)}</strong>,
+      cell: (row) => <strong className="text-[#2f2822]">{money(row.amount, row.currency)}</strong>,
     },
     {
       name: "Status",
@@ -686,7 +686,7 @@ const PaymentManagement = () => {
       selector: (row) => Number(row.refund?.amount || 0),
       sortable: true,
       minWidth: "130px",
-      cell: (row) => <strong className="text-[#1f2a4a]">{money(row.refund?.amount)}</strong>,
+      cell: (row) => <strong className="text-[#2f2822]">{money(row.refund?.amount)}</strong>,
     },
     {
       name: "Status",
@@ -723,7 +723,7 @@ const PaymentManagement = () => {
       selector: (row) => Number(row.amount || 0),
       sortable: true,
       minWidth: "130px",
-      cell: (row) => <strong className="text-[#1f2a4a]">{money(row.amount, row.currency)}</strong>,
+      cell: (row) => <strong className="text-[#2f2822]">{money(row.amount, row.currency)}</strong>,
     },
     {
       name: "Fees",
@@ -785,7 +785,7 @@ const PaymentManagement = () => {
       selector: (row) => Number(row.amount || 0),
       sortable: true,
       minWidth: "130px",
-      cell: (row) => <strong className="text-[#1f2a4a]">{money(row.amount, row.currency)}</strong>,
+      cell: (row) => <strong className="text-[#2f2822]">{money(row.amount, row.currency)}</strong>,
     },
     {
       name: "Failure Reason",
@@ -824,7 +824,7 @@ const PaymentManagement = () => {
     customStyles: tableCustomStyles,
     progressPending: loadingTabs[tab],
     progressComponent: (
-      <div className="p-[30px] text-[#7f8ba5]">Loading records...</div>
+      <div className="p-[30px] text-[#75695f]">Loading records...</div>
     ),
     pagination: true,
     paginationPerPage: 10,
@@ -843,7 +843,7 @@ const PaymentManagement = () => {
     />
   );
 
-  const noData = (text) => <div className="p-10 text-[#7f8ba5]">{text}</div>;
+  const noData = (text) => <div className="p-10 text-[#75695f]">{text}</div>;
 
   const successfulCount = transactions.filter(
     (item) => normalize(item.paymentStatus) === "PAID"
@@ -877,7 +877,7 @@ const PaymentManagement = () => {
       title: "Refund Records",
       value: refunds.length,
       icon: FaUndo,
-      color: "bg-[#e9ebff] text-[#6b73d6]",
+      color: "bg-[#f3ebe0] text-[#6f533b]",
       tab: "refunds",
     },
   ];
@@ -931,7 +931,7 @@ const PaymentManagement = () => {
     : "";
 
   return (
-    <div className="min-h-screen bg-[#f5f6fb] px-3.5 py-[18px] text-[#1f2a4a] md:px-8 md:py-7">
+    <div className="min-h-screen bg-[#faf7f3] p-4 text-[#2f2822] md:p-7">
       {/* HEADER */}
       <div className="mb-6 flex flex-wrap items-start justify-between gap-3.5">
         <div>
@@ -967,14 +967,14 @@ const PaymentManagement = () => {
             <div
               key={card.title}
               onClick={() => setActiveTab(card.tab)}
-              className="cursor-pointer rounded-2xl border border-[#e9ebf3] bg-white p-5 shadow-[0_4px_18px_rgba(31,42,74,0.04)] transition hover:border-[#6f533b]"
+              className="cursor-pointer rounded-2xl border border-[#ebe3d9] bg-white p-5 shadow-[0_4px_18px_rgba(60,45,32,0.04)] transition hover:border-[#6f533b]"
             >
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-semibold text-[#7f8ba5]">{card.title}</p>
-                  <h3 className="mt-2 text-2xl font-bold text-[#1f2a4a]">{card.value}</h3>
+                  <p className="text-xs font-semibold text-[#75695f]">{card.title}</p>
+                  <h3 className="mt-2 text-2xl font-bold text-[#2f2822]">{card.value}</h3>
                   {card.hint && (
-                    <p className="mt-1 text-[11px] text-[#7f8ba5]">{card.hint}</p>
+                    <p className="mt-1 text-[11px] text-[#75695f]">{card.hint}</p>
                   )}
                 </div>
 
@@ -990,7 +990,7 @@ const PaymentManagement = () => {
       </div>
 
       {/* TABS */}
-      <div className="mb-4 flex gap-2 overflow-x-auto rounded-2xl border border-[#e9ebf3] bg-white p-2 shadow-[0_4px_18px_rgba(31,42,74,0.04)]">
+      <div className="mb-4 flex gap-2 overflow-x-auto rounded-2xl border border-[#ebe3d9] bg-white p-2 shadow-[0_4px_18px_rgba(60,45,32,0.04)]">
         {tabs.map(({ key, label, icon: Icon, count }) => {
           const active = activeTab === key;
           return (
@@ -1118,10 +1118,10 @@ const PaymentManagement = () => {
           }
         >
           <div className="space-y-5">
-            <div className="rounded-xl border border-[#e9ebf3] p-4">
+            <div className="rounded-xl border border-[#ebe3d9] p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs text-[#7f8ba5]">
+                  <p className="text-xs text-[#75695f]">
                     {isRefund ? "Return ID" : "Order ID"}
                   </p>
                   <h3 className="font-bold text-[#6f533b]">{modalHeadingId || "N/A"}</h3>
@@ -1131,7 +1131,7 @@ const PaymentManagement = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 rounded-xl border border-[#e9ebf3] p-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 rounded-xl border border-[#ebe3d9] p-4 sm:grid-cols-2">
               {detailFields.map(([label, value]) => (
                 <div key={label}>
                   <p className={detailLabel}>{label}</p>
@@ -1141,7 +1141,7 @@ const PaymentManagement = () => {
             </div>
 
             {!isRefund && selectedRecord.signature && (
-              <div className="rounded-xl border border-[#e9ebf3] p-4">
+              <div className="rounded-xl border border-[#ebe3d9] p-4">
                 <p className={detailLabel}>Signature</p>
                 <p className="mt-1 break-all font-mono text-xs text-[#5a432f]">
                   {selectedRecord.signature}

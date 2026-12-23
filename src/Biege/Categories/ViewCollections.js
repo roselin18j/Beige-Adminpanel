@@ -8,32 +8,32 @@ import { makeApiRequest } from "../../AxiosServices/apiCall";
 
 const disabledCls = "disabled:cursor-not-allowed disabled:opacity-60";
 
-const btnPrimary = `rounded-md bg-[#5a432f] px-[18px] py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#4e3016]`;
+const btnPrimary = `rounded-md bg-[#5a432f] px-[18px] py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#5a432f]`;
 
-const btnGhost = `rounded-md border border-[#e3c8cc] bg-white px-5 py-2.5 text-[13px] font-semibold text-[#4e3016] transition hover:border-[#e98d9d] hover:bg-[#faf2f3] ${disabledCls}`;
+const btnGhost = `rounded-md border border-[#e0d3c5] bg-white px-5 py-2.5 text-[13px] font-semibold text-[#5a432f] transition hover:border-[#6f533b] hover:bg-[#faf6f0] ${disabledCls}`;
 
 const rowEdit =
-  "rounded-md border border-[#e98d9d] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#c25b70] transition hover:bg-[#4e3016] hover:text-[#000]";
+  "rounded-md border border-[#6f533b] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#6f533b] transition hover:bg-[#5a432f] hover:text-[#000]";
 
 const rowDelete =
   "rounded-md border border-red-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-600 hover:text-[#000]";
 
 const fieldCore =
-  "w-full rounded-md border px-3 py-2.5 text-[13px] text-[#26334a] outline-none transition ";
+  "w-full rounded-md border px-3 py-2.5 text-[13px] text-[#2f2822] outline-none transition ";
 
 const fieldOk =
-  "border-[#e3c8cc] bg-white focus:border-[#e98d9d] ";
+  "border-[#e0d3c5] bg-white focus:border-[#6f533b] ";
 
 const fieldBad =
   "border-red-600 bg-red-50 focus:border-red-600 focus:ring-red-200";
 
-const labelClass = "text-xs font-semibold text-[#4e3016]]";
+const labelClass = "text-xs font-semibold text-[#5a432f]]";
 const errorClass = "text-xs font-medium text-red-600";
 
 const statusBadge = {
   ACTIVE: "bg-[#e3f2e8] text-[#2f6b46]",
   DRAFT: "bg-[#fff3dc] text-[#b7791f]",
-  ARCHIVED: "bg-[#eeeef3] text-[#5f6475]",
+  ARCHIVED: "bg-[#f3ebe0] text-[#75695f]",
 };
 
 // ================= FORM CONFIG =================
@@ -408,7 +408,7 @@ function ViewCollections() {
             <img
               src={row.image}
               alt={row.name}
-              className="h-[50px] w-[50px] rounded-lg border border-[#edf0f5] object-cover"
+              className="h-[50px] w-[50px] rounded-lg border border-[#ebe3d9] object-cover"
             />
           ) : (
             <span className="text-[#6f533b]">-</span>
@@ -422,7 +422,7 @@ function ViewCollections() {
         sortable: true,
         grow: 1,
         cell: (row) => (
-          <span className="font-semibold text-[#26334a]">{row.name}</span>
+          <span className="font-semibold text-[#2f2822]">{row.name}</span>
         ),
       },
       {
@@ -431,7 +431,7 @@ function ViewCollections() {
         sortable: true,
         grow: 1,
         cell: (row) => (
-          <span className="rounded border border-[#e3c8cc] bg-[#f0e5d3] px-2 py-0.5 font-mono text-xs text-[#6f533b]">
+          <span className="rounded border border-[#e0d3c5] bg-[#f0e5d3] px-2 py-0.5 font-mono text-xs text-[#6f533b]">
             {row.slug}
           </span>
         ),
@@ -461,7 +461,7 @@ function ViewCollections() {
         cell: (row) => (
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold tracking-wide ${
-              statusBadge[row.status] || "bg-[#eeeef3] text-[#26334a]"
+              statusBadge[row.status] || "bg-[#f3ebe0] text-[#2f2822]"
             }`}
           >
             <span className="h-1.5 w-1.5 rounded-full bg-current" />
@@ -524,32 +524,32 @@ function ViewCollections() {
     cells: {
       style: {
         fontSize: "13px",
-        color: "#26334a",
+        color: "#2f2822",
         padding: "12px",
       },
     },
     rows: {
       style: {
         minHeight: "68px",
-        borderBottomColor: "#edf0f5",
+        borderBottomColor: "#ebe3d9",
       },
       stripedStyle: {
         backgroundColor: "#fff9ef",
-        color: "#26334a",
+        color: "#2f2822",
       },
       highlightOnHoverStyle: {
         backgroundColor: "#fff9ef",
-        color: "#26334a",
-        borderBottomColor: "#edf0f5",
+        color: "#2f2822",
+        borderBottomColor: "#ebe3d9",
         outline: "none",
         transition: "0.2s",
       },
     },
     pagination: {
       style: {
-        borderTop: "1px solid #edf0f5",
+        borderTop: "1px solid #ebe3d9",
         minHeight: "60px",
-        color: "#8791a5",
+        color: "#75695f",
       },
     },
   };
@@ -571,13 +571,13 @@ function ViewCollections() {
     `${fieldCore} ${errors[name] ? fieldBad : fieldOk}`;
 
   return (
-    <div className="min-h-screen bg-[#f6f7fb] p-4 sm:p-7">
+    <div className="min-h-screen bg-[#faf7f3] p-4 text-[#2f2822] md:p-7">
       {/* HEADER */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="mb-1.5 text-[28px] font-bold text-[#000]">
+          <h1 className="mb-1.5 text-[28px] font-bold text-[#000]">
             Collections
-          </h3>
+          </h1>
           <p className="text-sm text-[#000]">
             Manage manual product collections
           </p>
@@ -593,8 +593,8 @@ function ViewCollections() {
 
       {showForm ? (
         /* ================= FORM ================= */
-        <div className="overflow-hidden rounded-[13px] border border-[#edf0f5] bg-white shadow-[0_3px_12px_rgba(30,40,70,0.035)]">
-          <div className="border-b border-[#e3c8cc] bg-[#5a432f] px-6 py-4">
+        <div className="overflow-hidden rounded-[13px] border border-[#ebe3d9] bg-white shadow-[0_3px_12px_rgba(30,40,70,0.035)]">
+          <div className="border-b border-[#e0d3c5] bg-[#5a432f] px-6 py-4">
             <h5 className="text-xl font-bold text-[#fff]">
               {editId ? "Edit Collection" : "Create Collection"}
             </h5>
@@ -636,13 +636,13 @@ function ViewCollections() {
               </div>
 
               {/* IMAGE */}
-              <div className="flex flex-col gap-[7px] md:col-span-2 text-[#4e3016]">
+              <div className="flex flex-col gap-[7px] md:col-span-2 text-[#5a432f]">
                 <label className={labelClass}>
                   Collection Image <span className="text-red-600">*</span>
                 </label>
                 <input
                   type="file"
-                  className="w-full rounded-md border border-dashed border-[#e98d9d] bg-[#fff9ef] p-2.5 text-xs file:mr-3 file:cursor-pointer file:rounded file:border-0 file:bg-[#4e3016] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+                  className="w-full rounded-md border border-dashed border-[#6f533b] bg-[#fff9ef] p-2.5 text-xs file:mr-3 file:cursor-pointer file:rounded file:border-0 file:bg-[#5a432f] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
                   accept="image/jpeg,image/png,image/webp"
                   onChange={handleImageChange}
                 />
@@ -659,11 +659,11 @@ function ViewCollections() {
                         : existingImage
                     }
                     alt="Collection preview"
-                    className="mt-1 h-[100px] w-[120px] rounded-[10px] border border-[#edf0f5] object-cover"
+                    className="mt-1 h-[100px] w-[120px] rounded-[10px] border border-[#ebe3d9] object-cover"
                   />
                 )}
 
-                <span className="text-[11px] text-[#8791a5]">
+                <span className="text-[11px] text-[#75695f]">
                   JPG, PNG or WEBP. Maximum size 5 MB.
                 </span>
               </div>
@@ -723,18 +723,18 @@ function ViewCollections() {
             </div>
 
             {/* PRODUCT PICKER */}
-            <div className="mt-7 border-t border-[#edf0f5] pt-6">
+            <div className="mt-7 border-t border-[#ebe3d9] pt-6">
               <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
                 <div>
-                  <h5 className="text-lg font-bold text-[#26334a]">
+                  <h5 className="text-lg font-bold text-[#2f2822]">
                     Select Products <span className="text-red-600">*</span>
                   </h5>
-                  <p className="text-sm text-[#8791a5]">
+                  <p className="text-sm text-[#75695f]">
                     Select at least one active product for this collection.
                   </p>
                 </div>
 
-                <span className="rounded-full bg-[#4e3016] px-3 py-1 text-xs font-bold text-white">
+                <span className="rounded-full bg-[#5a432f] px-3 py-1 text-xs font-bold text-white">
                   {formData.products.length} selected
                 </span>
               </div>
@@ -743,11 +743,11 @@ function ViewCollections() {
                 className={`rounded-[10px] border p-4 ${
                   errors.products
                     ? "border-red-400 bg-red-50"
-                    : "border-[#e3c8cc] bg-[#4e3016]"
+                    : "border-[#e0d3c5] bg-[#5a432f]"
                 }`}
               >
                 {products.length === 0 ? (
-                  <p className="text-sm text-[#8791a5]">
+                  <p className="text-sm text-[#75695f]">
                     No active products available.
                   </p>
                 ) : (
@@ -765,8 +765,8 @@ function ViewCollections() {
                           htmlFor={`product-${productId}`}
                           className={`pointer-events-auto flex h-full cursor-pointer items-center gap-3 rounded-[10px] border p-2.5 transition ${
                             isSelected
-                              ? "border-[#e98d9d] bg-[#fff9ef] shadow-sm"
-                              : "border-[#edf0f5] bg-white hover:border-[#e3c8cc]"
+                              ? "border-[#6f533b] bg-[#fff9ef] shadow-sm"
+                              : "border-[#ebe3d9] bg-white hover:border-[#e0d3c5]"
                           }`}
                         >
                           <input
@@ -781,20 +781,20 @@ function ViewCollections() {
                             <img
                               src={product.image}
                               alt={product.name}
-                              className="h-[50px] w-[50px] shrink-0 rounded-lg border border-[#edf0f5] object-cover"
+                              className="h-[50px] w-[50px] shrink-0 rounded-lg border border-[#ebe3d9] object-cover"
                             />
                           )}
 
                           <span className="min-w-0">
-                            <strong className="block truncate text-[13px] text-[#26334a]">
+                            <strong className="block truncate text-[13px] text-[#2f2822]">
                               {product.name}
                             </strong>
 
-                            <span className="block text-[11px] text-[#8791a5]">
+                            <span className="block text-[11px] text-[#75695f]">
                               SKU: {product.sku}
                             </span>
 
-                            <span className="block text-xs font-semibold text-[#4e3016]">
+                            <span className="block text-xs font-semibold text-[#5a432f]">
                               Price: {product.price}
                             </span>
                           </span>
@@ -813,7 +813,7 @@ function ViewCollections() {
             </div>
 
             {/* ACTIONS */}
-            <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5 border-t border-[#edf0f5] pt-5">
+            <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5 border-t border-[#ebe3d9] pt-5">
               <button
                 type="button"
                 className={btnGhost}
@@ -835,13 +835,13 @@ function ViewCollections() {
         </div>
       ) : (
         /* ================= LIST ================= */
-        <div className="rounded-[13px] border border-[#edf0f5] bg-white p-4 shadow-[0_3px_12px_rgba(30,40,70,0.035)] md:p-6">
+        <div className="rounded-[13px] border border-[#ebe3d9] bg-white p-4 shadow-[0_3px_12px_rgba(30,40,70,0.035)] md:p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h6 className="mb-1 text-base font-bold text-[#26334a]">
+              <h6 className="mb-1 text-base font-bold text-[#2f2822]">
                 Collection List
               </h6>
-              <span className="text-xs text-[#8791a5]">
+              <span className="text-xs text-[#75695f]">
                 Total: {collections.length} | Showing:{" "}
                 {filteredCollections.length}
               </span>
@@ -849,7 +849,7 @@ function ViewCollections() {
 
             <input
               type="text"
-              className="w-full rounded-md border border-[#e3c8cc] bg-white px-3.5 py-2.5 text-[13px] text-[#26334a] outline-none transition focus:border-[#e98d9d]   sm:w-[300px]"
+              className="w-full rounded-md border border-[#e0d3c5] bg-white px-3.5 py-2.5 text-[13px] text-[#2f2822] outline-none transition focus:border-[#6f533b]   sm:w-[300px]"
               placeholder="Search collections..."
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
@@ -863,8 +863,8 @@ function ViewCollections() {
             progressPending={loading}
             progressComponent={
               <div className="py-12 text-center">
-                <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-[#e3c8cc] border-t-[#e98d9d]" />
-                <p className="mt-3 text-sm text-[#8791a5]">
+                <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-[#e0d3c5] border-t-[#6f533b]" />
+                <p className="mt-3 text-sm text-[#75695f]">
                   Loading collections...
                 </p>
               </div>
@@ -878,8 +878,8 @@ function ViewCollections() {
             persistTableHead
             noDataComponent={
               <div className="py-12 text-center">
-                <i className="fa-solid fa-layer-group mb-3 text-3xl text-[#e3c8cc]"></i>
-                <h6 className="text-base font-semibold text-[#8791a5]">
+                <i className="fa-solid fa-layer-group mb-3 text-3xl text-[#e0d3c5]"></i>
+                <h6 className="text-base font-semibold text-[#75695f]">
                   No collections found.
                 </h6>
               </div>

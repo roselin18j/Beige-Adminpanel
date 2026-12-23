@@ -231,7 +231,7 @@ function ProductIngredients() {
                 height: "34px",
                 border: "none",
                 borderRadius: "5px",
-                backgroundColor: "#0d6efd",
+                backgroundColor: "#6f533b",
                 color: "#fff",
               }}
             >

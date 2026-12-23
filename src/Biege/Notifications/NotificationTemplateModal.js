@@ -31,7 +31,7 @@ export default function NotificationTemplateModal({
   const addVariable = (v) =>
     onChange("body", `${form.body}${form.body ? "\n" : ""}${v}`);
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1f2a4a]/45 p-3">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2f2822]/45 p-3">
       <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl bg-white shadow-xl">
         <div className="flex items-center justify-between bg-[#5a432f] px-5 py-4 text-white">
           <div>
@@ -160,7 +160,7 @@ export default function NotificationTemplateModal({
             <div>
               <div className="mb-1.5 flex items-center justify-between">
                 <label className={labelCls}>Message Body *</label>
-                <span className="text-[10px] text-[#7f8ba5]">
+                <span className="text-[10px] text-[#75695f]">
                   Use dynamic variables
                 </span>
               </div>
@@ -181,7 +181,7 @@ export default function NotificationTemplateModal({
                       key={v}
                       type="button"
                       onClick={() => addVariable(v)}
-                      className="rounded border border-[#e9ebf3] bg-[#f5f6fb] px-2 py-1 text-[10px] text-[#5a432f] hover:bg-[#f0e5d3]"
+                      className="rounded border border-[#ebe3d9] bg-[#faf7f3] px-2 py-1 text-[10px] text-[#5a432f] hover:bg-[#f0e5d3]"
                     >
                       {v}
                     </button>
@@ -189,7 +189,7 @@ export default function NotificationTemplateModal({
                 </div>
               </div>
             </div>
-            <div className="rounded-md border border-[#e9ebf3] bg-[#faf8f5] p-3">
+            <div className="rounded-md border border-[#ebe3d9] bg-[#faf8f5] p-3">
               <div className="mb-2 flex items-center gap-2">
                 <Eye size={14} className="text-[#6f533b]" />
                 <span className="text-[11px] font-semibold text-[#5a432f]">
@@ -201,12 +201,12 @@ export default function NotificationTemplateModal({
                   Subject: {form.subject || "No subject"}
                 </p>
               )}
-              <p className="whitespace-pre-wrap break-words text-[11px] leading-relaxed text-[#7f8ba5]">
+              <p className="whitespace-pre-wrap break-words text-[11px] leading-relaxed text-[#75695f]">
                 {form.body || "Your message preview will appear here."}
               </p>
             </div>
           </div>
-          <div className="flex justify-end gap-2 border-t border-[#e9ebf3] bg-white px-5 py-4">
+          <div className="flex justify-end gap-2 border-t border-[#ebe3d9] bg-white px-5 py-4">
             <button type="button" onClick={onClose} className={secondaryBtn}>
               Cancel
             </button>

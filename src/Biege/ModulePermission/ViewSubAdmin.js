@@ -24,9 +24,9 @@ const ROLE_LABELS = {
 const theme = {
   headBg: "#f0e5d3",
   headText: "#6f533b",
-  navy: "#1f2a4a",
-  muted: "#7f8ba5",
-  border: "#e9ebf3",
+  navy: "#2f2822",
+  muted: "#75695f",
+  border: "#ebe3d9",
 };
 
 function ViewSubAdmin() {
@@ -131,7 +131,7 @@ function ViewSubAdmin() {
         width: "75px",
         sortable: false,
         cell: (row, index) => (
-          <span className="font-semibold text-[#7f8ba5]">{index + 1}</span>
+          <span className="font-semibold text-[#75695f]">{index + 1}</span>
         ),
       },
       {
@@ -141,11 +141,11 @@ function ViewSubAdmin() {
         minWidth: "190px",
         cell: (row) => (
           <div className="flex items-center gap-3 py-2">
-            <div className="flex h-[38px] w-[38px] min-w-[38px] items-center justify-center rounded-full bg-[#f0e5d3] text-sm font-bold text-[#8c2f3f]">
+            <div className="flex h-[38px] w-[38px] min-w-[38px] items-center justify-center rounded-full bg-[#f0e5d3] text-sm font-bold text-[#5a432f]">
               {(row.name || "S").trim().charAt(0).toUpperCase()}
             </div>
 
-            <span className="break-words font-bold text-[#1f2a4a]">
+            <span className="break-words font-bold text-[#2f2822]">
               {row.name || "Unnamed"}
             </span>
           </div>
@@ -158,7 +158,7 @@ function ViewSubAdmin() {
         minWidth: "250px",
         wrap: true,
         cell: (row) => (
-          <span className="break-words text-[#1f2a4a]">
+          <span className="break-words text-[#2f2822]">
             {row.email || "N/A"}
           </span>
         ),
@@ -189,9 +189,9 @@ function ViewSubAdmin() {
         name: "ROLE",
         minWidth: "150px",
         cell: (row) => (
-          <span className="text-[13px] text-[#1f2a4a]">
+          <span className="text-[13px] text-[#2f2822]">
             {ROLE_LABELS[row.roleName] || "Custom"}
-            {row.roleName && row.roleCustomised ? <span className="block text-[11px] text-[#7f8ba5]">adjusted</span> : null}
+            {row.roleName && row.roleCustomised ? <span className="block text-[11px] text-[#75695f]">adjusted</span> : null}
           </span>
         ),
       },
@@ -280,7 +280,7 @@ function ViewSubAdmin() {
           color: theme.navy,
         },
         highlightOnHoverStyle: {
-          backgroundColor: "#fdf6f7",
+          backgroundColor: "#faf6f0",
           transitionDuration: "0.15s",
           outline: "none",
         },
@@ -305,13 +305,13 @@ function ViewSubAdmin() {
   );
 
   return (
-    <div className="min-h-full w-full bg-[#f5f6fb] p-7">
+    <div className="min-h-full w-full bg-[#faf7f3] p-7">
       {/* PAGE HEADER */}
       <div className="mb-[26px] flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="mb-1.5 text-[28px] font-bold text-[#000]">
+          <h1 className="mb-1.5 text-[28px] font-bold text-[#000]">
             Sub Admins
-          </h2>
+          </h1>
           <p className="text-sm text-[#000]">
             Manage sub-admin accounts and their access.
           </p>
@@ -320,7 +320,7 @@ function ViewSubAdmin() {
         <button
           type="button"
           onClick={() => navigate("/add-subadmin")}
-          className="inline-flex cursor-pointer items-center justify-center gap-[9px] rounded-[10px] bg-[#6f533b] px-5 py-3 text-[13px] font-semibold text-white shadow-[0_6px_14px_rgba(233,138,155,0.35)] transition hover:bg-[#5a432f]"
+          className="inline-flex cursor-pointer items-center justify-center gap-[9px] rounded-[10px] bg-[#6f533b] px-5 py-3 text-[13px] font-semibold text-white shadow-[0_6px_14px_rgba(111,83,59,0.35)] transition hover:bg-[#5a432f]"
         >
           <FontAwesomeIcon icon={faPlus} />
           Add Sub Admin
@@ -328,24 +328,24 @@ function ViewSubAdmin() {
       </div>
 
       {/* CARD */}
-      <div className="w-full overflow-hidden rounded-2xl border border-[#e9ebf3] bg-white shadow-[0_4px_18px_rgba(31,42,74,0.04)]">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#e9ebf3] px-6 py-[22px]">
+      <div className="w-full overflow-hidden rounded-2xl border border-[#ebe3d9] bg-white shadow-[0_4px_18px_rgba(60,45,32,0.04)]">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#ebe3d9] px-6 py-[22px]">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#f0e5d3] text-lg text-[#6f533b]">
               <FontAwesomeIcon icon={faUsers} />
             </div>
 
             <div>
-              <h5 className="mb-1 text-[17px] font-bold text-[#1f2a4a]">
+              <h5 className="mb-1 text-[17px] font-bold text-[#2f2822]">
                 All Sub Admins
               </h5>
-              <p className="text-xs text-[#7f8ba5]">
+              <p className="text-xs text-[#75695f]">
                 View and manage registered accounts
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 rounded-[10px] bg-[#e9ebff] px-3.5 py-2 text-xs font-semibold text-[#6b73d6]">
+          <div className="flex items-center gap-2 rounded-[10px] bg-[#f3ebe0] px-3.5 py-2 text-xs font-semibold text-[#6f533b]">
             Total Sub Admins
             <strong className="ml-1 text-[15px]">{admins.length}</strong>
           </div>
@@ -353,7 +353,7 @@ function ViewSubAdmin() {
 
         {/* SEARCH + REFRESH */}
         <div className="flex flex-wrap items-center justify-between gap-3.5 px-6 py-5">
-          <div className="flex w-full max-w-[380px] items-center gap-2.5 rounded-[10px] border border-[#e9ebf3] bg-[#f5f6fb] px-3.5 focus-within:border-[#6f533b] focus-within:ring-4 focus-within:ring-[#6f533b]/20">
+          <div className="flex w-full max-w-[380px] items-center gap-2.5 rounded-[10px] border border-[#ebe3d9] bg-[#faf7f3] px-3.5 focus-within:border-[#6f533b] focus-within:ring-4 focus-within:ring-[#6f533b]/20">
             <FontAwesomeIcon
               icon={faMagnifyingGlass}
               className="text-[13px] text-[#6f533b]"
@@ -365,7 +365,7 @@ function ViewSubAdmin() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               aria-label="Search sub-admins"
-              className="h-[42px] w-full min-w-0 border-none bg-transparent text-[13px] text-[#1f2a4a] outline-none"
+              className="h-[42px] w-full min-w-0 border-none bg-transparent text-[13px] text-[#2f2822] outline-none"
             />
           </div>
 
@@ -373,7 +373,7 @@ function ViewSubAdmin() {
             type="button"
             onClick={fetchAdmins}
             disabled={loading}
-            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-[#e9ebf3] bg-white px-4 py-[11px] text-xs font-semibold text-[#8c2f3f] transition hover:bg-[#f0e5d3] disabled:cursor-not-allowed disabled:opacity-65"
+            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-[#ebe3d9] bg-white px-4 py-[11px] text-xs font-semibold text-[#5a432f] transition hover:bg-[#f0e5d3] disabled:cursor-not-allowed disabled:opacity-65"
           >
             <FontAwesomeIcon icon={faRotate} />
             Refresh
@@ -404,13 +404,13 @@ function ViewSubAdmin() {
                   className="spinner-border text-[#6f533b]"
                   role="status"
                 />
-                <p className="mb-0 mt-3.5 text-[13px] text-[#7f8ba5]">
+                <p className="mb-0 mt-3.5 text-[13px] text-[#75695f]">
                   Loading sub-admins...
                 </p>
               </div>
             }
             noDataComponent={
-              <div className="px-5 py-[45px] text-center text-[13px] text-[#7f8ba5]">
+              <div className="px-5 py-[45px] text-center text-[13px] text-[#75695f]">
                 {search.trim()
                   ? "No matching sub-admins found."
                   : "No sub-admins found."}
@@ -422,7 +422,7 @@ function ViewSubAdmin() {
 
       {securityFor && <StaffSecurityPanel staff={securityFor} onClose={() => setSecurityFor(null)} />}
 
-      <p className="mb-0 mt-[18px] text-right text-[11px] text-[#7f8ba5]">
+      <p className="mb-0 mt-[18px] text-right text-[11px] text-[#75695f]">
         Sub Admin Management
       </p>
     </div>

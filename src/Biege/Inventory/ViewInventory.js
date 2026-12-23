@@ -27,20 +27,20 @@ const initialReceiveValues = {
 const theme = {
   headBg: "#f0e5d3",
   headText: "#6f533b",
-  navy: "#1f2a4a",
-  muted: "#7f8ba5",
-  border: "#e9ebf3",
+  navy: "#2f2822",
+  muted: "#75695f",
+  border: "#ebe3d9",
 };
 
 /* Reusable Tailwind class strings */
 const inputCls =
-  "w-full rounded-[10px] border border-[#e9ebf3] bg-[#f5f6fb] px-3.5 py-2.5 text-sm text-[#1f2a4a] outline-none transition placeholder:text-[#a9b2c7]  disabled:cursor-not-allowed disabled:bg-[#eef0f6] disabled:text-[#7f8ba5]";
-const labelCls = "mb-1.5 block text-[13px] font-semibold text-[#1f2a4a]";
+  "w-full rounded-[10px] border border-[#ebe3d9] bg-[#faf7f3] px-3.5 py-2.5 text-sm text-[#2f2822] outline-none transition placeholder:text-[#a3958a]  disabled:cursor-not-allowed disabled:bg-[#ebe3d9] disabled:text-[#75695f]";
+const labelCls = "mb-1.5 block text-[13px] font-semibold text-[#2f2822]";
 const btnBase =
   "inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[10px] px-[18px] py-[9px] text-[13px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-60";
-const btnPrimary = `${btnBase} bg-[#6f533b] text-white shadow-[0_6px_14px_rgba(233,138,155,0.3)]`;
-const btnOutline = `${btnBase} border border-[#e9ebf3] bg-white text-[#5a432f] hover:border-[#6f533b] hover:bg-[#fbeef0]`;
-const btnSoft = `${btnBase} border border-[#e8cdd1] bg-[#6f533b] text-[#fff] `;
+const btnPrimary = `${btnBase} bg-[#6f533b] text-white shadow-[0_6px_14px_rgba(111,83,59,0.3)]`;
+const btnOutline = `${btnBase} border border-[#ebe3d9] bg-white text-[#5a432f] hover:border-[#6f533b] hover:bg-[#faf6f0]`;
+const btnSoft = `${btnBase} border border-[#e0d3c5] bg-[#6f533b] text-[#fff] `;
 const actBase =
   "inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition";
 
@@ -53,7 +53,7 @@ const statusColors = {
 // STATUS BADGE
 const renderStatus = (value) => (
   <span
-    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold tracking-wide ${statusColors[value] || "bg-[#eef0f6] text-[#7f8ba5]"
+    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold tracking-wide ${statusColors[value] || "bg-[#ebe3d9] text-[#75695f]"
       }`}
   >
     <span className="h-1.5 w-1.5 rounded-full bg-current" />
@@ -112,9 +112,9 @@ const tableCustomStyles = {
 /* Small Tailwind modal shell used by the three modals below */
 function Modal({ title, onClose, disabled, size = "max-w-lg", children, footer }) {
   return (
-    <div className="fixed inset-0 z-[1050] flex items-center justify-center overflow-y-auto bg-[#1f2a4a]/45 p-4">
+    <div className="fixed inset-0 z-[1050] flex items-center justify-center overflow-y-auto bg-[#2f2822]/45 p-4">
       <div
-        className={`w-full ${size} overflow-hidden rounded-2xl bg-white shadow-[0_20px_50px_rgba(31,42,74,0.2)]`}
+        className={`w-full ${size} overflow-hidden rounded-2xl bg-white shadow-[0_20px_50px_rgba(60,45,32,0.2)]`}
       >
         <div className="flex items-center justify-between bg-[#5a432f] px-6 py-[18px]">
           <h5 className="text-lg font-bold text-[#fff]">{title}</h5>
@@ -129,7 +129,7 @@ function Modal({ title, onClose, disabled, size = "max-w-lg", children, footer }
           </button>
         </div>
         <div className="max-h-[70vh] overflow-y-auto p-6">{children}</div>
-        <div className="flex justify-end gap-2.5 border-t border-[#e9ebf3] px-6 py-4">
+        <div className="flex justify-end gap-2.5 border-t border-[#ebe3d9] px-6 py-4">
           {footer}
         </div>
       </div>
@@ -672,7 +672,7 @@ function ViewInventory() {
         width: "70px",
         center: true,
         cell: (row, index) => (
-          <span className="font-semibold text-[#7f8ba5]">
+          <span className="font-semibold text-[#75695f]">
             {(page - 1) * limit + index + 1}
           </span>
         ),
@@ -685,21 +685,21 @@ function ViewInventory() {
           <div className="flex items-center gap-3 py-2">
             {row.productId?.image ? (
               <img
-                className="h-[42px] w-[42px] rounded-[10px] border border-[#e9ebf3] object-cover"
+                className="h-[42px] w-[42px] rounded-[10px] border border-[#ebe3d9] object-cover"
                 src={row.productId.image}
                 alt={row.productId.name || "Product"}
               />
             ) : (
-              <div className="flex h-[42px] w-[42px] items-center justify-center rounded-[10px] bg-[#fbeef0] text-[#6f533b]">
+              <div className="flex h-[42px] w-[42px] items-center justify-center rounded-[10px] bg-[#faf6f0] text-[#6f533b]">
                 <i className="fa fa-image"></i>
               </div>
             )}
 
             <div>
-              <div className="font-bold text-[#1f2a4a]">
+              <div className="font-bold text-[#2f2822]">
                 {row.productId?.name || "N/A"}
               </div>
-              <div className="text-[11px] text-[#7f8ba5]">
+              <div className="text-[11px] text-[#75695f]">
                 {row.productId?.type || ""}
               </div>
             </div>
@@ -728,10 +728,10 @@ function ViewInventory() {
         selector: (row) => row.warehouseId?.name || "N/A",
         cell: (row) => (
           <div>
-            <div className="font-bold text-[#1f2a4a]">
+            <div className="font-bold text-[#2f2822]">
               {row.warehouseId?.name || "N/A"}
             </div>
-            <div className="text-[11px] text-[#7f8ba5]">
+            <div className="text-[11px] text-[#75695f]">
               {row.warehouseId?.code || ""}
             </div>
           </div>
@@ -758,7 +758,7 @@ function ViewInventory() {
         sortable: true,
         center: true,
         cell: (row) => (
-          <strong className="text-[#1f2a4a]">{row.available ?? 0}</strong>
+          <strong className="text-[#2f2822]">{row.available ?? 0}</strong>
         ),
       },
       {
@@ -782,7 +782,7 @@ function ViewInventory() {
             <button
               type="button"
               onClick={() => handleViewDetails(row._id)}
-              className={`${actBase} border border-[#e9ebf3] bg-white text-[#8c2f3f] hover:border-[#6f533b] hover:bg-[#fbeef0]`}
+              className={`${actBase} border border-[#ebe3d9] bg-white text-[#5a432f] hover:border-[#6f533b] hover:bg-[#faf6f0]`}
             >
               <i className="fa fa-eye"></i>
               View
@@ -800,7 +800,7 @@ function ViewInventory() {
             <button
               type="button"
               onClick={() => handleEditInventory(row)}
-              className={`${actBase} border border-[#e9ebff] bg-[#e9ebff] text-[#6b73d6] hover:bg-[#d9ddff]`}
+              className={`${actBase} border border-[#f3ebe0] bg-[#f3ebe0] text-[#6f533b] hover:bg-[#f3ebe0]`}
             >
               <i className="fa fa-pencil"></i>
               Edit
@@ -822,11 +822,11 @@ function ViewInventory() {
     [page, limit, handleViewDetails]
   );
 
-  const detailLabel = "text-[13px] font-bold text-[#1f2a4a]";
-  const detailValue = "mt-0.5 text-sm text-[#1f2a4a]";
+  const detailLabel = "text-[13px] font-bold text-[#2f2822]";
+  const detailValue = "mt-0.5 text-sm text-[#2f2822]";
 
   return (
-    <div className="min-h-screen bg-[#f5f6fb] px-3.5 py-[18px] text-[#1f2a4a] md:px-8 md:py-7">
+    <div className="min-h-screen bg-[#faf7f3] p-4 text-[#2f2822] md:p-7">
       {/* HEADER */}
       <div className="mb-6 flex flex-wrap items-start justify-between gap-3.5">
         <div>
@@ -857,7 +857,7 @@ function ViewInventory() {
       </div>
 
       {/* FILTERS */}
-      <div className="mb-4 rounded-2xl border border-[#e9ebf3] bg-white p-6 shadow-[0_4px_18px_rgba(31,42,74,0.04)]">
+      <div className="mb-4 rounded-2xl border border-[#ebe3d9] bg-white p-6 shadow-[0_4px_18px_rgba(60,45,32,0.04)]">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div className="w-full max-w-[400px]">
             <label className={labelCls}>Search</label>
@@ -931,11 +931,11 @@ function ViewInventory() {
           onBack={() => setShowAdjustmentLog(false)}
         />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-[#e9ebf3] bg-white shadow-[0_4px_18px_rgba(31,42,74,0.04)]">
-          <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#e9ebf3] px-6 py-[18px]">
-            <h5 className="text-lg font-bold text-[#1f2a4a]">Inventory List</h5>
+        <div className="overflow-hidden rounded-2xl border border-[#ebe3d9] bg-white shadow-[0_4px_18px_rgba(60,45,32,0.04)]">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#ebe3d9] px-6 py-[18px]">
+            <h5 className="text-lg font-bold text-[#2f2822]">Inventory List</h5>
 
-            <span className="rounded-[10px] bg-[#e9ebff] px-3.5 py-1.5 text-xs font-bold text-[#6b73d6]">
+            <span className="rounded-[10px] bg-[#f3ebe0] px-3.5 py-1.5 text-xs font-bold text-[#6f533b]">
               Total Records: {totalRecords}
             </span>
           </div>
@@ -946,10 +946,10 @@ function ViewInventory() {
             customStyles={tableCustomStyles}
             progressPending={loading}
             progressComponent={
-              <div className="p-[30px] text-[#7f8ba5]">Loading inventory...</div>
+              <div className="p-[30px] text-[#75695f]">Loading inventory...</div>
             }
             noDataComponent={
-              <div className="p-10 text-[#7f8ba5]">
+              <div className="p-10 text-[#75695f]">
                 No inventory records found
               </div>
             }
@@ -1315,7 +1315,7 @@ function ViewInventory() {
                   onChange={(e) => setEditLowStockThreshold(e.target.value)}
                   required
                 />
-                <small className="mt-1 block text-xs text-[#7f8ba5]">
+                <small className="mt-1 block text-xs text-[#75695f]">
                   Dashboard low-stock alerts use this threshold.
                 </small>
               </div>

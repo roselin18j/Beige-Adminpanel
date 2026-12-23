@@ -170,7 +170,7 @@ function ViewProductMedia() {
                 width: "220px",
                 height: "220px",
                 objectFit: "contain",
-                border: "1px solid #dee2e6",
+                border: "1px solid #ebe3d9",
                 borderRadius: "8px",
                 padding: "8px",
               }}

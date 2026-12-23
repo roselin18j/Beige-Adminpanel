@@ -115,18 +115,18 @@ const DEFAULT_SETTINGS = {
 };
 
 const btnPrimary =
-  "rounded-md bg-[#5a432f] px-[18px] py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#4e3016] disabled:cursor-not-allowed disabled:opacity-50";
+  "rounded-md bg-[#5a432f] px-[18px] py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#5a432f] disabled:cursor-not-allowed disabled:opacity-50";
 
 const btnGhost =
-  "rounded-md border border-[#e3c8cc] bg-white px-[18px] py-2.5 text-[13px] font-semibold text-[#6f533b] transition hover:border-[#e98d9d] hover:bg-[#faf2f3] disabled:cursor-not-allowed disabled:opacity-50";
+  "rounded-md border border-[#e0d3c5] bg-white px-[18px] py-2.5 text-[13px] font-semibold text-[#6f533b] transition hover:border-[#6f533b] hover:bg-[#faf6f0] disabled:cursor-not-allowed disabled:opacity-50";
 
 const fieldCore =
-  "w-full rounded-md border border-[#e3c8cc] bg-white px-3 py-2.5 text-[13px] text-[#26334a] outline-none transition focus:border-[#e98d9d] focus:ring-2 focus:ring-[#e98d9d]/20 disabled:cursor-not-allowed disabled:bg-[#f5f6fb]";
+  "w-full rounded-md border border-[#e0d3c5] bg-white px-3 py-2.5 text-[13px] text-[#2f2822] outline-none transition focus:border-[#6f533b] focus:ring-2 focus:ring-[#6f533b]/20 disabled:cursor-not-allowed disabled:bg-[#faf7f3]";
 
-const labelClass = "mb-1.5 block text-xs font-semibold text-[#4e3016]";
+const labelClass = "mb-1.5 block text-xs font-semibold text-[#5a432f]";
 
 const cardClass =
-  "rounded-[13px] border border-[#edf0f5] bg-white p-5 shadow-[0_3px_12px_rgba(30,40,70,0.035)]";
+  "rounded-[13px] border border-[#ebe3d9] bg-white p-5 shadow-[0_3px_12px_rgba(30,40,70,0.035)]";
 
 const unwrapResponse = (response) => {
   let result = response?.data;
@@ -228,7 +228,7 @@ function FormField({
       )}
 
       {helpText && (
-        <p className="mt-1.5 text-[11px] text-[#8791a5]">{helpText}</p>
+        <p className="mt-1.5 text-[11px] text-[#75695f]">{helpText}</p>
       )}
     </div>
   );
@@ -236,11 +236,11 @@ function FormField({
 
 function ToggleField({ label, description, checked, onChange }) {
   return (
-    <div className="flex items-center justify-between gap-4 rounded-lg border border-[#edf0f5] bg-[#fffdfa] p-4">
+    <div className="flex items-center justify-between gap-4 rounded-lg border border-[#ebe3d9] bg-[#fffdfa] p-4">
       <div className="min-w-0">
-        <p className="text-[13px] font-semibold text-[#26334a]">{label}</p>
+        <p className="text-[13px] font-semibold text-[#2f2822]">{label}</p>
         {description && (
-          <p className="mt-1 text-xs text-[#8791a5]">{description}</p>
+          <p className="mt-1 text-xs text-[#75695f]">{description}</p>
         )}
       </div>
 
@@ -250,7 +250,7 @@ function ToggleField({ label, description, checked, onChange }) {
         aria-checked={Boolean(checked)}
         onClick={() => onChange(!checked)}
         className={`relative h-6 w-11 min-w-11 rounded-full transition ${
-          checked ? "bg-[#6f533b]" : "bg-[#cbd1dc]"
+          checked ? "bg-[#6f533b]" : "bg-[#a3958a]"
         }`}
       >
         <span
@@ -265,14 +265,14 @@ function ToggleField({ label, description, checked, onChange }) {
 
 function SectionHeader({ icon, title, description }) {
   return (
-    <div className="mb-5 flex items-start gap-3 border-b border-[#edf0f5] pb-4">
+    <div className="mb-5 flex items-start gap-3 border-b border-[#ebe3d9] pb-4">
       <div className="flex h-10 w-10 min-w-10 items-center justify-center rounded-lg bg-[#f0e5d3] text-[#6f533b]">
         <i className={`fa ${icon}`}></i>
       </div>
 
       <div>
-        <h4 className="text-base font-bold text-[#26334a]">{title}</h4>
-        <p className="mt-1 text-xs text-[#8791a5]">{description}</p>
+        <h4 className="text-base font-bold text-[#2f2822]">{title}</h4>
+        <p className="mt-1 text-xs text-[#75695f]">{description}</p>
       </div>
     </div>
   );
@@ -280,7 +280,7 @@ function SectionHeader({ icon, title, description }) {
 
 function SaveButton({ loading, onClick }) {
   return (
-    <div className="mt-6 flex justify-end border-t border-[#edf0f5] pt-4">
+    <div className="mt-6 flex justify-end border-t border-[#ebe3d9] pt-4">
       <button
         type="button"
         onClick={onClick}
@@ -674,9 +674,9 @@ function Settings() {
 
   if (initialLoading) {
     return (
-      <div className="flex min-h-[400px] items-center justify-center bg-[#f6f7fb]">
-        <div className="text-center text-[#8791a5]">
-          <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-[3px] border-[#e3c8cc] border-t-[#6f533b]"></div>
+      <div className="flex min-h-[400px] items-center justify-center bg-[#faf7f3]">
+        <div className="text-center text-[#75695f]">
+          <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-[3px] border-[#e0d3c5] border-t-[#6f533b]"></div>
           <p className="text-sm">Loading Beige settings...</p>
         </div>
       </div>
@@ -686,12 +686,12 @@ function Settings() {
   // ================= MAIN RENDER =================
 
   return (
-    <div className="min-h-screen bg-[#f6f7fb] p-4 sm:p-7">
+    <div className="min-h-screen bg-[#faf7f3] p-4 text-[#2f2822] md:p-7">
       {/* PAGE HEADER */}
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="mb-1.5 text-[28px] font-bold text-[#000]">Settings</h3>
+          <h1 className="mb-1.5 text-[28px] font-bold text-[#000]">Settings</h1>
 
           <p className="text-sm text-[#000]">
             Manage your Beige store configuration, payments, shipping,
@@ -712,7 +712,7 @@ function Settings() {
 
       {/* SETTINGS TABS */}
 
-      <div className="mb-5 overflow-x-auto rounded-[13px] border border-[#edf0f5] bg-white p-2 shadow-[0_3px_12px_rgba(30,40,70,0.035)]">
+      <div className="mb-5 overflow-x-auto rounded-[13px] border border-[#ebe3d9] bg-white p-2 shadow-[0_3px_12px_rgba(30,40,70,0.035)]">
         <div className="flex min-w-max gap-2">
           {SETTINGS_TABS.map((tab) => (
             <button
@@ -740,11 +740,11 @@ function Settings() {
         </div>
 
         <div>
-          <h4 className="text-lg font-bold text-[#26334a]">
+          <h4 className="text-lg font-bold text-[#2f2822]">
             {activeTabConfig?.label} Settings
           </h4>
 
-          <p className="text-xs text-[#8791a5]">
+          <p className="text-xs text-[#75695f]">
             Configure and manage your {activeTabConfig?.label.toLowerCase()}{" "}
             preferences.
           </p>
@@ -782,9 +782,9 @@ function Settings() {
             </div>
 
             <div className="flex flex-col gap-2">
-              <p className="text-sm font-semibold text-[#26334a]">Store Logo</p>
+              <p className="text-sm font-semibold text-[#2f2822]">Store Logo</p>
 
-              <p className="text-xs text-[#8791a5]">
+              <p className="text-xs text-[#75695f]">
                 PNG, JPG or WEBP. Maximum file size: 2MB.
               </p>
 
@@ -928,12 +928,12 @@ function Settings() {
           </div>
 
           {(settings.tax.rates || []).length === 0 ? (
-            <div className="rounded-lg border border-dashed border-[#e3c8cc] py-12 text-center">
+            <div className="rounded-lg border border-dashed border-[#e0d3c5] py-12 text-center">
               <i className="fa fa-percent mb-3 text-3xl text-[#c7ad98]"></i>
 
-              <h4 className="font-bold text-[#26334a]">No GST Rates Found</h4>
+              <h4 className="font-bold text-[#2f2822]">No GST Rates Found</h4>
 
-              <p className="mt-1 text-xs text-[#8791a5]">
+              <p className="mt-1 text-xs text-[#75695f]">
                 Add your first HSN tax configuration.
               </p>
 
@@ -951,10 +951,10 @@ function Settings() {
               {settings.tax.rates.map((rate, index) => (
                 <div
                   key={rate._id || index}
-                  className="rounded-xl border border-[#edf0f5] bg-[#fffdfa] p-4"
+                  className="rounded-xl border border-[#ebe3d9] bg-[#fffdfa] p-4"
                 >
                   <div className="mb-4 flex items-center justify-between">
-                    <h5 className="text-sm font-bold text-[#26334a]">
+                    <h5 className="text-sm font-bold text-[#2f2822]">
                       Tax Configuration #{index + 1}
                     </h5>
 
@@ -1067,12 +1067,12 @@ function Settings() {
             </div>
 
             {(settings.shipping.zones || []).length === 0 ? (
-              <div className="rounded-lg border border-dashed border-[#e3c8cc] py-10 text-center">
+              <div className="rounded-lg border border-dashed border-[#e0d3c5] py-10 text-center">
                 <i className="fa fa-map-location-dot mb-3 text-3xl text-[#c7ad98]"></i>
 
-                <h4 className="font-bold text-[#26334a]">No Shipping Zones</h4>
+                <h4 className="font-bold text-[#2f2822]">No Shipping Zones</h4>
 
-                <p className="mt-1 text-xs text-[#8791a5]">
+                <p className="mt-1 text-xs text-[#75695f]">
                   Add pincodes and configure their delivery charges.
                 </p>
               </div>
@@ -1081,10 +1081,10 @@ function Settings() {
                 {settings.shipping.zones.map((zone, index) => (
                   <div
                     key={zone._id || index}
-                    className="rounded-xl border border-[#edf0f5] p-4"
+                    className="rounded-xl border border-[#ebe3d9] p-4"
                   >
                     <div className="mb-4 flex items-center justify-between">
-                      <h5 className="text-sm font-bold text-[#26334a]">
+                      <h5 className="text-sm font-bold text-[#2f2822]">
                         Shipping Zone #{index + 1}
                       </h5>
 
@@ -1298,8 +1298,8 @@ function Settings() {
             />
           </div>
 
-          <div className="border-t border-[#edf0f5] pt-5">
-            <h5 className="mb-3 text-sm font-bold text-[#26334a]">
+          <div className="border-t border-[#ebe3d9] pt-5">
+            <h5 className="mb-3 text-sm font-bold text-[#2f2822]">
               Enabled Payment Methods
             </h5>
 
@@ -1719,12 +1719,12 @@ function Settings() {
             />
           </div>
 
-          <div className="mt-5 rounded-lg border border-[#edf0f5] bg-[#fffdfa] p-4">
-            <h5 className="mb-2 text-sm font-bold text-[#26334a]">
+          <div className="mt-5 rounded-lg border border-[#ebe3d9] bg-[#fffdfa] p-4">
+            <h5 className="mb-2 text-sm font-bold text-[#2f2822]">
               Current Privacy Configuration
             </h5>
 
-            <div className="space-y-2 text-xs text-[#6b7485]">
+            <div className="space-y-2 text-xs text-[#75695f]">
               <p>
                 <i className="fa fa-clock mr-2 text-[#6f533b]"></i>
                 Retention: {settings.privacy.faceImageRetentionDays} days
@@ -1780,8 +1780,8 @@ function IntegrationCard({
           </div>
 
           <div>
-            <h4 className="text-sm font-bold text-[#26334a]">{title}</h4>
-            <p className="mt-1 text-xs text-[#8791a5]">{description}</p>
+            <h4 className="text-sm font-bold text-[#2f2822]">{title}</h4>
+            <p className="mt-1 text-xs text-[#75695f]">{description}</p>
           </div>
         </div>
 
@@ -1791,7 +1791,7 @@ function IntegrationCard({
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
-            className="rounded-md border border-[#e3c8cc] px-3 py-2 text-xs text-[#6f533b] hover:bg-[#fff9ef]"
+            className="rounded-md border border-[#e0d3c5] px-3 py-2 text-xs text-[#6f533b] hover:bg-[#fff9ef]"
           >
             <i className={`fa fa-chevron-${expanded ? "up" : "down"}`}></i>
           </button>
@@ -1822,7 +1822,7 @@ function IntegrationCard({
             />
           </div>
 
-          <div className="flex flex-wrap justify-end gap-2 border-t border-[#edf0f5] pt-4">
+          <div className="flex flex-wrap justify-end gap-2 border-t border-[#ebe3d9] pt-4">
             <button
               type="button"
               onClick={onTest}

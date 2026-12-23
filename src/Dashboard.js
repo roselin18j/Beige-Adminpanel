@@ -6,8 +6,8 @@ const dashboardCards = [
   {
     title: "Total Products",
     icon: "fa-box",
-    color: "#5269cb",
-    background: "#e9edff",
+    color: "#6f533b",
+    background: "#f3ebe0",
     statKey: "totalProducts",
     route: "/view-product",
   },
@@ -46,24 +46,24 @@ const dashboardCards = [
   {
     title: "Out of Stock",
     icon: "fa-ban",
-    color: "#73788b",
-    background: "#eeeeF3",
+    color: "#75695f",
+    background: "#f3ebe0",
     statKey: "outOfStockItems",
     route: "/inventory",
   },
   {
     title: "Warehouses",
     icon: "fa-building",
-    color: "#7953c7",
-    background: "#f0e9ff",
+    color: "#6f533b",
+    background: "#f3ebe0",
     statKey: "totalWarehouses",
     route: "/warehouse",
   },
   {
     title: "Sub Admins",
     icon: "fa-users",
-    color: "#3d4654",
-    background: "#e8ebef",
+    color: "#2f2822",
+    background: "#ebe3d9",
     statKey: "totalSubAdmins",
     route: "/view-subadmin",
   },
@@ -98,9 +98,9 @@ function Trend({ title, rows, format = number, dates = false }) {
   if (!rows) return null;
   const maximum = Math.max(1, ...rows.map(({ value }) => value));
   return (
-    <section className="rounded-xl border bg-white p-4">
+    <section className="rounded-2xl border border-[#ebe3d9] bg-white p-4">
       <h2 className="mb-3 text-lg font-semibold">{title}</h2>
-      {!rows.length && <p className="text-sm text-slate-500">No activity in this period.</p>}
+      {!rows.length && <p className="text-sm text-[#75695f]">No activity in this period.</p>}
       <ul className="max-h-72 space-y-3 overflow-y-auto">
         {rows.map(({ label, value }) => (
           <li key={label} className="text-sm">
@@ -157,13 +157,13 @@ export default function Dashboard() {
   const visibleActions = actions.filter(([key]) => typeof actionCounts[key] === "number");
 
   return (
-    <section className="min-h-screen bg-[#f5f5f5] p-4 sm:p-7">
+    <section className="min-h-screen bg-[#faf7f3] p-4 text-[#2f2822] md:p-7">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-3xl font-bold text-[#26334a]">Dashboard</h1>
+        <h1 className="font-bold text-[#2f2822]">Dashboard</h1>
         <form className="flex flex-wrap items-end gap-3"
           onSubmit={(event) => { event.preventDefault(); setRange({ period, from, to }); }}>
           <label className="text-sm">Period
-            <select className="ml-2 rounded border bg-white p-2" value={period} onChange={(event) => choosePeriod(event.target.value)}>
+            <select className="ml-2 rounded-[10px] border border-[#ddd1c3] bg-white p-2" value={period} onChange={(event) => choosePeriod(event.target.value)}>
               <option value="1">Today</option>
               <option value="7">Last 7 days</option>
               <option value="30">Last 30 days</option>
@@ -173,10 +173,10 @@ export default function Dashboard() {
           {period === "custom" && (
             <>
               <label className="text-sm">From
-                <input aria-label="From date" className="ml-2 rounded border p-2" type="date" required value={from} max={to || undefined} onChange={(event) => setFrom(event.target.value)} />
+                <input aria-label="From date" className="ml-2 rounded-[10px] border border-[#ddd1c3] p-2" type="date" required value={from} max={to || undefined} onChange={(event) => setFrom(event.target.value)} />
               </label>
               <label className="text-sm">To
-                <input aria-label="To date" className="ml-2 rounded border p-2" type="date" required value={to} min={from || undefined} onChange={(event) => setTo(event.target.value)} />
+                <input aria-label="To date" className="ml-2 rounded-[10px] border border-[#ddd1c3] p-2" type="date" required value={to} min={from || undefined} onChange={(event) => setTo(event.target.value)} />
               </label>
               <button type="submit" className="rounded bg-[#6f533b] px-3 py-2 text-sm text-white">Apply</button>
             </>
@@ -189,25 +189,25 @@ export default function Dashboard() {
         <>
           {visibleKPIs.length > 0 && (
             <section className="mb-5" aria-label="Period totals">
-              <p className="mb-2 text-sm text-slate-600">
+              <p className="mb-2 text-sm text-[#75695f]">
                 {dateLabel(dashboard.range.from)} – {dateLabel(dashboard.range.to)} IST
               </p>
-              <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <dl className="m-0 grid gap-3 grid-cols-2 xl:grid-cols-4">
                 {visibleKPIs.map(([key, label, format]) => (
-                  <div key={key} className="rounded-xl border bg-white p-4">
-                    <dt className="text-sm text-slate-600">{label}</dt>
-                    <dd className="mt-2 text-2xl font-semibold">{format.format(stats[key])}</dd>
+                  <div key={key} className="rounded-2xl border border-[#ebe3d9] bg-white p-4">
+                    <dt className="text-sm text-[#75695f]">{label}</dt>
+                    <dd className="mb-0 mt-1.5 text-[26px] font-semibold">{format.format(stats[key])}</dd>
                   </div>
                 ))}
               </dl>
             </section>
           )}
           {visibleActions.length > 0 && (
-            <section className="mb-5 rounded-xl border bg-white p-4">
+            <section className="mb-5 rounded-2xl border border-[#ebe3d9] bg-white p-4">
               <h2 className="mb-3 text-lg font-semibold">Needs attention</h2>
-              <ul className="space-y-2 text-sm">
+              <ul className="m-0 grid gap-x-10 gap-y-1 text-[15px] md:grid-cols-2 xl:grid-cols-3">
                 {visibleActions.map(([key, label, to]) => (
-                  <li key={key} className="flex items-center justify-between">
+                  <li key={key} className="flex min-h-10 items-center justify-between border-b border-[#f1ebe3]">
                     {to ? <Link to={to} className="text-[#6f533b] underline">{label}</Link> : <span>{label}</span>}
                     <strong>{number.format(actionCounts[key])}</strong>
                   </li>
@@ -224,9 +224,9 @@ export default function Dashboard() {
           {visibleCards.length > 0 && (
             <section>
               <h2 className="mb-3 text-lg font-semibold">Catalog and operations</h2>
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid gap-3 grid-cols-2 xl:grid-cols-4">
                 {visibleCards.map((card) => (
-                  <Link key={card.statKey} to={card.route} className="flex items-center justify-between rounded-xl border bg-white p-4 text-[#26334a] no-underline hover:border-[#6f533b]">
+                  <Link key={card.statKey} to={card.route} className="flex items-center justify-between rounded-2xl border border-[#ebe3d9] bg-white p-4 text-[#2f2822] no-underline hover:border-[#6f533b]">
                     <div>
                       <span className="text-sm">{card.title}</span>
                       <strong className="block text-2xl">{number.format(stats[card.statKey])}</strong>

@@ -186,9 +186,9 @@ const getStatusColor = (status) => {
 
   const colors = {
     PENDING: "bg-yellow-100 text-yellow-800",
-    CONFIRMED: "bg-blue-100 text-blue-800",
-    PROCESSING: "bg-indigo-100 text-indigo-800",
-    PACKED: "bg-purple-100 text-purple-800",
+    CONFIRMED: "bg-[#f3ebe0] text-[#5a432f]",
+    PROCESSING: "bg-[#f3ebe0] text-[#5a432f]",
+    PACKED: "bg-[#f3ebe0] text-[#5a432f]",
     SHIPPED: "bg-cyan-100 text-cyan-800",
     OUT_FOR_DELIVERY: "bg-teal-100 text-teal-800",
     RTO: "bg-orange-100 text-orange-800",
@@ -197,7 +197,7 @@ const getStatusColor = (status) => {
     PAID: "bg-green-100 text-green-800",
     SUCCESS: "bg-green-100 text-green-800",
     FAILED: "bg-red-100 text-red-800",
-    REFUNDED: "bg-purple-100 text-purple-800",
+    REFUNDED: "bg-[#f3ebe0] text-[#5a432f]",
   };
 
   return colors[value] || "bg-gray-100 text-gray-700";
@@ -253,7 +253,7 @@ const DetailRow = ({ label, value }) => (
 const SectionCard = ({ title, children, action }) => (
   <div className="rounded-xl border border-[#e9e1d6] bg-white p-4 shadow-sm sm:p-5">
     <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#eee7dd] pb-3">
-      <h3 className="font-semibold text-[#514536]">{title}</h3>
+      <h3 className="font-semibold text-[#6f533b]">{title}</h3>
       {action}
     </div>
     {children}
@@ -262,7 +262,7 @@ const SectionCard = ({ title, children, action }) => (
 
 const AddressBlock = ({ title, address }) => (
   <div className="rounded-lg border border-[#eee7dd] bg-[#fdfbf8] p-4">
-    <h4 className="mb-3 text-sm font-semibold text-[#514536]">{title}</h4>
+    <h4 className="mb-3 text-sm font-semibold text-[#6f533b]">{title}</h4>
 
     <p className="text-sm font-semibold text-gray-800">
       {address?.name || "-"}
@@ -736,7 +736,7 @@ const OrdersList = () => {
         minWidth: "150px",
         cell: (row) => (
           <div>
-            <p className="font-semibold text-[#514536]">
+            <p className="font-semibold text-[#6f533b]">
               {getOrderId(row)}
             </p>
             <p className="text-xs text-gray-400">
@@ -808,7 +808,7 @@ const OrdersList = () => {
           <button
             type="button"
             onClick={() => selectOrder(row._id)}
-            className="flex items-center gap-2 rounded-lg bg-[#514536] px-3 py-2 text-xs font-medium text-white transition hover:bg-[#77664f]"
+            className="flex items-center gap-2 rounded-lg bg-[#6f533b] px-3 py-2 text-xs font-medium text-white transition hover:bg-[#77664f]"
           >
             <FaEye />
             View
@@ -898,7 +898,7 @@ const OrdersList = () => {
       title: "Processing",
       value: summary.processing ?? 0,
       icon: <FaTruck />,
-      color: "bg-blue-100",
+      color: "bg-[#f3ebe0]",
     },
     {
       title: "Delivered",
@@ -920,20 +920,20 @@ const OrdersList = () => {
 
   if (selectedOrder && selectedOrder._id === orderId) {
     return (
-      <div className="min-h-screen bg-[#faf8f4] p-3 sm:p-5">
+      <div className="min-h-screen bg-[#faf7f3] p-4 text-[#2f2822] md:p-7">
         <div className="mx-auto max-w-7xl">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
               <button
                 type="button"
                 onClick={() => { selectOrder(null); setSelectedOrder(null); }}
-                className="mb-3 flex items-center gap-2 text-sm font-medium text-[#77664f] hover:text-[#514536]"
+                className="mb-3 flex items-center gap-2 text-sm font-medium text-[#77664f] hover:text-[#6f533b]"
               >
                 <FaArrowLeft />
                 Back to Orders
               </button>
 
-              <h2 className="text-xl font-bold text-[#514536] sm:text-2xl">
+              <h2 className="text-xl font-bold text-[#6f533b] sm:text-2xl">
                 Order Details
               </h2>
 
@@ -948,7 +948,7 @@ const OrdersList = () => {
               <button
                 type="button"
                 onClick={() => fetchOrderDetails(selectedOrder._id)}
-                className="flex items-center gap-2 rounded-lg border border-[#d9cdbc] bg-white px-3 py-2 text-sm text-[#514536] hover:bg-[#f5f0e8]"
+                className="flex items-center gap-2 rounded-lg border border-[#d9cdbc] bg-white px-3 py-2 text-sm text-[#6f533b] hover:bg-[#f5f0e8]"
               >
                 <FaSync />
                 Refresh
@@ -975,7 +975,7 @@ const OrdersList = () => {
                       type="button"
                       disabled={actionLoading}
                       onClick={handleConfirmOrder}
-                      className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+                      className="rounded-lg bg-[#6f533b] px-4 py-2 text-sm text-white hover:bg-[#5a432f] disabled:opacity-50"
                     >
                       {selectedOrder.stockStatus === "REVIEW" ? "Allocate Stock" : "Confirm Order"}
                     </button>
@@ -988,7 +988,7 @@ const OrdersList = () => {
                       type="button"
                       disabled={actionLoading}
                       onClick={handlePackOrder}
-                      className="rounded-lg bg-purple-600 px-4 py-2 text-sm text-white hover:bg-purple-700 disabled:opacity-50"
+                      className="rounded-lg bg-[#6f533b] px-4 py-2 text-sm text-white hover:bg-[#5a432f] disabled:opacity-50"
                     >
                       Mark as Packed
                     </button>
@@ -1019,7 +1019,7 @@ const OrdersList = () => {
                   {!["CANCELLED", "RTO"].includes(getStatus(selectedOrder)) && (
                     <button type="button" disabled={actionLoading}
                       onClick={() => performOrderSubAction("resend-confirmation", "Order confirmation sent again.")}
-                      className="rounded-lg border border-[#d9cdbc] bg-white px-4 py-2 text-sm text-[#514536] hover:bg-[#f5f0e8] disabled:opacity-50">
+                      className="rounded-lg border border-[#d9cdbc] bg-white px-4 py-2 text-sm text-[#6f533b] hover:bg-[#f5f0e8] disabled:opacity-50">
                       Resend Confirmation
                     </button>
                   )}
@@ -1066,7 +1066,7 @@ const OrdersList = () => {
                   <button
                     type="button"
                     onClick={() => openOrderDocument("invoice")}
-                    className="flex items-center gap-2 rounded-lg border border-[#d9cdbc] bg-white px-4 py-2 text-sm text-[#514536] hover:bg-[#f5f0e8]"
+                    className="flex items-center gap-2 rounded-lg border border-[#d9cdbc] bg-white px-4 py-2 text-sm text-[#6f533b] hover:bg-[#f5f0e8]"
                   >
                     <FaFileInvoice />
                     Invoice
@@ -1075,7 +1075,7 @@ const OrdersList = () => {
                   <button
                     type="button"
                     onClick={() => openOrderDocument("packing-slip")}
-                    className="flex items-center gap-2 rounded-lg border border-[#d9cdbc] bg-white px-4 py-2 text-sm text-[#514536] hover:bg-[#f5f0e8]"
+                    className="flex items-center gap-2 rounded-lg border border-[#d9cdbc] bg-white px-4 py-2 text-sm text-[#6f533b] hover:bg-[#f5f0e8]"
                   >
                     <FaDownload />
                     Packing Slip
@@ -1160,7 +1160,7 @@ const OrdersList = () => {
                       <button
                         type="submit"
                         disabled={actionLoading}
-                        className="rounded-lg bg-[#514536] px-4 py-2 text-sm text-white hover:bg-[#77664f] disabled:opacity-50"
+                        className="rounded-lg bg-[#6f533b] px-4 py-2 text-sm text-white hover:bg-[#77664f] disabled:opacity-50"
                       >
                         {shipmentMode === "shiprocket" ? "Request AWB" : "Save Shipment"}
                       </button>
@@ -1413,10 +1413,10 @@ const OrdersList = () => {
                     value={formatCurrency(shippingCharge)}
                   />
                   <div className="mt-3 flex items-center justify-between rounded-lg bg-[#f5f0e8] px-4 py-4">
-                    <span className="font-semibold text-[#514536]">
+                    <span className="font-semibold text-[#6f533b]">
                       Order Total
                     </span>
-                    <span className="text-lg font-bold text-[#514536]">
+                    <span className="text-lg font-bold text-[#6f533b]">
                       {formatCurrency(orderTotal)}
                     </span>
                   </div>
@@ -1470,7 +1470,7 @@ const OrdersList = () => {
                         }
                         target="_blank"
                         rel="noreferrer"
-                        className="text-sm font-medium text-blue-600 hover:underline"
+                        className="text-sm font-medium text-[#5a432f] hover:underline"
                       >
                         Track Shipment
                       </a>
@@ -1537,7 +1537,7 @@ const OrdersList = () => {
                     <button
                       type="submit"
                       disabled={actionLoading}
-                      className="mt-2 flex items-center gap-2 rounded-lg bg-[#514536] px-4 py-2 text-sm text-white hover:bg-[#77664f] disabled:opacity-50"
+                      className="mt-2 flex items-center gap-2 rounded-lg bg-[#6f533b] px-4 py-2 text-sm text-white hover:bg-[#77664f] disabled:opacity-50"
                     >
                       <FaStickyNote />
                       Add Note
@@ -1584,12 +1584,12 @@ const OrdersList = () => {
   // --------------------------------------------------
 
   return (
-    <div className="min-h-screen bg-[#faf8f4] p-3 sm:p-5">
+    <div className="min-h-screen bg-[#faf7f3] p-4 text-[#2f2822] md:p-7">
       <div className="mx-auto max-w-7xl">
         {/* PAGE HEADER */}
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-xl font-bold text-[#514536] sm:text-2xl">
+            <h2 className="text-xl font-bold text-[#6f533b] sm:text-2xl">
               Orders Management
             </h2>
             <p className="mt-1 text-sm text-gray-500">
@@ -1602,7 +1602,7 @@ const OrdersList = () => {
               type="button"
               onClick={fetchOrders}
               disabled={loading}
-              className="flex items-center gap-2 rounded-lg border border-[#d9cdbc] bg-white px-4 py-2 text-sm text-[#514536] hover:bg-[#f5f0e8] disabled:opacity-50"
+              className="flex items-center gap-2 rounded-lg border border-[#d9cdbc] bg-white px-4 py-2 text-sm text-[#6f533b] hover:bg-[#f5f0e8] disabled:opacity-50"
             >
               <FaSync />
               Refresh
@@ -1611,7 +1611,7 @@ const OrdersList = () => {
             <button
               type="button"
               onClick={exportCSV}
-              className="flex items-center gap-2 rounded-lg bg-[#514536] px-4 py-2 text-sm text-white hover:bg-[#77664f]"
+              className="flex items-center gap-2 rounded-lg bg-[#6f533b] px-4 py-2 text-sm text-white hover:bg-[#77664f]"
             >
               <FaDownload />
               Export CSV
@@ -1629,7 +1629,7 @@ const OrdersList = () => {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-gray-500">{card.title}</p>
-                  <h3 className="mt-2 text-2xl font-bold text-[#514536]">
+                  <h3 className="mt-2 text-2xl font-bold text-[#6f533b]">
                     {card.value}
                   </h3>
                 </div>
@@ -1648,7 +1648,7 @@ const OrdersList = () => {
         <div className="mb-5 rounded-xl border border-[#e9e1d6] bg-white p-4 shadow-sm">
           <div className="mb-4 flex items-center gap-2">
             <FaFilter className="text-[#77664f]" />
-            <h3 className="font-semibold text-[#514536]">
+            <h3 className="font-semibold text-[#6f533b]">
               Search & Filters
             </h3>
           </div>
@@ -1778,7 +1778,7 @@ const OrdersList = () => {
                   setEndDate("");
                   setPage(1);
                 }}
-                className="w-full rounded-lg border border-[#d9cdbc] px-4 py-2 text-sm text-[#514536] hover:bg-[#f5f0e8]"
+                className="w-full rounded-lg border border-[#d9cdbc] px-4 py-2 text-sm text-[#6f533b] hover:bg-[#f5f0e8]"
               >
                 Clear Filters
               </button>
@@ -1788,7 +1788,7 @@ const OrdersList = () => {
 
         <div className="overflow-hidden rounded-xl border border-[#e9e1d6] bg-white shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#eee7dd] px-4 py-4">
-            <h3 className="font-semibold text-[#514536]">
+            <h3 className="font-semibold text-[#6f533b]">
               All Orders
             </h3>
 
@@ -1866,7 +1866,7 @@ const OrdersList = () => {
               },
               cells: {
                 style: {
-                  color: "#514536",
+                  color: "#6f533b",
                   fontSize: "13px",
                 },
               },
@@ -1874,7 +1874,7 @@ const OrdersList = () => {
                 style: {
                   borderTop: "1px solid #e9e1d6",
                   backgroundColor: "#ffffff",
-                  color: "#514536",
+                  color: "#6f533b",
                 },
               },
             }}

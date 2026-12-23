@@ -1,9 +1,8 @@
 
+import SignBrand from "./SignBrand";
 import React, { useEffect, useState } from "react";
 import "../Assets/css/sign.css";
-import frame2 from "../Assets/images/mobile-login.png";
 import { BsFillEyeFill, BsFillEyeSlashFill } from "react-icons/bs";
-import Profile from "../Assets/images/profile.png";
 import { Link, useNavigate } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -146,11 +145,7 @@ function Login() {
 
                   <div className="col-lg-6 animi">
                     <div className="custom-sign-right">
-                      <img
-                        src={frame2}
-                        className="animated-image"
-                        alt="Animated Image"
-                      />
+                      <SignBrand />
                     </div>
                   </div>
 
@@ -158,13 +153,9 @@ function Login() {
                     <div className="custom-inside-sign">
 
                       <div className="text-center">
-                        <img
-                          style={{ width: "50px" }}
-                          src={Profile}
-                          alt="Profile"
-                        />
+                        <span className="admin-brand">Beige</span>
 
-                        <p className="fw-bold">Login</p>
+                        <p className="fw-bold">Sign in</p>
                       </div>
 
                       {recoveryCodes ? (
@@ -223,7 +214,7 @@ function Login() {
                             className="form-control custom-input"
                             id="exampleInputEmail1"
                             aria-describedby="emailHelp"
-                            placeholder="Example@email.com"
+                            placeholder="you@example.com"
                             value={email}
                             onChange={(e) => {
                               setEmail(e.target.value);
@@ -316,7 +307,7 @@ function Login() {
                         {/* Footer */}
                         <div className="text-center">
                           <p>
-                            © {sitename} {siteyear || year} ALL RIGHTS RESERVED
+                            © {siteyear || year} {sitename || "Beige"}. All rights reserved.
                           </p>
                         </div>
 

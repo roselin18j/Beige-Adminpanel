@@ -92,7 +92,7 @@ const getActionColor = (action) => {
       return "bg-green-100 text-green-700";
 
     case "UPDATE":
-      return "bg-blue-100 text-blue-700";
+      return "bg-[#f3ebe0] text-[#5a432f]";
 
     case "DELETE":
       return "bg-red-100 text-red-700";
@@ -101,7 +101,7 @@ const getActionColor = (action) => {
       return "bg-orange-100 text-orange-700";
 
     case "EXPORT":
-      return "bg-purple-100 text-purple-700";
+      return "bg-[#f3ebe0] text-[#5a432f]";
 
     case "SETTING_CHANGE":
     case "RULE_CHANGE":
@@ -130,7 +130,7 @@ const customStyles = {
   headRow: {
     style: {
       backgroundColor: "#f0e5d3",
-      borderBottom: "1px solid #e9ebf3",
+      borderBottom: "1px solid #ebe3d9",
       minHeight: "52px",
     },
   },
@@ -149,7 +149,7 @@ const customStyles = {
     style: {
       minHeight: "62px",
       fontSize: "13px",
-      color: "#1f2a4a",
+      color: "#2f2822",
       borderBottom: "1px solid #f0f0f0",
       "&:hover": {
         backgroundColor: "#fff9ef",
@@ -166,7 +166,7 @@ const customStyles = {
 
   pagination: {
     style: {
-      borderTop: "1px solid #e9ebf3",
+      borderTop: "1px solid #ebe3d9",
       color: "#5a432f",
       minHeight: "56px",
     },
@@ -394,7 +394,7 @@ const AuditLog = () => {
         sortable: true,
         cell: (row) => (
           <div className="flex flex-col gap-1">
-            <span className="font-medium text-[#1f2a4a]">
+            <span className="font-medium text-[#2f2822]">
               {formatDate(row.createdAt)}
             </span>
           </div>
@@ -411,14 +411,14 @@ const AuditLog = () => {
             </div>
 
             <div className="flex flex-col">
-              <span className="font-semibold text-[#1f2a4a]">
+              <span className="font-semibold text-[#2f2822]">
                 {row.adminName ||
                   row.userName ||
                   row.admin?.name ||
                   "Unknown User"}
               </span>
 
-              <span className="text-xs text-[#7f8ba5]">
+              <span className="text-xs text-[#75695f]">
                 {row.adminEmail ||
                   row.userEmail ||
                   row.admin?.email ||
@@ -435,7 +435,7 @@ const AuditLog = () => {
         selector: (row) => row.module,
         sortable: true,
         cell: (row) => (
-          <span className="px-3 py-1 rounded-full bg-[#f5f6fb] text-[#5a432f] text-xs font-semibold">
+          <span className="px-3 py-1 rounded-full bg-[#faf7f3] text-[#5a432f] text-xs font-semibold">
             {row.module || "-"}
           </span>
         ),
@@ -476,7 +476,7 @@ const AuditLog = () => {
         minWidth: "140px",
         selector: (row) => row.ipAddress,
         cell: (row) => (
-          <span className="text-[#7f8ba5] text-xs">
+          <span className="text-[#75695f] text-xs">
             {row.ipAddress || "-"}
           </span>
         ),
@@ -515,7 +515,7 @@ const AuditLog = () => {
   // ================= UI =================
 
   return (
-    <div className="w-full p-4 md:p-6 bg-[#f8f8fb] min-h-screen">
+    <div className="min-h-screen bg-[#faf7f3] p-4 text-[#2f2822] md:p-7">
 
       {/* ================= HEADER ================= */}
 
@@ -532,7 +532,7 @@ const AuditLog = () => {
                 Audit Log
               </h2>
 
-              <p className="text-sm text-[#7f8ba5]">
+              <p className="text-sm text-[#75695f]">
                 Monitor and track all admin activities
               </p>
             </div>
@@ -561,14 +561,14 @@ const AuditLog = () => {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
 
-        <div className="bg-white rounded-xl border border-[#e9ebf3] p-5 shadow-sm">
+        <div className="bg-white rounded-xl border border-[#ebe3d9] p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-[#7f8ba5]">
+              <p className="text-sm text-[#75695f]">
                 Total Activities
               </p>
 
-              <h3 className="text-2xl font-bold text-[#1f2a4a] mt-2">
+              <h3 className="text-2xl font-bold text-[#2f2822] mt-2">
                 {totalRows.toLocaleString("en-IN")}
               </h3>
             </div>
@@ -579,19 +579,19 @@ const AuditLog = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-[#e9ebf3] p-5 shadow-sm">
+        <div className="bg-white rounded-xl border border-[#ebe3d9] p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-[#7f8ba5]">
+              <p className="text-sm text-[#75695f]">
                 Today's Activities
               </p>
 
-              <h3 className="text-2xl font-bold text-[#1f2a4a] mt-2">
+              <h3 className="text-2xl font-bold text-[#2f2822] mt-2">
                 {todayCount}
               </h3>
             </div>
 
-            <div className="w-12 h-12 rounded-xl bg-[#e8f0ff] text-[#1f2a4a] flex items-center justify-center text-xl">
+            <div className="w-12 h-12 rounded-xl bg-[#f3ebe0] text-[#2f2822] flex items-center justify-center text-xl">
               <FaCalendarAlt />
             </div>
           </div>
@@ -601,7 +601,7 @@ const AuditLog = () => {
 
       {/* ================= FILTER SECTION ================= */}
 
-      <div className="bg-white rounded-xl border border-[#e9ebf3] shadow-sm p-4 md:p-5 mb-6">
+      <div className="bg-white rounded-xl border border-[#ebe3d9] shadow-sm p-4 md:p-5 mb-6">
 
         <div className="flex items-center gap-2 mb-4">
           <FaFilter className="text-[#6f533b]" />
@@ -621,7 +621,7 @@ const AuditLog = () => {
             </label>
 
             <div className="relative">
-              <FaSearch className="absolute left-3 top-3.5 text-[#7f8ba5]" />
+              <FaSearch className="absolute left-3 top-3.5 text-[#75695f]" />
 
               <input
                 type="text"
@@ -631,7 +631,7 @@ const AuditLog = () => {
                   if (e.key === "Enter") handleSearch();
                 }}
                 placeholder="Search user or description..."
-                className="w-full pl-10 pr-3 py-3 rounded-lg border border-[#e9ebf3] bg-[#f5f6fb] text-sm outline-none focus:border-[#6f533b]"
+                className="w-full pl-10 pr-3 py-3 rounded-lg border border-[#ebe3d9] bg-[#faf7f3] text-sm outline-none focus:border-[#6f533b]"
               />
             </div>
           </div>
@@ -649,7 +649,7 @@ const AuditLog = () => {
               value={filters.user}
               onChange={handleFilterChange}
               placeholder="Admin name or email"
-              className="w-full px-3 py-3 rounded-lg border border-[#e9ebf3] bg-[#f5f6fb] text-sm outline-none focus:border-[#6f533b]"
+              className="w-full px-3 py-3 rounded-lg border border-[#ebe3d9] bg-[#faf7f3] text-sm outline-none focus:border-[#6f533b]"
             />
           </div>
 
@@ -664,7 +664,7 @@ const AuditLog = () => {
               name="module"
               value={filters.module}
               onChange={handleFilterChange}
-              className="w-full px-3 py-3 rounded-lg border border-[#e9ebf3] bg-[#f5f6fb] text-sm outline-none focus:border-[#6f533b]"
+              className="w-full px-3 py-3 rounded-lg border border-[#ebe3d9] bg-[#faf7f3] text-sm outline-none focus:border-[#6f533b]"
             >
               <option value="">All Modules</option>
 
@@ -687,7 +687,7 @@ const AuditLog = () => {
               name="action"
               value={filters.action}
               onChange={handleFilterChange}
-              className="w-full px-3 py-3 rounded-lg border border-[#e9ebf3] bg-[#f5f6fb] text-sm outline-none focus:border-[#6f533b]"
+              className="w-full px-3 py-3 rounded-lg border border-[#ebe3d9] bg-[#faf7f3] text-sm outline-none focus:border-[#6f533b]"
             >
               <option value="">All Actions</option>
 
@@ -711,7 +711,7 @@ const AuditLog = () => {
               name="fromDate"
               value={filters.fromDate}
               onChange={handleFilterChange}
-              className="w-full px-3 py-3 rounded-lg border border-[#e9ebf3] bg-[#f5f6fb] text-sm outline-none focus:border-[#6f533b]"
+              className="w-full px-3 py-3 rounded-lg border border-[#ebe3d9] bg-[#faf7f3] text-sm outline-none focus:border-[#6f533b]"
             />
           </div>
 
@@ -728,7 +728,7 @@ const AuditLog = () => {
               value={filters.toDate}
               min={filters.fromDate || undefined}
               onChange={handleFilterChange}
-              className="w-full px-3 py-3 rounded-lg border border-[#e9ebf3] bg-[#f5f6fb] text-sm outline-none focus:border-[#6f533b]"
+              className="w-full px-3 py-3 rounded-lg border border-[#ebe3d9] bg-[#faf7f3] text-sm outline-none focus:border-[#6f533b]"
             />
           </div>
 
@@ -739,7 +739,7 @@ const AuditLog = () => {
           <button
             type="button"
             onClick={handleResetFilters}
-            className="px-5 py-2.5 rounded-lg border border-[#e9ebf3] text-[#5a432f] hover:bg-[#fff9ef] text-sm font-semibold transition"
+            className="px-5 py-2.5 rounded-lg border border-[#ebe3d9] text-[#5a432f] hover:bg-[#fff9ef] text-sm font-semibold transition"
           >
             Reset
           </button>
@@ -759,16 +759,16 @@ const AuditLog = () => {
 
       {/* ================= AUDIT TABLE ================= */}
 
-      <div className="bg-white rounded-xl border border-[#e9ebf3] shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-[#ebe3d9] shadow-sm overflow-hidden">
 
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 md:p-5 border-b border-[#e9ebf3]">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 md:p-5 border-b border-[#ebe3d9]">
 
           <div>
             <h3 className="text-lg font-bold text-[#5a432f]">
               Activity History
             </h3>
 
-            <p className="text-xs text-[#7f8ba5] mt-1">
+            <p className="text-xs text-[#75695f] mt-1">
               All administrative activities are recorded here.
             </p>
           </div>
@@ -802,13 +802,13 @@ const AuditLog = () => {
           persistTableHead
           noDataComponent={
             <div className="py-12 text-center">
-              <FaHistory className="mx-auto text-4xl text-[#c5c9d4] mb-3" />
+              <FaHistory className="mx-auto text-4xl text-[#a3958a] mb-3" />
 
               <p className="font-semibold text-[#5a432f]">
                 No audit records found
               </p>
 
-              <p className="text-sm text-[#7f8ba5] mt-1">
+              <p className="text-sm text-[#75695f] mt-1">
                 Activities will appear here when admin actions are recorded.
               </p>
             </div>
@@ -820,13 +820,13 @@ const AuditLog = () => {
       {/* ================= DETAILS MODAL ================= */}
 
       {showDetails && (
-        <div className="fixed inset-0 z-50 bg-[#1f2a4a]/45 flex items-center justify-center p-3 md:p-5">
+        <div className="fixed inset-0 z-50 bg-[#2f2822]/45 flex items-center justify-center p-3 md:p-5">
 
           <div className="bg-white w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl shadow-2xl">
 
             {/* Modal Header */}
 
-            <div className="sticky top-0 z-10 bg-[#f0e5d3] px-5 py-4 flex items-center justify-between border-b border-[#e9ebf3]">
+            <div className="sticky top-0 z-10 bg-[#f0e5d3] px-5 py-4 flex items-center justify-between border-b border-[#ebe3d9]">
 
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-lg bg-white text-[#6f533b] flex items-center justify-center">
@@ -838,7 +838,7 @@ const AuditLog = () => {
                     Audit Log Details
                   </h3>
 
-                  <p className="text-xs text-[#7f8ba5]">
+                  <p className="text-xs text-[#75695f]">
                     Read-only activity information
                   </p>
                 </div>
@@ -855,7 +855,7 @@ const AuditLog = () => {
             </div>
 
             {detailLoading ? (
-              <div className="py-16 text-center text-[#7f8ba5]">
+              <div className="py-16 text-center text-[#75695f]">
                 <FaSyncAlt className="animate-spin text-2xl mx-auto mb-3" />
                 Loading audit details...
               </div>
@@ -872,19 +872,19 @@ const AuditLog = () => {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
-                    <div className="bg-[#f5f6fb] rounded-lg p-3">
-                      <p className="text-xs text-[#7f8ba5] mb-1">
+                    <div className="bg-[#faf7f3] rounded-lg p-3">
+                      <p className="text-xs text-[#75695f] mb-1">
                         User
                       </p>
 
-                      <p className="font-semibold text-[#1f2a4a]">
+                      <p className="font-semibold text-[#2f2822]">
                         {selectedLog.adminName ||
                           selectedLog.userName ||
                           selectedLog.admin?.name ||
                           "Unknown User"}
                       </p>
 
-                      <p className="text-xs text-[#7f8ba5] mt-1">
+                      <p className="text-xs text-[#75695f] mt-1">
                         {selectedLog.adminEmail ||
                           selectedLog.userEmail ||
                           selectedLog.admin?.email ||
@@ -892,28 +892,28 @@ const AuditLog = () => {
                       </p>
                     </div>
 
-                    <div className="bg-[#f5f6fb] rounded-lg p-3">
-                      <p className="text-xs text-[#7f8ba5] mb-1">
+                    <div className="bg-[#faf7f3] rounded-lg p-3">
+                      <p className="text-xs text-[#75695f] mb-1">
                         Date & Time
                       </p>
 
-                      <p className="font-semibold text-[#1f2a4a]">
+                      <p className="font-semibold text-[#2f2822]">
                         {formatDate(selectedLog.createdAt)}
                       </p>
                     </div>
 
-                    <div className="bg-[#f5f6fb] rounded-lg p-3">
-                      <p className="text-xs text-[#7f8ba5] mb-1">
+                    <div className="bg-[#faf7f3] rounded-lg p-3">
+                      <p className="text-xs text-[#75695f] mb-1">
                         Module
                       </p>
 
-                      <p className="font-semibold text-[#1f2a4a]">
+                      <p className="font-semibold text-[#2f2822]">
                         {selectedLog.module || "-"}
                       </p>
                     </div>
 
-                    <div className="bg-[#f5f6fb] rounded-lg p-3">
-                      <p className="text-xs text-[#7f8ba5] mb-1">
+                    <div className="bg-[#faf7f3] rounded-lg p-3">
+                      <p className="text-xs text-[#75695f] mb-1">
                         Action
                       </p>
 
@@ -926,33 +926,33 @@ const AuditLog = () => {
                       </span>
                     </div>
 
-                    <div className="bg-[#f5f6fb] rounded-lg p-3 sm:col-span-2">
-                      <p className="text-xs text-[#7f8ba5] mb-1">
+                    <div className="bg-[#faf7f3] rounded-lg p-3 sm:col-span-2">
+                      <p className="text-xs text-[#75695f] mb-1">
                         Description
                       </p>
 
-                      <p className="font-medium text-[#1f2a4a]">
+                      <p className="font-medium text-[#2f2822]">
                         {selectedLog.description || "-"}
                       </p>
                     </div>
 
-                    <div className="bg-[#f5f6fb] rounded-lg p-3">
-                      <p className="text-xs text-[#7f8ba5] mb-1 flex items-center gap-2">
+                    <div className="bg-[#faf7f3] rounded-lg p-3">
+                      <p className="text-xs text-[#75695f] mb-1 flex items-center gap-2">
                         <FaGlobe />
                         IP Address
                       </p>
 
-                      <p className="font-semibold text-[#1f2a4a]">
+                      <p className="font-semibold text-[#2f2822]">
                         {selectedLog.ipAddress || "-"}
                       </p>
                     </div>
 
-                    <div className="bg-[#f5f6fb] rounded-lg p-3">
-                      <p className="text-xs text-[#7f8ba5] mb-1">
+                    <div className="bg-[#faf7f3] rounded-lg p-3">
+                      <p className="text-xs text-[#75695f] mb-1">
                         User Agent
                       </p>
 
-                      <p className="text-sm text-[#1f2a4a] break-all">
+                      <p className="text-sm text-[#2f2822] break-all">
                         {selectedLog.userAgent || "-"}
                       </p>
                     </div>
@@ -981,7 +981,7 @@ const AuditLog = () => {
                         </p>
                       </div>
 
-                      <pre className="p-4 text-xs text-[#1f2a4a] overflow-x-auto whitespace-pre-wrap break-words max-h-80">
+                      <pre className="p-4 text-xs text-[#2f2822] overflow-x-auto whitespace-pre-wrap break-words max-h-80">
                         {formatValue(selectedLog.before)}
                       </pre>
 
@@ -999,7 +999,7 @@ const AuditLog = () => {
                         </p>
                       </div>
 
-                      <pre className="p-4 text-xs text-[#1f2a4a] overflow-x-auto whitespace-pre-wrap break-words max-h-80">
+                      <pre className="p-4 text-xs text-[#2f2822] overflow-x-auto whitespace-pre-wrap break-words max-h-80">
                         {formatValue(selectedLog.after)}
                       </pre>
 
@@ -1011,12 +1011,12 @@ const AuditLog = () => {
                 {/* Additional Information */}
 
                 {selectedLog.targetId && (
-                  <div className="bg-[#f5f6fb] rounded-lg p-3">
-                    <p className="text-xs text-[#7f8ba5] mb-1">
+                  <div className="bg-[#faf7f3] rounded-lg p-3">
+                    <p className="text-xs text-[#75695f] mb-1">
                       Target Record ID
                     </p>
 
-                    <p className="text-sm font-medium text-[#1f2a4a] break-all">
+                    <p className="text-sm font-medium text-[#2f2822] break-all">
                       {String(selectedLog.targetId)}
                     </p>
                   </div>
@@ -1035,7 +1035,7 @@ const AuditLog = () => {
               </div>
 
             ) : (
-              <div className="p-10 text-center text-[#7f8ba5]">
+              <div className="p-10 text-center text-[#75695f]">
                 No audit details available.
               </div>
             )}

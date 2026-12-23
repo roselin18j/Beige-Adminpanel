@@ -17,28 +17,28 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 const disabledCls = "disabled:cursor-not-allowed disabled:opacity-50";
 
-const btnPrimary = `rounded-md bg-[#e98d9d] px-5 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#d97589] hover:!text-white hover:!opacity-100 ${disabledCls}`;
-const btnGhost = `rounded-md border border-[#e3c8cc] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#000] transition hover:border-[#e98d9d] hover:bg-[#f9f6f1] hover:!text-[#000] hover:!opacity-100 ${disabledCls}`;
+const btnPrimary = `rounded-md bg-[#6f533b] px-5 py-2.5 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#6f533b] hover:!text-white hover:!opacity-100 ${disabledCls}`;
+const btnGhost = `rounded-md border border-[#e0d3c5] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#000] transition hover:border-[#6f533b] hover:bg-[#f9f6f1] hover:!text-[#000] hover:!opacity-100 ${disabledCls}`;
 
 const btnActivate = `rounded-md bg-[#23965e] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1d7d4e] hover:!text-white hover:!opacity-100 ${disabledCls}`;
-const btnArchive = `rounded-md bg-[#73788b] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#5f6475] hover:!text-white hover:!opacity-100 ${disabledCls}`;
-const btnChangeCat = `rounded-md border border-[#e98d9d] bg-white px-3.5 py-2 text-xs font-semibold text-[#c25b70] transition hover:bg-[#e98d9d] hover:!text-black hover:!opacity-100 ${disabledCls}`;
-const btnExportSel = `rounded-md border border-[#23965e] bg-white px-3.5 py-2 text-xs font-semibold text-[#23965e] transition hover:bg-[#23965e] hover:!text-black hover:!opacity-100 ${disabledCls}`;
-const btnExportAll = `rounded-md border border-[#3d4654] bg-white px-3.5 py-2 text-xs font-semibold text-[#3d4654] transition hover:bg-[#3d4654] hover:!text-black hover:!opacity-100 ${disabledCls}`;
+const btnArchive = `rounded-md bg-[#75695f] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#75695f] hover:!text-white hover:!opacity-100 ${disabledCls}`;
+const btnChangeCat = `rounded-md border border-[#6f533b] bg-white px-3.5 py-2 text-xs font-semibold text-[#6f533b] transition hover:bg-[#6f533b] hover:!text-white hover:!opacity-100 ${disabledCls}`;
+const btnExportSel = `rounded-md border border-[#23965e] bg-white px-3.5 py-2 text-xs font-semibold text-[#23965e] transition hover:bg-[#23965e] hover:!text-white hover:!opacity-100 ${disabledCls}`;
+const btnExportAll = `rounded-md border border-[#2f2822] bg-white px-3.5 py-2 text-xs font-semibold text-[#2f2822] transition hover:bg-[#2f2822] hover:!text-white hover:!opacity-100 ${disabledCls}`;
 // inputs
 const fieldClass =
-  "rounded-md border border-[#e3c8cc] bg-white px-3 py-2 text-[13px] text-[#26334a] outline-none transition focus:border-[#e98d9d] focus:ring-4 focus:ring-[#e98d9d]/30 disabled:cursor-not-allowed disabled:opacity-60";
+  "rounded-md border border-[#e0d3c5] bg-white px-3 py-2 text-[13px] text-[#2f2822] outline-none transition focus:border-[#6f533b] focus:ring-4 focus:ring-[#6f533b]/30 disabled:cursor-not-allowed disabled:opacity-60";
 
 // badges
 const typeBadge = {
   SKIN_CARE: "bg-[#e1f4fb] text-[#218cac]",
-  BEAUTY: "bg-[#f0e9ff] text-[#7953c7]",
+  BEAUTY: "bg-[#f3ebe0] text-[#6f533b]",
 };
 
 const statusBadge = {
   ACTIVE: "bg-[#e3f2e8] text-[#2f6b46]",
   DRAFT: "bg-[#fff3dc] text-[#b7791f]",
-  ARCHIVED: "bg-[#eeeef3] text-[#5f6475]",
+  ARCHIVED: "bg-[#f3ebe0] text-[#75695f]",
 };
 
 function ViewProduct() {
@@ -592,7 +592,7 @@ function ViewProduct() {
         name: "S.NO",
         width: "75px",
         cell: (row, index) => (
-          <span className="font-semibold text-[#26334a]">{index + 1}</span>
+          <span className="font-semibold text-[#2f2822]">{index + 1}</span>
         ),
       },
       {
@@ -604,7 +604,7 @@ function ViewProduct() {
               <img
                 src={row.image}
                 alt={row.name || "Product"}
-                className="h-[55px] w-[55px] cursor-pointer rounded-lg border border-[#edf0f5] object-cover transition hover:scale-105"
+                className="h-[55px] w-[55px] cursor-pointer rounded-lg border border-[#ebe3d9] object-cover transition hover:scale-105"
                 onClick={() => {
                   setSelectedImage(row.image);
                   setShowImageModal(true);
@@ -614,7 +614,7 @@ function ViewProduct() {
                 }}
               />
             ) : (
-              <span className="text-xs text-[#8791a5]">No Image</span>
+              <span className="text-xs text-[#75695f]">No Image</span>
             )}
           </div>
         ),
@@ -625,7 +625,7 @@ function ViewProduct() {
         sortable: true,
         minWidth: "180px",
         cell: (row) => (
-          <span className="font-semibold text-[#26334a]">{row.name}</span>
+          <span className="font-semibold text-[#2f2822]">{row.name}</span>
         ),
       },
       {
@@ -634,7 +634,7 @@ function ViewProduct() {
         sortable: true,
         minWidth: "120px",
         cell: (row) => (
-          <span className="rounded border border-[#e3c8cc] bg-[#f9f6f1] px-2 py-0.5 font-mono text-xs text-[#000]">
+          <span className="rounded border border-[#e0d3c5] bg-[#f9f6f1] px-2 py-0.5 font-mono text-xs text-[#000]">
             {row.sku}
           </span>
         ),
@@ -653,7 +653,7 @@ function ViewProduct() {
         cell: (row) => (
           <span
             className={`rounded-full px-3 py-1.5 text-[11px] font-bold ${
-              typeBadge[row.type] || "bg-[#eeeef3] text-[#5f6475]"
+              typeBadge[row.type] || "bg-[#f3ebe0] text-[#75695f]"
             }`}
           >
             {row.type === "SKIN_CARE" ? "Skin Care" : "Beauty"}
@@ -665,7 +665,7 @@ function ViewProduct() {
         selector: (row) => row.price,
         sortable: true,
         cell: (row) => (
-          <span className="font-semibold text-[#26334a]">
+          <span className="font-semibold text-[#2f2822]">
             ₹{Number(row.price).toLocaleString("en-IN")}
           </span>
         ),
@@ -677,7 +677,7 @@ function ViewProduct() {
         cell: (row) => (
           <span
             className={
-              row.stock === 0 ? "font-semibold text-red-600" : "text-[#26334a]"
+              row.stock === 0 ? "font-semibold text-red-600" : "text-[#2f2822]"
             }
           >
             {row.stock}
@@ -691,7 +691,7 @@ function ViewProduct() {
         cell: (row) => (
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold tracking-wide ${
-              statusBadge[row.status] || "bg-[#eeeef3] text-[#26334a]"
+              statusBadge[row.status] || "bg-[#f3ebe0] text-[#2f2822]"
             }`}
           >
             <span className="h-1.5 w-1.5 rounded-full bg-current" />
@@ -710,7 +710,7 @@ function ViewProduct() {
               type="button"
               title="Edit Product"
               onClick={() => navigate(`/edit-product/${row._id}/basic`)}
-              className="flex h-[36px] w-[36px] items-center justify-center rounded-md border border-[#e98d9d] bg-white text-[#e98d9d] transition hover:bg-[#e98d9d] hover:text-white"
+              className="flex h-[36px] w-[36px] items-center justify-center rounded-md border border-[#6f533b] bg-white text-[#6f533b] transition hover:bg-[#6f533b] hover:text-white"
             >
               <FontAwesomeIcon icon={faPenToSquare} />
             </button>
@@ -754,17 +754,17 @@ function ViewProduct() {
       style: {
         minHeight: "72px",
         fontSize: "13px",
-        color: "#26334a",
-        borderBottomColor: "#edf0f5",
+        color: "#2f2822",
+        borderBottomColor: "#ebe3d9",
       },
       stripedStyle: {
-        backgroundColor: "#fdf8f9",
-        color: "#26334a",
+        backgroundColor: "#faf6f0",
+        color: "#2f2822",
       },
       highlightOnHoverStyle: {
         backgroundColor: "#f9f6f1",
-        color: "#26334a",
-        borderBottomColor: "#edf0f5",
+        color: "#2f2822",
+        borderBottomColor: "#ebe3d9",
         outline: "none",
         transition: "0.2s",
       },
@@ -778,9 +778,9 @@ function ViewProduct() {
     },
     pagination: {
       style: {
-        borderTop: "1px solid #edf0f5",
+        borderTop: "1px solid #ebe3d9",
         minHeight: "60px",
-        color: "#8791a5",
+        color: "#75695f",
       },
     },
   };
@@ -788,13 +788,13 @@ function ViewProduct() {
   const hasFilters = search || statusFilter || typeFilter || categoryFilter;
 
   return (
-    <div className="min-h-screen bg-[#f6f7fb] p-4 sm:p-7">
+    <div className="min-h-screen bg-[#faf7f3] p-4 text-[#2f2822] md:p-7">
       {/* PAGE HEADER */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="mb-1.5 text-[28px] font-bold text-[#000]">
+          <h1 className="mb-1.5 text-[28px] font-bold text-[#000]">
             Products
-          </h3>
+          </h1>
           <p className="text-sm text-[#000]">
             Manage your skincare and beauty products
           </p>
@@ -836,7 +836,7 @@ function ViewProduct() {
          <button
   type="button"
   onClick={() => navigate("/create-product")}
-  className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-[4px] border-0 bg-[#6f533b] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#5a432f] focus:outline-none focus:ring-4 focus:ring-[#6f533b]/25"
+  className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-[10px] border-0 bg-[#6f533b] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#5a432f] focus:outline-none focus:ring-4 focus:ring-[#6f533b]/25"
 >
   <i className="fa-solid fa-plus"></i>
   Add Product
@@ -845,14 +845,14 @@ function ViewProduct() {
       </div>
 
       {/* PRODUCT TABLE CARD */}
-      <div className="rounded-[13px] border border-[#edf0f5] bg-white p-4 shadow-[0_3px_12px_rgba(30,40,70,0.035)] md:p-6">
+      <div className="rounded-[13px] border border-[#ebe3d9] bg-white p-4 shadow-[0_3px_12px_rgba(30,40,70,0.035)] md:p-6">
         {/* SEARCH AND FILTERS */}
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h6 className="mb-1 text-base font-bold text-[#26334a]">
+            <h6 className="mb-1 text-base font-bold text-[#2f2822]">
               Product List
             </h6>
-            <span className="text-xs text-[#8791a5]">
+            <span className="text-xs text-[#75695f]">
               Total: {products.length} | Filtered: {filteredProducts.length}
             </span>
           </div>
@@ -903,8 +903,8 @@ function ViewProduct() {
         </div>
 
         {/* BULK ACTIONS */}
-        <div className="mb-4 flex flex-wrap items-center gap-2.5 rounded-[10px] border border-[#f1dfe2] bg-[#6f533b] p-3.5">
-          <span className="mr-1 rounded-full bg-[#e98d9d] px-3 py-1 text-xs font-bold text-white">
+        <div className="mb-4 flex flex-wrap items-center gap-2.5 rounded-[12px] border border-[#ebe3d9] bg-[#f7f1e9] p-3">
+          <span className="mr-1 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#2f2822]">
             {selectedRows.length} Selected
           </span>
 
@@ -951,7 +951,7 @@ function ViewProduct() {
             Change Category
           </button>
 
-          <span className="mx-1 hidden h-6 w-px bg-[#e3c8cc] md:block" />
+          <span className="mx-1 hidden h-6 w-px bg-[#e0d3c5] md:block" />
 
           <button
             type="button"
@@ -974,7 +974,7 @@ function ViewProduct() {
           </button>
 
           {bulkLoading && (
-            <span className="text-xs text-[#8791a5]">Updating...</span>
+            <span className="text-xs text-[#75695f]">Updating...</span>
           )}
         </div>
 
@@ -1000,8 +1000,8 @@ function ViewProduct() {
           progressPending={loading}
           progressComponent={
             <div className="py-12 text-center">
-              <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-[#e3c8cc] border-t-[#e98d9d]" />
-              <p className="mt-3 text-sm text-[#8791a5]">Loading products...</p>
+              <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-[#e0d3c5] border-t-[#6f533b]" />
+              <p className="mt-3 text-sm text-[#75695f]">Loading products...</p>
             </div>
           }
           selectableRows
@@ -1019,8 +1019,8 @@ function ViewProduct() {
           persistTableHead
           noDataComponent={
             <div className="py-12 text-center">
-              <i className="fa-solid fa-box-open mb-3 text-3xl text-[#e3c8cc]"></i>
-              <h6 className="text-base font-semibold text-[#8791a5]">
+              <i className="fa-solid fa-box-open mb-3 text-3xl text-[#e0d3c5]"></i>
+              <h6 className="text-base font-semibold text-[#75695f]">
                 {hasFilters
                   ? "No matching products found"
                   : "No products available"}
@@ -1040,8 +1040,8 @@ function ViewProduct() {
             className="w-full max-w-3xl overflow-hidden rounded-2xl bg-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between bg-[#e3c8cc] px-6 py-4">
-              <h5 className="text-lg font-bold text-[#26334a]">
+            <div className="flex items-center justify-between bg-[#e0d3c5] px-6 py-4">
+              <h5 className="text-lg font-bold text-[#2f2822]">
                 Product Image
               </h5>
 
@@ -1049,7 +1049,7 @@ function ViewProduct() {
                 type="button"
                 aria-label="Close"
                 onClick={() => setShowImageModal(false)}
-                className="h-8 w-8 rounded-full bg-white text-sm text-[#000] transition hover:bg-[#e98d9d] hover:text-white"
+                className="h-8 w-8 rounded-full bg-white text-sm text-[#000] transition hover:bg-[#6f533b] hover:text-white"
               >
                 ✕
               </button>
@@ -1070,8 +1070,8 @@ function ViewProduct() {
       {showImportModal && (
         <div className="fixed inset-0 z-[1000] flex items-start justify-center overflow-y-auto bg-black/60 px-4 py-10">
           <div className="w-full max-w-3xl overflow-hidden rounded-2xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between bg-[#e3c8cc] px-6 py-4">
-              <h5 className="text-lg font-bold text-[#26334a]">
+            <div className="flex items-center justify-between bg-[#e0d3c5] px-6 py-4">
+              <h5 className="text-lg font-bold text-[#2f2822]">
                 Import Products
               </h5>
 
@@ -1080,7 +1080,7 @@ function ViewProduct() {
                 aria-label="Close"
                 disabled={importLoading}
                 onClick={() => setShowImportModal(false)}
-                className="h-8 w-8 rounded-full bg-white text-sm text-[#000] transition hover:bg-[#e98d9d] hover:text-white disabled:opacity-50"
+                className="h-8 w-8 rounded-full bg-white text-sm text-[#000] transition hover:bg-[#6f533b] hover:text-white disabled:opacity-50"
               >
                 ✕
               </button>
@@ -1095,15 +1095,15 @@ function ViewProduct() {
                   </div>
 
                   <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div className="rounded-[10px] border border-[#edf0f5] p-4">
-                      <span className="text-xs text-[#8791a5]">Total rows</span>
-                      <h4 className="text-2xl font-bold text-[#26334a]">
+                    <div className="rounded-[10px] border border-[#ebe3d9] p-4">
+                      <span className="text-xs text-[#75695f]">Total rows</span>
+                      <h4 className="text-2xl font-bold text-[#2f2822]">
                         {importRows.length}
                       </h4>
                     </div>
 
-                    <div className="rounded-[10px] border border-[#edf0f5] p-4">
-                      <span className="text-xs text-[#8791a5]">
+                    <div className="rounded-[10px] border border-[#ebe3d9] p-4">
+                      <span className="text-xs text-[#75695f]">
                         Preview errors
                       </span>
                       <h4 className="text-2xl font-bold text-red-600">
@@ -1126,7 +1126,7 @@ function ViewProduct() {
                     </div>
                   )}
 
-                  <div className="overflow-x-auto rounded-[10px] border border-[#edf0f5]">
+                  <div className="overflow-x-auto rounded-[10px] border border-[#ebe3d9]">
                     <table className="w-full min-w-[560px] border-collapse text-[13px]">
                       <thead className="bg-[#f9f6f1]">
                         <tr>
@@ -1151,7 +1151,7 @@ function ViewProduct() {
 
                       <tbody>
                         {importRows.slice(0, 10).map((row, index) => (
-                          <tr key={index} className="border-t border-[#edf0f5]">
+                          <tr key={index} className="border-t border-[#ebe3d9]">
                             <td className="px-3 py-2.5">{row.name}</td>
                             <td className="px-3 py-2.5">{row.sku}</td>
                             <td className="px-3 py-2.5">
@@ -1168,12 +1168,12 @@ function ViewProduct() {
                   </div>
 
                   {importRows.length > 10 && (
-                    <span className="mt-2 block text-xs text-[#8791a5]">
+                    <span className="mt-2 block text-xs text-[#75695f]">
                       Showing first 10 rows of {importRows.length}.
                     </span>
                   )}
 
-                  <span className="mt-2 block text-xs text-[#8791a5]">
+                  <span className="mt-2 block text-xs text-[#75695f]">
                     Category must match an active category name, slug, or ID.
                     Backend will also check existing SKU duplicates.
                   </span>
@@ -1185,22 +1185,22 @@ function ViewProduct() {
                   </div>
 
                   <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                    <div className="rounded-[10px] border border-[#edf0f5] p-4">
-                      <span className="text-xs text-[#8791a5]">Total rows</span>
-                      <h4 className="text-2xl font-bold text-[#26334a]">
+                    <div className="rounded-[10px] border border-[#ebe3d9] p-4">
+                      <span className="text-xs text-[#75695f]">Total rows</span>
+                      <h4 className="text-2xl font-bold text-[#2f2822]">
                         {importResult.totalRows}
                       </h4>
                     </div>
 
-                    <div className="rounded-[10px] border border-[#edf0f5] p-4">
-                      <span className="text-xs text-[#8791a5]">Imported</span>
+                    <div className="rounded-[10px] border border-[#ebe3d9] p-4">
+                      <span className="text-xs text-[#75695f]">Imported</span>
                       <h4 className="text-2xl font-bold text-[#23965e]">
                         {importResult.importedCount}
                       </h4>
                     </div>
 
-                    <div className="rounded-[10px] border border-[#edf0f5] p-4">
-                      <span className="text-xs text-[#8791a5]">Failed</span>
+                    <div className="rounded-[10px] border border-[#ebe3d9] p-4">
+                      <span className="text-xs text-[#75695f]">Failed</span>
                       <h4 className="text-2xl font-bold text-red-600">
                         {importResult.failedCount}
                       </h4>
@@ -1224,7 +1224,7 @@ function ViewProduct() {
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#edf0f5] bg-[#f9f6f1] px-6 py-4">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#ebe3d9] bg-[#f9f6f1] px-6 py-4">
               <button
                 type="button"
                 className={btnGhost}

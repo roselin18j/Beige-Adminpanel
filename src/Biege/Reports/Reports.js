@@ -21,8 +21,8 @@ const REPORT_CONFIG = {
         key: "totalOrders",
         label: "Total Orders",
         icon: "fa-shopping-cart",
-        color: "#5269cb",
-        bg: "#e9edff",
+        color: "#6f533b",
+        bg: "#f3ebe0",
         type: "number",
       },
       {
@@ -61,8 +61,8 @@ const REPORT_CONFIG = {
         key: "bestSellerCount",
         label: "Best Sellers",
         icon: "fa-star",
-        color: "#5269cb",
-        bg: "#e9edff",
+        color: "#6f533b",
+        bg: "#f3ebe0",
         type: "number",
       },
       {
@@ -101,8 +101,8 @@ const REPORT_CONFIG = {
         key: "newCustomers",
         label: "New Customers",
         icon: "fa-user-plus",
-        color: "#5269cb",
-        bg: "#e9edff",
+        color: "#6f533b",
+        bg: "#f3ebe0",
         type: "number",
       },
       {
@@ -130,10 +130,10 @@ const REPORT_CONFIG = {
     icon: "fa-brain",
     stats: [
       { key: "totalScans", label: "Skin assessments", icon: "fa-camera", color: "#23965e", bg: "#e4f7ed", type: "number" },
-      { key: "totalLookSessions", label: "Makeup assessments", icon: "fa-palette", color: "#5269cb", bg: "#e9edff", type: "number" },
+      { key: "totalLookSessions", label: "Makeup assessments", icon: "fa-palette", color: "#6f533b", bg: "#f3ebe0", type: "number" },
       { key: "totalFeedback", label: "With feedback", icon: "fa-comment", color: "#218cac", bg: "#e1f4fb", type: "number" },
       { key: "flaggedScans", label: "Flagged", icon: "fa-flag", color: "#b7791f", bg: "#fff3d6", type: "number" },
-      { key: "scanToCart", label: "Saved assessment to bag", icon: "fa-cart-shopping", color: "#5269cb", bg: "#e9edff", type: "percentage" },
+      { key: "scanToCart", label: "Saved assessment to bag", icon: "fa-cart-shopping", color: "#6f533b", bg: "#f3ebe0", type: "percentage" },
       { key: "scanToPurchase", label: "Saved assessment to paid order", icon: "fa-receipt", color: "#23965e", bg: "#e4f7ed", type: "percentage" },
     ],
   },
@@ -155,8 +155,8 @@ const REPORT_CONFIG = {
         key: "couponOrders",
         label: "Coupon Orders",
         icon: "fa-shopping-cart",
-        color: "#5269cb",
-        bg: "#e9edff",
+        color: "#6f533b",
+        bg: "#f3ebe0",
         type: "number",
       },
       {
@@ -195,8 +195,8 @@ const REPORT_CONFIG = {
         key: "totalCGST",
         label: "Total CGST",
         icon: "fa-percent",
-        color: "#5269cb",
-        bg: "#e9edff",
+        color: "#6f533b",
+        bg: "#f3ebe0",
         type: "currency",
       },
       {
@@ -246,19 +246,19 @@ const getDefaultDates = () => {
 };
 
 const btnPrimary =
-  "rounded-md bg-[#5a432f] px-[18px] py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#4e3016] disabled:cursor-not-allowed disabled:opacity-50";
+  "rounded-md bg-[#5a432f] px-[18px] py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#5a432f] disabled:cursor-not-allowed disabled:opacity-50";
 
 const btnGhost =
-  "rounded-md border border-[#e3c8cc] bg-white px-[18px] py-2.5 text-[13px] font-semibold text-[#6f533b] transition hover:border-[#e98d9d] hover:bg-[#faf2f3] disabled:cursor-not-allowed disabled:opacity-50";
+  "rounded-md border border-[#e0d3c5] bg-white px-[18px] py-2.5 text-[13px] font-semibold text-[#6f533b] transition hover:border-[#6f533b] hover:bg-[#faf6f0] disabled:cursor-not-allowed disabled:opacity-50";
 
 const fieldCore =
-  "w-full rounded-md border border-[#e3c8cc] bg-white px-3 py-2.5 text-[13px] text-[#26334a] outline-none transition focus:border-[#e98d9d] focus:ring-[#e98d9d]/30";
+  "w-full rounded-md border border-[#e0d3c5] bg-white px-3 py-2.5 text-[13px] text-[#2f2822] outline-none transition focus:border-[#6f533b] focus:ring-[#6f533b]/30";
 
 const thClass =
   "whitespace-nowrap px-4 py-3.5 text-left text-[11px] font-bold uppercase tracking-widest text-[#6f533b]";
 
 const tdClass =
-  "border-b border-[#edf0f5] px-4 py-3.5 align-middle text-[13px] text-[#26334a]";
+  "border-b border-[#ebe3d9] px-4 py-3.5 align-middle text-[13px] text-[#2f2822]";
 
 const unwrapResponse = (response) => {
   let result = response?.data;
@@ -397,11 +397,11 @@ const exportExcel = (rows, filename) => {
 
 function StatCard({ card, value }) {
   return (
-    <div className="flex items-start justify-between rounded-[13px] border border-[#edf0f5] bg-white px-[22px] py-5 shadow-[0_3px_12px_rgba(30,40,70,0.035)]">
+    <div className="flex items-start justify-between rounded-[13px] border border-[#ebe3d9] bg-white px-[22px] py-5 shadow-[0_3px_12px_rgba(30,40,70,0.035)]">
       <div className="min-w-0">
-        <div className="mb-2 text-sm text-[#8791a5]">{card.label}</div>
+        <div className="mb-2 text-sm text-[#75695f]">{card.label}</div>
 
-        <div className="break-words text-[27px] font-bold leading-tight text-[#26334a]">
+        <div className="break-words text-[27px] font-bold leading-tight text-[#2f2822]">
           {value}
         </div>
       </div>
@@ -634,10 +634,10 @@ function Reports({ canExport = false }) {
   );
 
   return (
-    <div className="min-h-screen bg-[#f6f7fb] p-4 sm:p-7">
+    <div className="min-h-screen bg-[#faf7f3] p-4 text-[#2f2822] md:p-7">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="mb-1.5 text-[28px] font-bold text-[#000]">Reports</h3>
+          <h1 className="mb-1.5 text-[28px] font-bold text-[#000]">Reports</h1>
 
           <p className="text-sm text-[#000]">
             Analyze your Beige store performance and export business reports.
@@ -645,11 +645,11 @@ function Reports({ canExport = false }) {
         </div>
       </div>
 
-      <div className="mb-5 rounded-[13px] border border-[#edf0f5] bg-white p-5 shadow-[0_3px_12px_rgba(30,40,70,0.035)]">
+      <div className="mb-5 rounded-[13px] border border-[#ebe3d9] bg-white p-5 shadow-[0_3px_12px_rgba(30,40,70,0.035)]">
         <div className="mb-4 flex items-center gap-2">
           <i className="fa fa-calendar-alt text-[#6f533b]"></i>
 
-          <h4 className="text-sm font-bold text-[#26334a]">Filter Reports</h4>
+          <h4 className="text-sm font-bold text-[#2f2822]">Filter Reports</h4>
         </div>
 
         <div className="mb-4 flex flex-wrap gap-2">
@@ -674,7 +674,7 @@ function Reports({ canExport = false }) {
 
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex min-w-[180px] flex-col gap-1.5">
-            <label className="text-xs font-semibold text-[#4e3016]">
+            <label className="text-xs font-semibold text-[#5a432f]">
               Start Date
             </label>
 
@@ -688,7 +688,7 @@ function Reports({ canExport = false }) {
           </div>
 
           <div className="flex min-w-[180px] flex-col gap-1.5">
-            <label className="text-xs font-semibold text-[#4e3016]">
+            <label className="text-xs font-semibold text-[#5a432f]">
               End Date
             </label>
 
@@ -723,7 +723,7 @@ function Reports({ canExport = false }) {
         </div>
       </div>
 
-      <div className="mb-5 overflow-x-auto rounded-[13px] border border-[#edf0f5] bg-white p-2 shadow-[0_3px_12px_rgba(30,40,70,0.035)]">
+      <div className="mb-5 overflow-x-auto rounded-[13px] border border-[#ebe3d9] bg-white p-2 shadow-[0_3px_12px_rgba(30,40,70,0.035)]">
         <div className="flex min-w-max gap-2">
           {REPORT_TABS.map((tab) => (
             <button
@@ -751,16 +751,16 @@ function Reports({ canExport = false }) {
 
       <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h4 className="text-lg font-bold text-[#26334a]">
+          <h4 className="text-lg font-bold text-[#2f2822]">
             {activeConfig.title}
           </h4>
 
-          <p className="mt-0.5 text-xs text-[#8791a5]">
+          <p className="mt-0.5 text-xs text-[#75695f]">
             {startDate} to {endDate}
           </p>
 
           {lastUpdated && (
-            <p className="mt-1 text-[11px] text-[#8791a5]">
+            <p className="mt-1 text-[11px] text-[#75695f]">
               Last updated: {lastUpdated.toLocaleString("en-IN")}
             </p>
           )}
@@ -829,22 +829,22 @@ function Reports({ canExport = false }) {
         </button>
       </div>
 
-      <div className="overflow-hidden rounded-[13px] border border-[#edf0f5] bg-white shadow-[0_3px_12px_rgba(30,40,70,0.035)]">
+      <div className="overflow-hidden rounded-[13px] border border-[#ebe3d9] bg-white shadow-[0_3px_12px_rgba(30,40,70,0.035)]">
         {loading ? (
-          <div className="px-5 py-[60px] text-center text-[#8791a5]">
-            <div className="mx-auto mb-3 h-7 w-7 animate-spin rounded-full border-[3px] border-[#e3c8cc] border-t-[#e98d9d]"></div>
+          <div className="px-5 py-[60px] text-center text-[#75695f]">
+            <div className="mx-auto mb-3 h-7 w-7 animate-spin rounded-full border-[3px] border-[#e0d3c5] border-t-[#6f533b]"></div>
 
             <p className="text-sm">
               Loading {activeConfig.title.toLowerCase()}...
             </p>
           </div>
         ) : filteredRows.length === 0 ? (
-          <div className="px-5 py-[60px] text-center text-[#8791a5]">
-            <div className="mb-3 text-4xl text-[#e3c8cc]">
+          <div className="px-5 py-[60px] text-center text-[#75695f]">
+            <div className="mb-3 text-4xl text-[#e0d3c5]">
               <i className="fa fa-chart-bar"></i>
             </div>
 
-            <h3 className="mb-1.5 text-[22px] font-bold text-[#26334a]">
+            <h3 className="mb-1.5 text-[22px] font-bold text-[#2f2822]">
               {reportData.length
                 ? "No matching records"
                 : "No report data found"}
@@ -930,7 +930,7 @@ function Reports({ canExport = false }) {
         )}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#8791a5]">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#75695f]">
         <p>
           Showing {filteredRows.length} of {reportData.length} records
         </p>

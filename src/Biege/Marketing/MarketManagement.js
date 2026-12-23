@@ -30,16 +30,16 @@ import { makeApiRequest } from "../../AxiosServices/apiCall";
 const theme = {
     headBg: "#f0e5d3",
     headText: "#6f533b",
-    navy: "#1f2a4a",
-    muted: "#7f8ba5",
-    border: "#e9ebf3",
+    navy: "#2f2822",
+    muted: "#75695f",
+    border: "#ebe3d9",
 };
 
 const inputCls =
-    "w-full rounded-[10px] border border-[#e9ebf3] bg-[#f5f6fb] px-3.5 py-2.5 text-sm text-[#1f2a4a] outline-none transition placeholder:text-[#a9b2c7] disabled:cursor-not-allowed disabled:bg-[#eef0f6]";
+    "w-full rounded-[10px] border border-[#ebe3d9] bg-[#faf7f3] px-3.5 py-2.5 text-sm text-[#2f2822] outline-none transition placeholder:text-[#a3958a] disabled:cursor-not-allowed disabled:bg-[#ebe3d9]";
 
 const labelCls =
-    "mb-1.5 block text-[13px] font-semibold text-[#1f2a4a]";
+    "mb-1.5 block text-[13px] font-semibold text-[#2f2822]";
 
 const btnBase =
     "inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[10px] px-[18px] py-[9px] text-[13px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-60";
@@ -48,7 +48,7 @@ const btnPrimary =
     `${btnBase} bg-[#6f533b] text-white shadow-[0_6px_14px_rgba(111,83,59,0.2)]`;
 
 const btnOutline =
-    `${btnBase} border border-[#e9ebf3] bg-white text-[#5a432f] hover:border-[#6f533b] hover:bg-[#fff9ef]`;
+    `${btnBase} border border-[#ebe3d9] bg-white text-[#5a432f] hover:border-[#6f533b] hover:bg-[#fff9ef]`;
 
 const btnDanger =
     `${btnBase} bg-[#d64550] text-white`;
@@ -56,14 +56,14 @@ const btnDanger =
 const actBase =
     "inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition";
 
-const detailLabel = "text-[13px] font-bold text-[#1f2a4a]";
+const detailLabel = "text-[13px] font-bold text-[#2f2822]";
 const detailValue = "mt-1 break-words text-sm text-[#5a432f]";
 
 // ================= STATUS =================
 
 const statusColors = {
     ACTIVE: "bg-[#e1f6ea] text-[#1f9d62]",
-    INACTIVE: "bg-[#eef0f6] text-[#7f8ba5]",
+    INACTIVE: "bg-[#ebe3d9] text-[#75695f]",
     EXPIRED: "bg-[#fdeaea] text-[#d64550]",
     SCHEDULED: "bg-[#fff3d6] text-[#b7791f]",
     REMINDED: "bg-[#fff3d6] text-[#b7791f]",
@@ -78,7 +78,7 @@ const renderStatus = (value) => {
 
     return (
         <span
-            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold tracking-wide ${statusColors[key] || "bg-[#eef0f6] text-[#7f8ba5]"
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold tracking-wide ${statusColors[key] || "bg-[#ebe3d9] text-[#75695f]"
                 }`}
         >
             <span className="h-1.5 w-1.5 rounded-full bg-current" />
@@ -148,7 +148,7 @@ const baseTableProps = (loading, label) => ({
     customStyles: tableCustomStyles,
     progressPending: loading,
     progressComponent: (
-        <div className="p-[30px] text-[#7f8ba5]">
+        <div className="p-[30px] text-[#75695f]">
             Loading {label}...
         </div>
     ),
@@ -159,7 +159,7 @@ const baseTableProps = (loading, label) => ({
     responsive: true,
     persistTableHead: true,
     noDataComponent: (
-        <div className="p-10 text-[#7f8ba5]">
+        <div className="p-10 text-[#75695f]">
             No {label} found
         </div>
     ),
@@ -347,7 +347,7 @@ function Modal({
 }) {
     return (
         <div
-            className="fixed inset-0 z-[1050] flex items-center justify-center overflow-y-auto bg-[#1f2a4a]/45 p-4"
+            className="fixed inset-0 z-[1050] flex items-center justify-center overflow-y-auto bg-[#2f2822]/45 p-4"
             onMouseDown={(event) => {
                 if (event.target === event.currentTarget) {
                     onClose();
@@ -355,7 +355,7 @@ function Modal({
             }}
         >
             <div
-                className={`w-full ${size} overflow-hidden rounded-2xl bg-white shadow-[0_20px_50px_rgba(31,42,74,0.2)]`}
+                className={`w-full ${size} overflow-hidden rounded-2xl bg-white shadow-[0_20px_50px_rgba(60,45,32,0.2)]`}
             >
                 <div className="flex items-center justify-between bg-[#5a432f] px-6 py-[18px]">
                     <h5 className="text-lg font-bold text-white">
@@ -376,7 +376,7 @@ function Modal({
                 </div>
 
                 {footer && (
-                    <div className="flex flex-wrap justify-end gap-2.5 border-t border-[#e9ebf3] px-6 py-4">
+                    <div className="flex flex-wrap justify-end gap-2.5 border-t border-[#ebe3d9] px-6 py-4">
                         {footer}
                     </div>
                 )}
@@ -392,15 +392,15 @@ const TableCard = ({
     action,
     children,
 }) => (
-    <div className="overflow-hidden rounded-2xl border border-[#e9ebf3] bg-white shadow-[0_4px_18px_rgba(31,42,74,0.04)]">
-        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#e9ebf3] px-6 py-[18px]">
+    <div className="overflow-hidden rounded-2xl border border-[#ebe3d9] bg-white shadow-[0_4px_18px_rgba(60,45,32,0.04)]">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#ebe3d9] px-6 py-[18px]">
             <div>
-                <h5 className="text-lg font-bold text-[#1f2a4a]">
+                <h5 className="text-lg font-bold text-[#2f2822]">
                     {title}
                 </h5>
 
                 {description && (
-                    <p className="mt-0.5 text-xs text-[#7f8ba5]">
+                    <p className="mt-0.5 text-xs text-[#75695f]">
                         {description}
                     </p>
                 )}
@@ -427,15 +427,15 @@ const SummaryCards = ({ cards }) => (
             return (
                 <div
                     key={card.title}
-                    className="rounded-2xl border border-[#e9ebf3] bg-white p-5 shadow-[0_4px_18px_rgba(31,42,74,0.04)]"
+                    className="rounded-2xl border border-[#ebe3d9] bg-white p-5 shadow-[0_4px_18px_rgba(60,45,32,0.04)]"
                 >
                     <div className="flex items-center justify-between">
                         <div>
-                            <p className="text-xs font-semibold text-[#7f8ba5]">
+                            <p className="text-xs font-semibold text-[#75695f]">
                                 {card.title}
                             </p>
 
-                            <h3 className="mt-2 text-2xl font-bold text-[#1f2a4a]">
+                            <h3 className="mt-2 text-2xl font-bold text-[#2f2822]">
                                 {card.value}
                             </h3>
                         </div>
@@ -453,13 +453,13 @@ const SummaryCards = ({ cards }) => (
 );
 
 const SearchBar = ({ value, onChange, placeholder, onRefresh, loading, children }) => (
-    <div className="mb-4 rounded-2xl border border-[#e9ebf3] bg-white p-6 shadow-[0_4px_18px_rgba(31,42,74,0.04)]">
+    <div className="mb-4 rounded-2xl border border-[#ebe3d9] bg-white p-6 shadow-[0_4px_18px_rgba(60,45,32,0.04)]">
         <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="w-full max-w-[400px]">
                 <label className={labelCls}>Search</label>
 
                 <div className="relative">
-                    <FaSearch className="absolute left-3 top-3.5 text-[#a9b2c7]" />
+                    <FaSearch className="absolute left-3 top-3.5 text-[#a3958a]" />
 
                     <input
                         type="text"
@@ -492,7 +492,7 @@ const SearchBar = ({ value, onChange, placeholder, onRefresh, loading, children 
 );
 
 const Toggle = ({ checked, onChange, label, hint }) => (
-    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#e9ebf3] p-3.5">
+    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#ebe3d9] p-3.5">
         <input
             type="checkbox"
             className="mt-1 h-4 w-4 accent-[#6f533b]"
@@ -501,12 +501,12 @@ const Toggle = ({ checked, onChange, label, hint }) => (
         />
 
         <span>
-            <span className="block text-[13px] font-semibold text-[#1f2a4a]">
+            <span className="block text-[13px] font-semibold text-[#2f2822]">
                 {label}
             </span>
 
             {hint && (
-                <span className="mt-0.5 block text-xs text-[#7f8ba5]">
+                <span className="mt-0.5 block text-xs text-[#75695f]">
                     {hint}
                 </span>
             )}
@@ -539,7 +539,7 @@ const MultiPicker = ({
         <div>
             <label className={labelCls}>
                 {label}{" "}
-                <span className="font-normal text-[#7f8ba5]">
+                <span className="font-normal text-[#75695f]">
                     ({selected.length} selected)
                 </span>
             </label>
@@ -552,9 +552,9 @@ const MultiPicker = ({
                 onChange={(event) => setTerm(event.target.value)}
             />
 
-            <div className="max-h-40 space-y-1 overflow-y-auto rounded-[10px] border border-[#e9ebf3] p-2">
+            <div className="max-h-40 space-y-1 overflow-y-auto rounded-[10px] border border-[#ebe3d9] p-2">
                 {filtered.length === 0 && (
-                    <p className="p-2 text-xs text-[#7f8ba5]">
+                    <p className="p-2 text-xs text-[#75695f]">
                         Nothing to show
                     </p>
                 )}
@@ -576,7 +576,7 @@ const MultiPicker = ({
             </div>
 
             {hint && (
-                <p className="mt-1 text-xs text-[#7f8ba5]">{hint}</p>
+                <p className="mt-1 text-xs text-[#75695f]">{hint}</p>
             )}
         </div>
     );
@@ -937,7 +937,7 @@ const CouponsTab = () => {
                     <p className="font-semibold">{formatCouponValue(row)}</p>
 
                     {row.type === "PERCENTAGE" && row.maxDiscount ? (
-                        <p className="mt-1 text-[11px] text-[#7f8ba5]">
+                        <p className="mt-1 text-[11px] text-[#75695f]">
                             Max {money(row.maxDiscount)}
                         </p>
                     ) : null}
@@ -955,7 +955,7 @@ const CouponsTab = () => {
             name: "Validity",
             minWidth: "185px",
             cell: (row) => (
-                <span className="text-xs text-[#7f8ba5]">
+                <span className="text-xs text-[#75695f]">
                     {dateOnly(row.validFrom)} – {dateOnly(row.validTo)}
                 </span>
             ),
@@ -973,7 +973,7 @@ const CouponsTab = () => {
                     </p>
 
                     {row.perCustomerLimit ? (
-                        <p className="mt-1 text-[11px] text-[#7f8ba5]">
+                        <p className="mt-1 text-[11px] text-[#75695f]">
                             {row.perCustomerLimit} per customer
                         </p>
                     ) : null}
@@ -995,7 +995,7 @@ const CouponsTab = () => {
                     <button
                         type="button"
                         onClick={() => openUsage(row)}
-                        className={`${actBase} border border-[#e9ebf3] bg-white text-[#6f533b] hover:bg-[#fff9ef]`}
+                        className={`${actBase} border border-[#ebe3d9] bg-white text-[#6f533b] hover:bg-[#fff9ef]`}
                         title="Usage report"
                     >
                         <FaChartBar />
@@ -1047,7 +1047,7 @@ const CouponsTab = () => {
             cell: (row) => (
                 <div>
                     <p className="font-semibold">{getCustomerName(row)}</p>
-                    <p className="mt-1 text-[11px] text-[#7f8ba5]">
+                    <p className="mt-1 text-[11px] text-[#75695f]">
                         {getCustomerEmail(row)}
                     </p>
                 </div>
@@ -1071,7 +1071,7 @@ const CouponsTab = () => {
             sortable: true,
             minWidth: "160px",
             cell: (row) => (
-                <span className="text-xs text-[#7f8ba5]">
+                <span className="text-xs text-[#75695f]">
                     {dateTime(row.usedAt || row.createdAt)}
                 </span>
             ),
@@ -1425,7 +1425,7 @@ const CouponsTab = () => {
                         ].map(([label, value]) => (
                             <div
                                 key={label}
-                                className="rounded-xl border border-[#e9ebf3] p-4"
+                                className="rounded-xl border border-[#ebe3d9] p-4"
                             >
                                 <p className={detailLabel}>{label}</p>
                                 <p className="mt-1 text-xl font-bold text-[#6f533b]">
@@ -1435,7 +1435,7 @@ const CouponsTab = () => {
                         ))}
                     </div>
 
-                    <div className="overflow-hidden rounded-xl border border-[#e9ebf3]">
+                    <div className="overflow-hidden rounded-xl border border-[#ebe3d9]">
                         <DataTable
                             {...baseTableProps(usageLoading, "redemptions")}
                             paginationPerPage={5}
@@ -1720,7 +1720,7 @@ const OffersTab = () => {
                 <div>
                     <p className="font-bold text-[#6f533b]">{row.name}</p>
 
-                    <p className="mt-1 max-w-[220px] truncate text-[11px] text-[#7f8ba5]">
+                    <p className="mt-1 max-w-[220px] truncate text-[11px] text-[#75695f]">
                         {row.description || "No description"}
                     </p>
                 </div>
@@ -1745,7 +1745,7 @@ const OffersTab = () => {
                 row.offerType === "BUNDLE" ? (
                     <div>
                         <p className="font-semibold">{money(row.bundlePrice)}</p>
-                        <p className="mt-1 text-[11px] text-[#7f8ba5]">
+                        <p className="mt-1 text-[11px] text-[#75695f]">
                             {(row.bundleProducts || []).length} products
                         </p>
                     </div>
@@ -1758,7 +1758,7 @@ const OffersTab = () => {
                         </p>
 
                         {row.minItems ? (
-                            <p className="mt-1 text-[11px] text-[#7f8ba5]">
+                            <p className="mt-1 text-[11px] text-[#75695f]">
                                 Min {row.minItems} items
                             </p>
                         ) : null}
@@ -1769,7 +1769,7 @@ const OffersTab = () => {
             name: "Validity",
             minWidth: "185px",
             cell: (row) => (
-                <span className="text-xs text-[#7f8ba5]">
+                <span className="text-xs text-[#75695f]">
                     {dateOnly(row.validFrom)} – {dateOnly(row.validTo)}
                 </span>
             ),
@@ -2231,11 +2231,11 @@ const AbandonedCartsTab = () => {
             minWidth: "190px",
             cell: (row) => (
                 <div>
-                    <p className="font-semibold text-[#1f2a4a]">
+                    <p className="font-semibold text-[#2f2822]">
                         {getCustomerName(row)}
                     </p>
 
-                    <p className="mt-1 text-[11px] text-[#7f8ba5]">
+                    <p className="mt-1 text-[11px] text-[#75695f]">
                         {getCustomerEmail(row)}
                     </p>
                 </div>
@@ -2256,7 +2256,7 @@ const AbandonedCartsTab = () => {
                         </p>
 
                         {items.length > 2 && (
-                            <p className="mt-1 text-[11px] text-[#7f8ba5]">
+                            <p className="mt-1 text-[11px] text-[#75695f]">
                                 +{items.length - 2} more
                             </p>
                         )}
@@ -2281,7 +2281,7 @@ const AbandonedCartsTab = () => {
             sortable: true,
             minWidth: "160px",
             cell: (row) => (
-                <span className="text-xs text-[#7f8ba5]">
+                <span className="text-xs text-[#75695f]">
                     {dateTime(row.lastActivityAt || row.updatedAt)}
                 </span>
             ),
@@ -2296,7 +2296,7 @@ const AbandonedCartsTab = () => {
                     <p className="font-semibold">{row.reminderCount || 0} sent</p>
 
                     {row.lastReminderAt && (
-                        <p className="mt-1 text-[11px] text-[#7f8ba5]">
+                        <p className="mt-1 text-[11px] text-[#75695f]">
                             {dateTime(row.lastReminderAt)}
                         </p>
                     )}
@@ -2318,7 +2318,7 @@ const AbandonedCartsTab = () => {
                     <button
                         type="button"
                         onClick={() => setViewCart(row)}
-                        className={`${actBase} border border-[#e9ebf3] bg-white text-[#6f533b] hover:bg-[#fff9ef]`}
+                        className={`${actBase} border border-[#ebe3d9] bg-white text-[#6f533b] hover:bg-[#fff9ef]`}
                         title="View cart"
                     >
                         <FaEye />
@@ -2377,13 +2377,13 @@ const AbandonedCartsTab = () => {
         <>
             <SummaryCards cards={summary} />
 
-            <div className="mb-4 rounded-2xl border border-[#e9ebf3] bg-white p-6 shadow-[0_4px_18px_rgba(31,42,74,0.04)]">
+            <div className="mb-4 rounded-2xl border border-[#ebe3d9] bg-white p-6 shadow-[0_4px_18px_rgba(60,45,32,0.04)]">
                 <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
                     <div className="w-full max-w-[400px]">
                         <label className={labelCls}>Search Carts</label>
 
                         <div className="relative">
-                            <FaSearch className="absolute left-3 top-3.5 text-[#a9b2c7]" />
+                            <FaSearch className="absolute left-3 top-3.5 text-[#a3958a]" />
 
                             <input
                                 type="text"
@@ -2515,7 +2515,7 @@ const AbandonedCartsTab = () => {
                     }
                 >
                     <div className="space-y-5">
-                        <div className="rounded-xl border border-[#e9ebf3] p-4">
+                        <div className="rounded-xl border border-[#ebe3d9] p-4">
                             <p className={detailLabel}>Customer</p>
                             <p className={detailValue}>{getCustomerName(viewCart)}</p>
                             <p className={detailValue}>{getCustomerEmail(viewCart)}</p>
@@ -2525,23 +2525,23 @@ const AbandonedCartsTab = () => {
                             )}
                         </div>
 
-                        <div className="rounded-xl border border-[#e9ebf3] p-4">
+                        <div className="rounded-xl border border-[#ebe3d9] p-4">
                             <p className={detailLabel}>
                                 Items ({getCartItems(viewCart).length})
                             </p>
 
-                            <div className="mt-3 divide-y divide-[#e9ebf3]">
+                            <div className="mt-3 divide-y divide-[#ebe3d9]">
                                 {getCartItems(viewCart).map((item, index) => (
                                     <div
                                         key={index}
                                         className="flex items-center justify-between gap-3 py-2.5 text-sm"
                                     >
                                         <div>
-                                            <p className="font-semibold text-[#1f2a4a]">
+                                            <p className="font-semibold text-[#2f2822]">
                                                 {getItemName(item)}
                                             </p>
 
-                                            <p className="text-xs text-[#7f8ba5]">
+                                            <p className="text-xs text-[#75695f]">
                                                 Qty {item.quantity || 1}
                                             </p>
                                         </div>
@@ -2553,7 +2553,7 @@ const AbandonedCartsTab = () => {
                                 ))}
                             </div>
 
-                            <div className="mt-3 flex items-center justify-between border-t border-[#e9ebf3] pt-3">
+                            <div className="mt-3 flex items-center justify-between border-t border-[#ebe3d9] pt-3">
                                 <p className={detailLabel}>Cart Total</p>
                                 <p className="text-lg font-bold text-[#6f533b]">
                                     {money(getCartValue(viewCart))}
@@ -2561,7 +2561,7 @@ const AbandonedCartsTab = () => {
                             </div>
                         </div>
 
-                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e9ebf3] p-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#ebe3d9] p-4">
                             <div>
                                 <p className={detailLabel}>Status</p>
                                 <div className="mt-2">
@@ -2615,7 +2615,7 @@ const AbandonedCartsTab = () => {
                         onSubmit={handleSendReminder}
                         className="space-y-4"
                     >
-                        <div className="rounded-xl bg-[#f5f6fb] p-4">
+                        <div className="rounded-xl bg-[#faf7f3] p-4">
                             <p className={detailLabel}>{getCustomerName(reminderCart)}</p>
 
                             <p className="mt-1 text-sm text-[#5a432f]">
@@ -2642,17 +2642,17 @@ const AbandonedCartsTab = () => {
                                             onClick={() => setChannel(key)}
                                             className={`flex items-center gap-3 rounded-xl border p-3.5 text-left transition disabled:cursor-not-allowed disabled:opacity-50 ${channel === key
                                                 ? "border-[#6f533b] bg-[#fff9ef]"
-                                                : "border-[#e9ebf3] bg-white"
+                                                : "border-[#ebe3d9] bg-white"
                                                 }`}
                                         >
                                             <Icon className="text-[#6f533b]" size={18} />
 
                                             <span>
-                                                <span className="block text-[13px] font-semibold text-[#1f2a4a]">
+                                                <span className="block text-[13px] font-semibold text-[#2f2822]">
                                                     {label}
                                                 </span>
 
-                                                <span className="block text-xs text-[#7f8ba5]">
+                                                <span className="block text-xs text-[#75695f]">
                                                     {unavailable ? "Not available" : target}
                                                 </span>
                                             </span>
@@ -2820,7 +2820,7 @@ const ReferralTab = () => {
                         {row.referrer?.username || row.referrer?.name || "N/A"}
                     </p>
 
-                    <p className="mt-1 text-[11px] text-[#7f8ba5]">
+                    <p className="mt-1 text-[11px] text-[#75695f]">
                         {row.referrer?.email || ""}
                     </p>
                 </div>
@@ -2837,7 +2837,7 @@ const ReferralTab = () => {
                         {row.referee?.username || row.referee?.name || "N/A"}
                     </p>
 
-                    <p className="mt-1 text-[11px] text-[#7f8ba5]">
+                    <p className="mt-1 text-[11px] text-[#75695f]">
                         {row.referee?.email || ""}
                     </p>
                 </div>
@@ -2873,7 +2873,7 @@ const ReferralTab = () => {
             sortable: true,
             minWidth: "155px",
             cell: (row) => (
-                <span className="text-xs text-[#7f8ba5]">
+                <span className="text-xs text-[#75695f]">
                     {dateTime(row.createdAt)}
                 </span>
             ),
@@ -2882,14 +2882,14 @@ const ReferralTab = () => {
 
     return (
         <>
-            <div className="mb-4 rounded-2xl border border-[#e9ebf3] bg-white p-6 shadow-[0_4px_18px_rgba(31,42,74,0.04)]">
+            <div className="mb-4 rounded-2xl border border-[#ebe3d9] bg-white p-6 shadow-[0_4px_18px_rgba(60,45,32,0.04)]">
                 <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                     <div>
-                        <h5 className="text-lg font-bold text-[#1f2a4a]">
+                        <h5 className="text-lg font-bold text-[#2f2822]">
                             Referral Program Settings
                         </h5>
 
-                        <p className="mt-0.5 text-xs text-[#7f8ba5]">
+                        <p className="mt-0.5 text-xs text-[#75695f]">
                             Reward customers who bring in new customers. Optional — planned for a later phase.
                         </p>
                     </div>
@@ -2996,7 +2996,7 @@ const MarketingManagement = () => {
     const [activeTab, setActiveTab] = useState("coupons");
 
     return (
-        <div className="min-h-screen bg-[#f5f6fb] px-3.5 py-[18px] text-[#1f2a4a] md:px-8 md:py-7">
+        <div className="min-h-screen bg-[#faf7f3] p-4 text-[#2f2822] md:p-7">
 
             {/* HEADER */}
 
@@ -3012,7 +3012,7 @@ const MarketingManagement = () => {
 
             {/* TABS */}
 
-            <div className="mb-4 flex gap-2 overflow-x-auto rounded-2xl border border-[#e9ebf3] bg-white p-2 shadow-[0_4px_18px_rgba(31,42,74,0.04)]">
+            <div className="mb-4 flex gap-2 overflow-x-auto rounded-2xl border border-[#ebe3d9] bg-white p-2 shadow-[0_4px_18px_rgba(60,45,32,0.04)]">
                 {TABS.map(({ key, label, icon: Icon }) => {
                     const active = activeTab === key;
 

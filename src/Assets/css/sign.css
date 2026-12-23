@@ -7,17 +7,17 @@
 :root {
   --color-1: rgb(0, 0, 0);
   --background-color-1: #ffffff;
-  --primary-color: #538bfb;
-  --background-boxcolor: #23262f;
+  --primary-color: #6f533b;
+  --background-boxcolor: #2f2822;
   --color-2: #17be9e;
   --color-3: #be1717;
-  --color-4: #0075ff;
+  --color-4: #6f533b;
   --background-last-color: #e0f7fa;
   --background-footer-color: #1c1e27;
   /* --background-color-2: #daa520e9; */
   --background-color-3: rgb(245, 245, 245);
-  --background-sign: #f5eded;
-  --backdround-sign-btn: #162d3a;
+  --background-sign: #faf7f3;
+  --backdround-sign-btn: #2f2822;
   /* --background-color-4: rgb(231, 231, 231); */
   /* --background-color-5: rgb(226, 227, 230); */
 }
@@ -25,8 +25,8 @@
 /* :root .dark-theme {
     --color-1: #ffffff;
     --background-color-1: #000210;
-    --primary-color: #538BFB;
-    --background-boxcolor: #23262F;
+    --primary-color: #6f533b;
+    --background-boxcolor: #2f2822;
     --color-2: #17BE9E;
     --color-3: #BE1717;
     --background-last-color: #0d626d;
@@ -34,7 +34,7 @@
     --background-color-2: #daa520e9;
     --background-color-3: rgba(27, 159, 254, .021);
     --background-sign:#000210;
-    --backdround-sign-btn:#162D3A
+    --backdround-sign-btn:#2f2822
     
     --background-color-4: rgba(27, 159, 254, 0.048);
     --background-color-5: rgba(27, 159, 254, 0.1);

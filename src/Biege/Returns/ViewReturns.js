@@ -13,16 +13,16 @@ import useRecordQuery from "../useRecordQuery";
 const theme = {
   headBg: "#f0e5d3",
   headText: "#6f533b",
-  navy: "#1f2a4a",
-  muted: "#7f8ba5",
-  border: "#e9ebf3",
+  navy: "#2f2822",
+  muted: "#75695f",
+  border: "#ebe3d9",
 };
 
 const inputCls =
-  "w-full rounded-[10px] border border-[#e9ebf3] bg-[#f5f6fb] px-3.5 py-2.5 text-sm text-[#1f2a4a] outline-none transition placeholder:text-[#a9b2c7] disabled:cursor-not-allowed disabled:bg-[#eef0f6]";
+  "w-full rounded-[10px] border border-[#ebe3d9] bg-[#faf7f3] px-3.5 py-2.5 text-sm text-[#2f2822] outline-none transition placeholder:text-[#a3958a] disabled:cursor-not-allowed disabled:bg-[#ebe3d9]";
 
 const labelCls =
-  "mb-1.5 block text-[13px] font-semibold text-[#1f2a4a]";
+  "mb-1.5 block text-[13px] font-semibold text-[#2f2822]";
 
 const btnBase =
   "inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[10px] px-[18px] py-[9px] text-[13px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-60";
@@ -31,7 +31,7 @@ const btnPrimary =
   `${btnBase} bg-[#6f533b] text-white shadow-[0_6px_14px_rgba(111,83,59,0.2)]`;
 
 const btnOutline =
-  `${btnBase} border border-[#e9ebf3] bg-white text-[#5a432f] hover:border-[#6f533b] hover:bg-[#fff9ef]`;
+  `${btnBase} border border-[#ebe3d9] bg-white text-[#5a432f] hover:border-[#6f533b] hover:bg-[#fff9ef]`;
 
 const actBase =
   "inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition";
@@ -65,16 +65,16 @@ const initialRefundValues = {
 // STATUS COLORS
 const statusColors = {
   REQUESTED: "bg-[#fff3d6] text-[#b7791f]",
-  APPROVED: "bg-[#e9ebff] text-[#6b73d6]",
+  APPROVED: "bg-[#f3ebe0] text-[#6f533b]",
   REJECTED: "bg-[#fdeaea] text-[#d64550]",
-  PICKUP_SCHEDULED: "bg-[#e9ebff] text-[#6b73d6]",
+  PICKUP_SCHEDULED: "bg-[#f3ebe0] text-[#6f533b]",
   RECEIVED: "bg-[#e1f6ea] text-[#1f9d62]",
   REFUNDED: "bg-[#e1f6ea] text-[#1f9d62]",
 };
 
 const renderStatus = (value) => (
   <span
-    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold tracking-wide ${statusColors[value] || "bg-[#eef0f6] text-[#7f8ba5]"
+    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold tracking-wide ${statusColors[value] || "bg-[#ebe3d9] text-[#75695f]"
       }`}
   >
     <span className="h-1.5 w-1.5 rounded-full bg-current" />
@@ -147,9 +147,9 @@ function Modal({
   footer,
 }) {
   return (
-    <div className="fixed inset-0 z-[1050] flex items-center justify-center overflow-y-auto bg-[#1f2a4a]/45 p-4">
+    <div className="fixed inset-0 z-[1050] flex items-center justify-center overflow-y-auto bg-[#2f2822]/45 p-4">
       <div
-        className={`w-full ${size} overflow-hidden rounded-2xl bg-white shadow-[0_20px_50px_rgba(31,42,74,0.2)]`}
+        className={`w-full ${size} overflow-hidden rounded-2xl bg-white shadow-[0_20px_50px_rgba(60,45,32,0.2)]`}
       >
         <div className="flex items-center justify-between bg-[#5a432f] px-6 py-[18px]">
           <h5 className="text-lg font-bold text-white">{title}</h5>
@@ -168,7 +168,7 @@ function Modal({
           {children}
         </div>
 
-        <div className="flex flex-wrap justify-end gap-2.5 border-t border-[#e9ebf3] px-6 py-4">
+        <div className="flex flex-wrap justify-end gap-2.5 border-t border-[#ebe3d9] px-6 py-4">
           {footer}
         </div>
       </div>
@@ -920,7 +920,7 @@ function ViewReturns() {
         width: "70px",
         center: true,
         cell: (row, index) => (
-          <span className="font-semibold text-[#7f8ba5]">
+          <span className="font-semibold text-[#75695f]">
             {(page - 1) * limit + index + 1}
           </span>
         ),
@@ -934,7 +934,7 @@ function ViewReturns() {
             <div className="font-bold text-[#6f533b]">
               {row.returnId || "N/A"}
             </div>
-            <div className="text-[10px] text-[#7f8ba5]">
+            <div className="text-[10px] text-[#75695f]">
               {row._id || ""}
             </div>
           </div>
@@ -957,10 +957,10 @@ function ViewReturns() {
           getCustomerName(row.userid || row.customer),
         cell: (row) => (
           <div className="py-2">
-            <div className="font-bold text-[#1f2a4a]">
+            <div className="font-bold text-[#2f2822]">
               {getCustomerName(row.userid || row.customer)}
             </div>
-            <div className="text-[11px] text-[#7f8ba5]">
+            <div className="text-[11px] text-[#75695f]">
               {row.userid?.email || row.customer?.email || ""}
             </div>
           </div>
@@ -977,14 +977,14 @@ function ViewReturns() {
           "N/A",
         cell: (row) => (
           <div className="py-2">
-            <div className="font-semibold text-[#1f2a4a]">
+            <div className="font-semibold text-[#2f2822]">
               {row.productName ||
                 row.productId?.productname ||
                 row.product?.productname ||
                 row.items?.[0]?.productName ||
                 "N/A"}
             </div>
-            <div className="text-[11px] text-[#7f8ba5]">
+            <div className="text-[11px] text-[#75695f]">
               Qty: {row.quantity ?? row.items?.[0]?.quantity ?? 1}
             </div>
           </div>
@@ -996,7 +996,7 @@ function ViewReturns() {
         selector: (row) => getReturnAmount(row),
         sortable: true,
         cell: (row) => (
-          <strong className="text-[#1f2a4a]">
+          <strong className="text-[#2f2822]">
             ₹{getReturnAmount(row).toFixed(2)}
           </strong>
         ),
@@ -1017,7 +1017,7 @@ function ViewReturns() {
         selector: (row) => row.createdAt || "",
         sortable: true,
         cell: (row) => (
-          <span className="text-xs text-[#7f8ba5]">
+          <span className="text-xs text-[#75695f]">
             {row.createdAt
               ? new Date(row.createdAt).toLocaleDateString()
               : "N/A"}
@@ -1039,7 +1039,7 @@ function ViewReturns() {
             <button
               type="button"
               onClick={() => selectReturn(row._id)}
-              className={`${actBase} border border-[#e9ebf3] bg-white text-[#6f533b] hover:bg-[#fff9ef]`}
+              className={`${actBase} border border-[#ebe3d9] bg-white text-[#6f533b] hover:bg-[#fff9ef]`}
             >
               <i className="fa fa-eye"></i>
               View
@@ -1073,7 +1073,7 @@ function ViewReturns() {
               <button
                 type="button"
                 onClick={() => openPickupModal(row)}
-                className={`${actBase} border border-[#e9ebff] bg-[#e9ebff] text-[#6b73d6]`}
+                className={`${actBase} border border-[#f3ebe0] bg-[#f3ebe0] text-[#6f533b]`}
               >
                 <i className="fa fa-truck"></i>
                 Schedule Pickup
@@ -1113,7 +1113,7 @@ function ViewReturns() {
   // DETAILS HELPERS
   // ------------------------------------------------
 
-  const detailLabel = "text-[13px] font-bold text-[#1f2a4a]";
+  const detailLabel = "text-[13px] font-bold text-[#2f2822]";
   const detailValue = "mt-1 break-words text-sm text-[#5a432f]";
 
   const selectedPhotos =
@@ -1135,7 +1135,7 @@ function ViewReturns() {
   // ------------------------------------------------
 
   return (
-    <div className="min-h-screen bg-[#f5f6fb] px-3.5 py-[18px] text-[#1f2a4a] md:px-8 md:py-7">
+    <div className="min-h-screen bg-[#faf7f3] p-4 text-[#2f2822] md:p-7">
 
       {/* HEADER */}
 
@@ -1181,7 +1181,7 @@ function ViewReturns() {
             title: "Approved",
             value: returns.filter((r) => r.status === "APPROVED").length,
             icon: "fa fa-check-circle",
-            color: "bg-[#e9ebff] text-[#6b73d6]",
+            color: "bg-[#f3ebe0] text-[#6f533b]",
           },
           {
             title: "Refunded",
@@ -1192,14 +1192,14 @@ function ViewReturns() {
         ].map((card) => (
           <div
             key={card.title}
-            className="rounded-2xl border border-[#e9ebf3] bg-white p-5 shadow-[0_4px_18px_rgba(31,42,74,0.04)]"
+            className="rounded-2xl border border-[#ebe3d9] bg-white p-5 shadow-[0_4px_18px_rgba(60,45,32,0.04)]"
           >
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-semibold text-[#7f8ba5]">
+                <p className="text-xs font-semibold text-[#75695f]">
                   {card.title}
                 </p>
-                <h3 className="mt-2 text-2xl font-bold text-[#1f2a4a]">
+                <h3 className="mt-2 text-2xl font-bold text-[#2f2822]">
                   {card.value}
                 </h3>
               </div>
@@ -1216,7 +1216,7 @@ function ViewReturns() {
 
       {/* FILTERS */}
 
-      <div className="mb-4 rounded-2xl border border-[#e9ebf3] bg-white p-6 shadow-[0_4px_18px_rgba(31,42,74,0.04)]">
+      <div className="mb-4 rounded-2xl border border-[#ebe3d9] bg-white p-6 shadow-[0_4px_18px_rgba(60,45,32,0.04)]">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div className="w-full max-w-[400px]">
             <label className={labelCls}>Search Returns</label>
@@ -1291,9 +1291,9 @@ function ViewReturns() {
 
       {/* RETURNS TABLE */}
 
-      <div className="overflow-hidden rounded-2xl border border-[#e9ebf3] bg-white shadow-[0_4px_18px_rgba(31,42,74,0.04)]">
-        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#e9ebf3] px-6 py-[18px]">
-          <h5 className="text-lg font-bold text-[#1f2a4a]">
+      <div className="overflow-hidden rounded-2xl border border-[#ebe3d9] bg-white shadow-[0_4px_18px_rgba(60,45,32,0.04)]">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#ebe3d9] px-6 py-[18px]">
+          <h5 className="text-lg font-bold text-[#2f2822]">
             Return Requests
           </h5>
 
@@ -1308,12 +1308,12 @@ function ViewReturns() {
           customStyles={tableCustomStyles}
           progressPending={loading}
           progressComponent={
-            <div className="p-[30px] text-[#7f8ba5]">
+            <div className="p-[30px] text-[#75695f]">
               Loading return requests...
             </div>
           }
           noDataComponent={
-            <div className="p-10 text-[#7f8ba5]">
+            <div className="p-10 text-[#75695f]">
               No return requests found
             </div>
           }
@@ -1356,10 +1356,10 @@ function ViewReturns() {
 
             {/* BASIC DETAILS */}
 
-            <div className="rounded-xl border border-[#e9ebf3] p-4">
+            <div className="rounded-xl border border-[#ebe3d9] p-4">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs text-[#7f8ba5]">Return ID</p>
+                  <p className="text-xs text-[#75695f]">Return ID</p>
                   <h3 className="font-bold text-[#6f533b]">
                     {selectedReturn.returnId || selectedReturn._id}
                   </h3>
@@ -1406,11 +1406,11 @@ function ViewReturns() {
             {/* CUSTOMER INFORMATION */}
 
             <div>
-              <h4 className="mb-3 text-base font-bold text-[#1f2a4a]">
+              <h4 className="mb-3 text-base font-bold text-[#2f2822]">
                 Customer Information
               </h4>
 
-              <div className="grid grid-cols-1 gap-4 rounded-xl border border-[#e9ebf3] p-4 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 rounded-xl border border-[#ebe3d9] p-4 md:grid-cols-2">
                 <div>
                   <p className={detailLabel}>Customer Name</p>
                   <p className={detailValue}>
@@ -1439,7 +1439,7 @@ function ViewReturns() {
             {/* PRODUCT DETAILS */}
 
             <div>
-              <h4 className="mb-3 text-base font-bold text-[#1f2a4a]">
+              <h4 className="mb-3 text-base font-bold text-[#2f2822]">
                 Returned Products
               </h4>
 
@@ -1475,13 +1475,13 @@ function ViewReturns() {
                 return (
                   <div
                     key={item._id || index}
-                    className="mb-3 flex flex-wrap items-center gap-4 rounded-xl border border-[#e9ebf3] p-4"
+                    className="mb-3 flex flex-wrap items-center gap-4 rounded-xl border border-[#ebe3d9] p-4"
                   >
                     {image ? (
                       <img
                         src={image}
                         alt={productName}
-                        className="h-16 w-16 rounded-lg border border-[#e9ebf3] object-cover"
+                        className="h-16 w-16 rounded-lg border border-[#ebe3d9] object-cover"
                       />
                     ) : (
                       <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-[#f0e5d3] text-[#6f533b]">
@@ -1490,21 +1490,21 @@ function ViewReturns() {
                     )}
 
                     <div className="min-w-[150px] flex-1">
-                      <p className="font-bold text-[#1f2a4a]">
+                      <p className="font-bold text-[#2f2822]">
                         {productName}
                       </p>
 
-                      <p className="mt-1 text-xs text-[#7f8ba5]">
+                      <p className="mt-1 text-xs text-[#75695f]">
                         Variant: {item.variantName || item.variant || "N/A"}
                       </p>
 
-                      <p className="text-xs text-[#7f8ba5]">
+                      <p className="text-xs text-[#75695f]">
                         Quantity: {item.quantity ?? selectedReturn.quantity ?? 1}
                       </p>
                     </div>
 
                     <div>
-                      <p className="text-xs text-[#7f8ba5]">
+                      <p className="text-xs text-[#75695f]">
                         Return Amount
                       </p>
 
@@ -1525,8 +1525,8 @@ function ViewReturns() {
 
             {/* RETURN REASON */}
 
-            <div className="rounded-xl border border-[#e9ebf3] p-4">
-              <h4 className="mb-3 font-bold text-[#1f2a4a]">
+            <div className="rounded-xl border border-[#ebe3d9] p-4">
+              <h4 className="mb-3 font-bold text-[#2f2822]">
                 Return Request Information
               </h4>
 
@@ -1551,8 +1551,8 @@ function ViewReturns() {
 
             {/* ELIGIBILITY */}
 
-            <div className="rounded-xl border border-[#e9ebf3] p-4">
-              <h4 className="mb-3 font-bold text-[#1f2a4a]">
+            <div className="rounded-xl border border-[#ebe3d9] p-4">
+              <h4 className="mb-3 font-bold text-[#2f2822]">
                 Return Eligibility
               </h4>
 
@@ -1573,7 +1573,7 @@ function ViewReturns() {
                       : "NOT CHECKED"}
                 </span>
 
-                <span className="text-xs text-[#7f8ba5]">
+                <span className="text-xs text-[#75695f]">
                   {selectedReturn.eligibility?.reason ||
                     selectedReturn.eligibilityReason ||
                     "Eligibility information not available"}
@@ -1604,7 +1604,7 @@ function ViewReturns() {
             {/* CUSTOMER PHOTOS */}
 
             <div>
-              <h4 className="mb-3 font-bold text-[#1f2a4a]">
+              <h4 className="mb-3 font-bold text-[#2f2822]">
                 Customer Uploaded Photos
               </h4>
 
@@ -1626,14 +1626,14 @@ function ViewReturns() {
                         <img
                           src={url}
                           alt={`Return evidence ${index + 1}`}
-                          className="h-24 w-24 rounded-xl border border-[#e9ebf3] object-cover"
+                          className="h-24 w-24 rounded-xl border border-[#ebe3d9] object-cover"
                         />
                       </a>
                     ) : null;
                   })}
                 </div>
               ) : (
-                <p className="rounded-lg bg-[#f5f6fb] p-4 text-sm text-[#7f8ba5]">
+                <p className="rounded-lg bg-[#faf7f3] p-4 text-sm text-[#75695f]">
                   No customer photos uploaded.
                 </p>
               )}
@@ -1645,8 +1645,8 @@ function ViewReturns() {
 
 
             {selectedReturn.pickup && (
-              <div className="rounded-xl border border-[#e9ebf3] p-4">
-                <h4 className="mb-3 font-bold text-[#1f2a4a]">
+              <div className="rounded-xl border border-[#ebe3d9] p-4">
+                <h4 className="mb-3 font-bold text-[#2f2822]">
                   Pickup Information
                 </h4>
 
@@ -1707,8 +1707,8 @@ function ViewReturns() {
             {/* INSPECTION INFORMATION */}
 
             {selectedReturn.inspection && (
-              <div className="rounded-xl border border-[#e9ebf3] p-4">
-                <h4 className="mb-3 font-bold text-[#1f2a4a]">
+              <div className="rounded-xl border border-[#ebe3d9] p-4">
+                <h4 className="mb-3 font-bold text-[#2f2822]">
                   Product Inspection
                 </h4>
 
@@ -1734,8 +1734,8 @@ function ViewReturns() {
             {/* REFUND INFORMATION */}
 
             {selectedReturn.refund && (
-              <div className="rounded-xl border border-[#e9ebf3] p-4">
-                <h4 className="mb-3 font-bold text-[#1f2a4a]">
+              <div className="rounded-xl border border-[#ebe3d9] p-4">
+                <h4 className="mb-3 font-bold text-[#2f2822]">
                   Refund Information
                 </h4>
 
@@ -1794,7 +1794,7 @@ function ViewReturns() {
             {/* REJECTION INFORMATION */}
 
             {selectedReturn.rejectionReason && (
-              <div className="rounded-xl border border-[#fdeaea] bg-[#fff8f8] p-4">
+              <div className="rounded-xl border border-[#fdeaea] bg-[#faf6f0] p-4">
                 <h4 className="font-bold text-[#d64550]">
                   Rejection Reason
                 </h4>
@@ -1842,7 +1842,7 @@ function ViewReturns() {
                 Return ID: {selectedReturn.returnId || selectedReturn._id}
               </p>
 
-              <p className="mt-1 text-xs text-[#7f8ba5]">
+              <p className="mt-1 text-xs text-[#75695f]">
                 The rejection reason will be sent to the customer.
               </p>
             </div>
@@ -1903,7 +1903,7 @@ function ViewReturns() {
                 Return: {selectedReturn.returnId || selectedReturn._id}
               </p>
 
-              <p className="mt-1 text-xs text-[#7f8ba5]">
+              <p className="mt-1 text-xs text-[#75695f]">
                 Arrange courier collection from the customer.
               </p>
             </div>
@@ -2043,7 +2043,7 @@ function ViewReturns() {
                 Return: {selectedReturn.returnId || selectedReturn._id}
               </p>
 
-              <p className="mt-2 text-sm text-[#7f8ba5]">
+              <p className="mt-2 text-sm text-[#75695f]">
                 Click the button below to automatically allocate a courier
                 and schedule the return pickup.
               </p>
@@ -2096,7 +2096,7 @@ function ViewReturns() {
                 Return: {selectedReturn.returnId || selectedReturn._id}
               </p>
 
-              <p className="mt-1 text-xs text-[#7f8ba5]">
+              <p className="mt-1 text-xs text-[#75695f]">
                 Inspect the product before confirming receipt and restocking.
               </p>
             </div>
@@ -2146,7 +2146,7 @@ function ViewReturns() {
                 />
               </div>
 
-              <div className="rounded-xl border border-[#e9ebf3] p-4">
+              <div className="rounded-xl border border-[#ebe3d9] p-4">
                 <label className="flex cursor-pointer items-center gap-3">
                   <input
                     type="checkbox"
@@ -2161,12 +2161,12 @@ function ViewReturns() {
                     }
                   />
 
-                  <span className="text-sm font-bold text-[#1f2a4a]">
+                  <span className="text-sm font-bold text-[#2f2822]">
                     Restock returned product
                   </span>
                 </label>
 
-                <p className="mt-2 text-xs text-[#7f8ba5]">
+                <p className="mt-2 text-xs text-[#75695f]">
                   Restocking puts sellable items back into their original unexpired batches. Select the warehouse that holds those batches.
                 </p>
 
@@ -2246,14 +2246,14 @@ function ViewReturns() {
             <div className="mb-4 rounded-xl bg-[#f0e5d3] p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs text-[#7f8ba5]">Return ID</p>
+                  <p className="text-xs text-[#75695f]">Return ID</p>
                   <p className="font-bold text-[#6f533b]">
                     {selectedReturn.returnId || selectedReturn._id}
                   </p>
                 </div>
 
                 <div className="text-right">
-                  <p className="text-xs text-[#7f8ba5]">
+                  <p className="text-xs text-[#75695f]">
                     Maximum Refund
                   </p>
 
@@ -2312,7 +2312,7 @@ function ViewReturns() {
                   required
                 />
 
-                <p className="mt-1 text-xs text-[#7f8ba5]">
+                <p className="mt-1 text-xs text-[#75695f]">
                   Maximum refundable amount: ₹
                   {getReturnAmount(selectedReturn).toFixed(2)}
                 </p>

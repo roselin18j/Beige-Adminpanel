@@ -600,17 +600,17 @@ export default function NotificationManagement() {
   // ====================================================
 
   return (
-    <div className="min-h-screen bg-[#fafafa] p-4 text-[#1f2a4a] sm:p-6">
+    <div className="min-h-screen bg-[#faf7f3] p-4 text-[#2f2822] md:p-7">
       <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-2">
             <Bell size={21} className="text-[#6f533b]" />
-            <h1 className="font-serif text-2xl text-[#5a432f]">
+            <h1>
               Notifications
             </h1>
           </div>
 
-          <p className="mt-1 text-[12px] text-[#7f8ba5]">
+          <p className="mt-1 text-[12px] text-[#75695f]">
             Manage email, SMS and WhatsApp notification templates.
           </p>
         </div>
@@ -678,7 +678,7 @@ export default function NotificationManagement() {
 
       {/* TABS */}
 
-      <div className="mb-5 flex flex-wrap items-center gap-2 border-b border-[#e9ebf3]">
+      <div className="mb-5 flex flex-wrap items-center gap-2 border-b border-[#ebe3d9]">
         <button
           type="button"
           onClick={() => {
@@ -688,7 +688,7 @@ export default function NotificationManagement() {
           className={`flex items-center gap-2 border-b-2 px-4 py-3 text-[12px] font-medium transition ${
             activeTab === "templates"
               ? "border-[#6f533b] text-[#6f533b]"
-              : "border-transparent text-[#7f8ba5] hover:text-[#5a432f]"
+              : "border-transparent text-[#75695f] hover:text-[#5a432f]"
           }`}
         >
           <FileText size={15} />
@@ -708,7 +708,7 @@ export default function NotificationManagement() {
           className={`flex items-center gap-2 border-b-2 px-4 py-3 text-[12px] font-medium transition ${
             activeTab === "logs"
               ? "border-[#6f533b] text-[#6f533b]"
-              : "border-transparent text-[#7f8ba5] hover:text-[#5a432f]"
+              : "border-transparent text-[#75695f] hover:text-[#5a432f]"
           }`}
         >
           <Activity size={15} />
@@ -722,12 +722,12 @@ export default function NotificationManagement() {
 
       {/* FILTERS */}
 
-      <div className="mb-5 rounded-lg border border-[#e9ebf3] bg-white p-4">
+      <div className="mb-5 rounded-lg border border-[#ebe3d9] bg-white p-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="relative">
             <Search
               size={15}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#7f8ba5]"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#75695f]"
             />
 
             <input
@@ -743,6 +743,7 @@ export default function NotificationManagement() {
                 setLogsPage(1);
               }}
               className={`${inputCls} pl-9`}
+            style={{ paddingLeft: 36 }}
             />
           </div>
 
@@ -825,7 +826,7 @@ export default function NotificationManagement() {
 
       {activeTab === "templates" ? (
         loading ? (
-          <div className="rounded-lg border border-[#e9ebf3] bg-white p-10 text-center text-sm text-[#7f8ba5]">
+          <div className="rounded-lg border border-[#ebe3d9] bg-white p-10 text-center text-sm text-[#75695f]">
             Loading notification templates...
           </div>
         ) : (
@@ -840,7 +841,7 @@ export default function NotificationManagement() {
           />
         )
       ) : logsLoading ? (
-        <div className="rounded-lg border border-[#e9ebf3] bg-white p-10 text-center text-sm text-[#7f8ba5]">
+        <div className="rounded-lg border border-[#ebe3d9] bg-white p-10 text-center text-sm text-[#75695f]">
           Loading notification delivery logs...
         </div>
       ) : (
@@ -895,7 +896,7 @@ export default function NotificationManagement() {
 
 function ListPagination({ page, pageSize, total, onPageChange }) {
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  return <div className="mt-4 flex items-center justify-between rounded-lg border border-[#e9ebf3] bg-white px-4 py-3 text-xs text-[#7f8ba5]">
+  return <div className="mt-4 flex items-center justify-between rounded-lg border border-[#ebe3d9] bg-white px-4 py-3 text-xs text-[#75695f]">
     <span>{total ? `${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, total)} of ${total}` : "0 records"}</span>
     <div className="flex items-center gap-3">
       <span>Page {page} of {totalPages}</span>

@@ -49,11 +49,11 @@ export default function BulkOrderActions({ selected, onDone }) {
   return (
     <div className="mb-4 rounded-xl border border-[#d9cdbc] bg-[#fbf8f3] p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="mr-2 text-sm font-semibold text-[#514536]">{selected.length} selected</span>
-        <button type="button" disabled={Boolean(busy)} onClick={pack} className={`${button} bg-purple-600 text-white`}>
+        <span className="mr-2 text-sm font-semibold text-[#6f533b]">{selected.length} selected</span>
+        <button type="button" disabled={Boolean(busy)} onClick={pack} className={`${button} bg-[#6f533b] text-white`}>
           {busy === "pack" ? "Packing…" : "Mark packed"}
         </button>
-        <button type="button" disabled={Boolean(busy)} onClick={slips} className={`${button} border border-[#d9cdbc] bg-white text-[#514536]`}>
+        <button type="button" disabled={Boolean(busy)} onClick={slips} className={`${button} border border-[#d9cdbc] bg-white text-[#6f533b]`}>
           {busy === "slips" ? "Preparing…" : "Print packing slips"}
         </button>
         <button type="button" disabled={Boolean(busy)} onClick={() => setShipping((value) => !value)} className={`${button} bg-cyan-600 text-white`}>
@@ -63,7 +63,7 @@ export default function BulkOrderActions({ selected, onDone }) {
 
       {shipping && (
         <form onSubmit={ship} className="mt-4">
-          <label className="mb-3 block text-sm text-[#514536]">
+          <label className="mb-3 block text-sm text-[#6f533b]">
             Courier for all selected orders
             <input value={courier} onChange={(event) => setCourier(event.target.value)} maxLength={80}
               className="ml-2 rounded-lg border border-[#d9cdbc] px-3 py-1.5" placeholder="e.g. Delhivery" />

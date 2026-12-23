@@ -10,7 +10,7 @@ const tableCustomStyles = {
   headRow: {
     style: {
       backgroundColor: "#f8f9fa",
-      borderBottom: "1px solid #dee2e6",
+      borderBottom: "1px solid #ebe3d9",
       minHeight: "50px",
     },
   },
@@ -18,7 +18,7 @@ const tableCustomStyles = {
     style: {
       fontSize: "12px",
       fontWeight: "600",
-      color: "#343a40",
+      color: "#2f2822",
     },
   },
   rows: {

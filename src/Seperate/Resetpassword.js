@@ -1,6 +1,5 @@
+import SignBrand from "./SignBrand";
 import React, { useState } from "react";
-import frame2 from "../Assets/images/Frame-2.png";
-import Profile from "../Assets/images/profile.png";
 import { BsFillEyeFill, BsFillEyeSlashFill } from "react-icons/bs";
 import { makeApiRequest } from "../AxiosServices/apiCall";
 import { toast, ToastContainer } from "react-toastify";
@@ -79,7 +78,7 @@ function Resetpassword() {
                 <div className="col-lg-5">
                   <div className="custom-inside-sign">
                     <div className="text-center">
-                      <img style={{ width: "50px" }} src={Profile}></img>
+                      <span className="admin-brand">Beige</span>
                       <p className="fw-bold">Reset Password</p>
                     </div>
                     <form onSubmit={formik.handleSubmit}>
@@ -173,11 +172,7 @@ function Resetpassword() {
                 </div>
                 <div className="col-lg-7 animi">
                   <div className="custom-sign-right">
-                    <img
-                      src={frame2}
-                      class="animated-image"
-                      alt="Animated Image"
-                    ></img>
+                    <SignBrand />
                   </div>
                 </div>
               </div>

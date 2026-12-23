@@ -107,11 +107,11 @@ function ProductStepNavigation({ position = "top", activeStep }) {
               border: "none",
               borderBottom:
                 activeIndex === index
-                  ? "3px solid #7650b5"
+                  ? "3px solid #6f533b"
                   : "3px solid transparent",
               background: "transparent",
               color:
-                activeIndex === index ? "#7650b5" : "#64748b",
+                activeIndex === index ? "#6f533b" : "#75695f",
               padding: "16px 14px",
               fontSize: "13px",
               fontWeight: activeIndex === index ? 600 : 500,
@@ -147,11 +147,11 @@ function ProductStepNavigation({ position = "top", activeStep }) {
           width: "100%",
           minHeight: "60px",
           padding: "12px 16px",
-          borderTop: "1px solid #dee2e6",
+          borderTop: "1px solid #ebe3d9",
           boxSizing: "border-box",
         }}
       >
-        <span style={{ fontSize: "13px", color: "#64748b" }}>
+        <span style={{ fontSize: "13px", color: "#75695f" }}>
           Step {activeIndex + 1} of {productTabs.length}
         </span>
 
@@ -172,8 +172,8 @@ function ProductStepNavigation({ position = "top", activeStep }) {
             onClick={() => navigateToStep(activeIndex + 1)}
             className="btn btn-primary"
             style={{
-              backgroundColor: "#7650b5",
-              borderColor: "#7650b5",
+              backgroundColor: "#6f533b",
+              borderColor: "#6f533b",
             }}
           >
             Next

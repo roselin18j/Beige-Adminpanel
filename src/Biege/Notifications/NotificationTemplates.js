@@ -12,12 +12,12 @@ export default function NotificationTemplates({
   totalCount = templates.length,
 }) {
   return (
-    <div className="overflow-hidden rounded-lg border border-[#e9ebf3] bg-white">
-      <div className="flex items-center justify-between border-b border-[#e9ebf3] bg-[#f0e5d3] px-4 py-3">
+    <div className="overflow-hidden rounded-lg border border-[#ebe3d9] bg-white">
+      <div className="flex items-center justify-between border-b border-[#ebe3d9] bg-[#f0e5d3] px-4 py-3">
         <h2 className="text-[13px] font-semibold text-[#5a432f]">
           Notification Templates
         </h2>
-        <span className="text-[10px] text-[#7f8ba5]">
+        <span className="text-[10px] text-[#75695f]">
           {totalCount} templates
         </span>
       </div>
@@ -33,16 +33,16 @@ export default function NotificationTemplates({
               <th className="px-4 py-3 text-center">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#e9ebf3]">
+          <tbody className="divide-y divide-[#ebe3d9]">
             {templates.map((item) => {
               const ChannelIcon = channelIcons[item.channel];
               return (
                 <tr key={item.id} className="transition hover:bg-[#fffaf3]">
                   <td className="px-4 py-3">
-                    <div className="text-[12px] font-medium text-[#1f2a4a]">
+                    <div className="text-[12px] font-medium text-[#2f2822]">
                       {item.name}
                     </div>
-                    <div className="mt-1 text-[10px] text-[#7f8ba5]">
+                    <div className="mt-1 text-[10px] text-[#75695f]">
                       ID: {item.id}
                     </div>
                   </td>
@@ -60,7 +60,7 @@ export default function NotificationTemplates({
                     </div>
                   </td>
                   <td className="max-w-[200px] px-4 py-3">
-                    <p className="truncate text-[11px] text-[#7f8ba5]">
+                    <p className="truncate text-[11px] text-[#75695f]">
                       {item.subject || item.providerTemplateName || "—"}
                     </p>
                   </td>
@@ -82,7 +82,7 @@ export default function NotificationTemplates({
                         disabled={disabled}
                         onClick={() => onTest(item)}
                         title="Send test"
-                        className="rounded-md border border-[#e9ebf3] p-2 text-[#6f533b] hover:bg-[#f0e5d3]"
+                        className="rounded-md border border-[#ebe3d9] p-2 text-[#6f533b] hover:bg-[#f0e5d3]"
                       >
                         <Send size={14} />
                       </button>
@@ -91,7 +91,7 @@ export default function NotificationTemplates({
                         disabled={disabled}
                         onClick={() => onEdit(item)}
                         title="Edit template"
-                        className="rounded-md border border-[#e9ebf3] p-2 text-blue-600 hover:bg-blue-50"
+                        className="rounded-md border border-[#ebe3d9] p-2 text-[#5a432f] hover:bg-[#f3ebe0]"
                       >
                         <Pencil size={14} />
                       </button>
@@ -100,7 +100,7 @@ export default function NotificationTemplates({
                         disabled={disabled}
                         onClick={() => onDelete(item.id)}
                         title="Delete template"
-                        className="rounded-md border border-[#e9ebf3] p-2 text-red-500 hover:bg-red-50"
+                        className="rounded-md border border-[#ebe3d9] p-2 text-red-500 hover:bg-red-50"
                       >
                         <Trash2 size={14} />
                       </button>

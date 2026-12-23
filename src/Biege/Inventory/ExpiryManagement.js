@@ -339,7 +339,7 @@ function ExpiryManagement() {
     {
       title: "Total Batches",
       value: summary.totalBatches,
-      color: "#0d6efd",
+      color: "#6f533b",
     },
     {
       title: "Active",
@@ -390,7 +390,7 @@ function ExpiryManagement() {
           type="button"
           onClick={handleRefresh}
           style={{
-            backgroundColor: "#0d6efd",
+            backgroundColor: "#6f533b",
             color: "#fff",
             border: "none",
             borderRadius: "5px",

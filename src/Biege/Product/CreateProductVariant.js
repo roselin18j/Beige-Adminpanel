@@ -8,15 +8,15 @@
 // // ================= TAILWIND CLASS HELPERS =================
 
 // const btnPrimary =
-//   "rounded-md bg-[#e98d9d] px-[18px] py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#d97589] disabled:cursor-not-allowed disabled:opacity-60";
+//   "rounded-md bg-[#6f533b] px-[18px] py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#6f533b] disabled:cursor-not-allowed disabled:opacity-60";
 
 // const btnGhost =
-//   "rounded-md border border-[#e3c8cc] bg-white px-[18px] py-2.5 text-[13px] font-semibold text-[#8c3d4e] transition hover:border-[#e98d9d] hover:bg-[#faf2f3] disabled:cursor-not-allowed disabled:opacity-60";
+//   "rounded-md border border-[#e0d3c5] bg-white px-[18px] py-2.5 text-[13px] font-semibold text-[#5a432f] transition hover:border-[#6f533b] hover:bg-[#faf6f0] disabled:cursor-not-allowed disabled:opacity-60";
 
 // const fieldClass =
-//   "w-full rounded-md border border-[#e3c8cc] bg-white px-3 py-2.5 text-[13px] text-[#26334a] outline-none transition focus:border-[#e98d9d] focus:ring-4 focus:ring-[#e98d9d]/30";
+//   "w-full rounded-md border border-[#e0d3c5] bg-white px-3 py-2.5 text-[13px] text-[#2f2822] outline-none transition focus:border-[#6f533b] focus:ring-4 focus:ring-[#6f533b]/30";
 
-// const labelClass = "text-xs font-semibold text-[#8c3d4e]";
+// const labelClass = "text-xs font-semibold text-[#5a432f]";
 
 // const initialValues = {
 //   productId: "",
@@ -304,14 +304,14 @@
 //   // =====================================
 
 //   return (
-//     <div className="min-h-screen bg-[#f6f7fb] p-4 sm:p-7">
+//     <div className="min-h-screen bg-[#faf7f3] p-4 text-[#2f2822] md:p-7">
 //       {/* HEADER */}
 //       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
 //         <div>
-//           <h3 className="mb-1.5 text-[28px] font-bold text-[#e9899d]">
+//           <h1 className="mb-1.5 text-[28px] font-bold text-[#6f533b]">
 //             {isEditWizard ? "Update Product Variant" : "Create Product Variant"}
-//           </h3>
-//           <p className="text-sm text-[#8791a5]">
+//           </h1>
+//           <p className="text-sm text-[#75695f]">
 //             Add size, volume or shade options with price and stock.
 //           </p>
 //         </div>
@@ -323,10 +323,10 @@
 //       </div>
 
 //       {/* CARD */}
-//       <div className="rounded-[13px] border border-[#edf0f5] bg-white p-5 shadow-[0_3px_12px_rgba(30,40,70,0.035)] sm:p-6">
+//       <div className="rounded-[13px] border border-[#ebe3d9] bg-white p-5 shadow-[0_3px_12px_rgba(30,40,70,0.035)] sm:p-6">
 //         {loading ? (
-//           <div className="py-10 text-center text-[#8791a5]">
-//             <div className="mx-auto mb-3 h-7 w-7 animate-spin rounded-full border-[3px] border-[#e3c8cc] border-t-[#e98d9d]" />
+//           <div className="py-10 text-center text-[#75695f]">
+//             <div className="mx-auto mb-3 h-7 w-7 animate-spin rounded-full border-[3px] border-[#e0d3c5] border-t-[#6f533b]" />
 //             <p className="text-sm">Loading product variant...</p>
 //           </div>
 //         ) : (
@@ -469,7 +469,7 @@
 
 //             {/* BUTTONS */}
 
-//             <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5 border-t border-[#edf0f5] pt-5">
+//             <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5 border-t border-[#ebe3d9] pt-5">
 //               <button
 //                 type="button"
 //                 className={btnGhost}
@@ -515,15 +515,15 @@ import { faArrowLeft, faSave } from "@fortawesome/free-solid-svg-icons";
 // ================= TAILWIND CLASS HELPERS =================
 
 const btnPrimary =
-  "rounded-md bg-[#e98d9d] px-[18px] py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#d97589] disabled:cursor-not-allowed disabled:opacity-60";
+  "rounded-md bg-[#6f533b] px-[18px] py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#6f533b] disabled:cursor-not-allowed disabled:opacity-60";
 
 const btnGhost =
-  "rounded-md border border-[#e3c8cc] bg-white px-[18px] py-2.5 text-[13px] font-semibold text-[#8c3d4e] transition hover:border-[#e98d9d] hover:bg-[#faf2f3] disabled:cursor-not-allowed disabled:opacity-60";
+  "rounded-md border border-[#e0d3c5] bg-white px-[18px] py-2.5 text-[13px] font-semibold text-[#5a432f] transition hover:border-[#6f533b] hover:bg-[#faf6f0] disabled:cursor-not-allowed disabled:opacity-60";
 
 const fieldClass =
-  "w-full rounded-md border border-[#e3c8cc] bg-white px-3 py-2.5 text-[13px] text-[#26334a] outline-none transition focus:border-[#e98d9d] focus:ring-4 focus:ring-[#e98d9d]/30";
+  "w-full rounded-md border border-[#e0d3c5] bg-white px-3 py-2.5 text-[13px] text-[#2f2822] outline-none transition focus:border-[#6f533b] focus:ring-4 focus:ring-[#6f533b]/30";
 
-const labelClass = "text-xs font-semibold text-[#8c3d4e]";
+const labelClass = "text-xs font-semibold text-[#5a432f]";
 
 // ================= DEFAULT SHADE PROFILE =================
 
@@ -969,19 +969,19 @@ function CreateProductVariant() {
   // =====================================
 
   return (
-    <div className="min-h-screen bg-[#f6f7fb] p-4 sm:p-7">
+    <div className="min-h-screen bg-[#faf7f3] p-4 text-[#2f2822] md:p-7">
 
       {/* HEADER */}
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="mb-1.5 text-[28px] font-bold text-[#e9899d]">
+          <h1 className="mb-1.5 text-[28px] font-bold text-[#6f533b]">
             {isEditWizard
               ? "Update Product Variant"
               : "Create Product Variant"}
-          </h3>
+          </h1>
 
-          <p className="text-sm text-[#8791a5]">
+          <p className="text-sm text-[#75695f]">
             Add size, volume or shade options with price and stock.
           </p>
         </div>
@@ -998,11 +998,11 @@ function CreateProductVariant() {
 
       {/* CARD */}
 
-      <div className="rounded-[13px] border border-[#edf0f5] bg-white p-5 shadow-[0_3px_12px_rgba(30,40,70,0.035)] sm:p-6">
+      <div className="rounded-[13px] border border-[#ebe3d9] bg-white p-5 shadow-[0_3px_12px_rgba(30,40,70,0.035)] sm:p-6">
 
         {loading ? (
-          <div className="py-10 text-center text-[#8791a5]">
-            <div className="mx-auto mb-3 h-7 w-7 animate-spin rounded-full border-[3px] border-[#e3c8cc] border-t-[#e98d9d]" />
+          <div className="py-10 text-center text-[#75695f]">
+            <div className="mx-auto mb-3 h-7 w-7 animate-spin rounded-full border-[3px] border-[#e0d3c5] border-t-[#6f533b]" />
             <p className="text-sm">Loading product variant...</p>
           </div>
         ) : (
@@ -1147,9 +1147,9 @@ function CreateProductVariant() {
               {/* SHADE PROFILE */}
 
               {formData.variantType === "SHADE" && (
-                <div className="md:col-span-2 mt-2 rounded-lg border border-[#e3c8cc] bg-[#fffafb] p-4">
+                <div className="md:col-span-2 mt-2 rounded-lg border border-[#e0d3c5] bg-[#fffafb] p-4">
 
-                  <h4 className="mb-4 text-sm font-bold text-[#8c3d4e]">
+                  <h4 className="mb-4 text-sm font-bold text-[#5a432f]">
                     Shade Profile
                   </h4>
 
@@ -1330,7 +1330,7 @@ function CreateProductVariant() {
 
             {/* BUTTONS */}
 
-            <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5 border-t border-[#edf0f5] pt-5">
+            <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5 border-t border-[#ebe3d9] pt-5">
 
               <button
                 type="button"

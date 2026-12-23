@@ -15,18 +15,18 @@ const theme = {
   headText: "#6f533b",
   brown: "#5a432f",
   primary: "#6f533b",
-  navy: "#1f2a4a",
-  muted: "#7f8ba5",
-  border: "#e9ebf3",
-  inputBg: "#f5f6fb",
+  navy: "#2f2822",
+  muted: "#75695f",
+  border: "#ebe3d9",
+  inputBg: "#faf7f3",
   hover: "#fff9ef",
 };
 
 const inputCls =
-  "w-full rounded-[10px] border border-[#e9ebf3] bg-[#f5f6fb] px-3 py-2.5 text-sm text-[#1f2a4a] outline-none focus:border-[#6f533b] focus:ring-1 focus:ring-[#6f533b]";
+  "w-full rounded-[10px] border border-[#ebe3d9] bg-[#faf7f3] px-3 py-2.5 text-sm text-[#2f2822] outline-none focus:border-[#6f533b] focus:ring-1 focus:ring-[#6f533b]";
 
 const labelCls =
-  "mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#7f8ba5]";
+  "mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#75695f]";
 
 const btnBase =
   "inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50";
@@ -35,7 +35,7 @@ const btnPrimary =
   `${btnBase} bg-[#6f533b] text-white hover:bg-[#5a432f]`;
 
 const btnOutline =
-  `${btnBase} border border-[#e9ebf3] bg-white text-[#5a432f] hover:bg-[#fff9ef]`;
+  `${btnBase} border border-[#ebe3d9] bg-white text-[#5a432f] hover:bg-[#fff9ef]`;
 
 const getPayload = (response) =>
   response?.data?.data || response?.data || response || {};
@@ -103,7 +103,7 @@ const StatusBadge = ({ status }) => {
     BLOCKED: "bg-red-50 text-red-700",
     PENDING: "bg-amber-50 text-amber-700",
     COMPLETED: "bg-green-50 text-green-700",
-    PROCESSING: "bg-blue-50 text-blue-700",
+    PROCESSING: "bg-[#f3ebe0] text-[#5a432f]",
     FAILED: "bg-red-50 text-red-700",
   };
 
@@ -124,7 +124,7 @@ const Modal = ({
   footer,
   size = "max-w-5xl",
 }) => (
-  <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1f2a4a]/45 p-3 sm:p-5">
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2f2822]/45 p-3 sm:p-5">
     <div
       className={`flex max-h-[92vh] w-full ${size} flex-col overflow-hidden rounded-2xl bg-white shadow-2xl`}
     >
@@ -143,7 +143,7 @@ const Modal = ({
       <div className="overflow-y-auto p-5">{children}</div>
 
       {footer && (
-        <div className="flex flex-wrap justify-end gap-2 border-t border-[#e9ebf3] bg-white px-5 py-4">
+        <div className="flex flex-wrap justify-end gap-2 border-t border-[#ebe3d9] bg-white px-5 py-4">
           {footer}
         </div>
       )}
@@ -152,18 +152,18 @@ const Modal = ({
 );
 
 const SummaryCard = ({ title, value, icon, description }) => (
-  <div className="rounded-xl border border-[#e9ebf3] bg-white p-4 shadow-sm">
+  <div className="rounded-xl border border-[#ebe3d9] bg-white p-4 shadow-sm">
     <div className="flex items-center justify-between">
-      <p className="text-sm font-medium text-[#7f8ba5]">{title}</p>
+      <p className="text-sm font-medium text-[#75695f]">{title}</p>
       <span className="text-xl">{icon}</span>
     </div>
 
-    <h3 className="mt-2 text-2xl font-bold text-[#1f2a4a]">
+    <h3 className="mt-2 text-2xl font-bold text-[#2f2822]">
       {value ?? 0}
     </h3>
 
     {description && (
-      <p className="mt-1 text-xs text-[#7f8ba5]">{description}</p>
+      <p className="mt-1 text-xs text-[#75695f]">{description}</p>
     )}
   </div>
 );
@@ -547,10 +547,10 @@ const Customers = () => {
             </div>
 
             <div className="min-w-0">
-              <p className="truncate font-semibold text-[#1f2a4a]">
+              <p className="truncate font-semibold text-[#2f2822]">
                 {getCustomerName(row)}
               </p>
-              <p className="text-xs text-[#7f8ba5]">
+              <p className="text-xs text-[#75695f]">
                 {row?.customerId || row?._id || "-"}
               </p>
             </div>
@@ -562,7 +562,7 @@ const Customers = () => {
         minWidth: "190px",
         selector: (row) => row?.email || "-",
         cell: (row) => (
-          <span className="text-sm text-[#1f2a4a]">
+          <span className="text-sm text-[#2f2822]">
             {row?.email || "-"}
           </span>
         ),
@@ -572,7 +572,7 @@ const Customers = () => {
         minWidth: "130px",
         selector: (row) => row?.mobile || row?.phone || "-",
         cell: (row) => (
-          <span className="text-sm text-[#1f2a4a]">
+          <span className="text-sm text-[#2f2822]">
             {row?.mobile || row?.phone || "-"}
           </span>
         ),
@@ -582,7 +582,7 @@ const Customers = () => {
         minWidth: "125px",
         selector: (row) => row?.createdAt || "",
         cell: (row) => (
-          <span className="text-sm text-[#1f2a4a]">
+          <span className="text-sm text-[#2f2822]">
             {formatDate(row?.createdAt)}
           </span>
         ),
@@ -593,7 +593,7 @@ const Customers = () => {
         selector: (row) =>
           row?.ordersCount ?? row?.totalOrders ?? row?.orderCount ?? 0,
         cell: (row) => (
-          <span className="font-semibold text-[#1f2a4a]">
+          <span className="font-semibold text-[#2f2822]">
             {row?.ordersCount ?? row?.totalOrders ?? row?.orderCount ?? 0}
           </span>
         ),
@@ -613,7 +613,7 @@ const Customers = () => {
         minWidth: "120px",
         selector: (row) => row?.lastOrderDate || "",
         cell: (row) => (
-          <span className="text-sm text-[#1f2a4a]">
+          <span className="text-sm text-[#2f2822]">
             {formatDate(row?.lastOrderDate)}
           </span>
         ),
@@ -648,7 +648,7 @@ const Customers = () => {
           <button
             type="button"
             onClick={() => selectCustomer(row._id || row.id)}
-            className="rounded-lg border border-[#e9ebf3] bg-white px-3 py-2 text-xs font-semibold text-[#6f533b] hover:bg-[#fff9ef]"
+            className="rounded-lg border border-[#ebe3d9] bg-white px-3 py-2 text-xs font-semibold text-[#6f533b] hover:bg-[#fff9ef]"
           >
             View
           </button>
@@ -718,30 +718,30 @@ const Customers = () => {
             profile?.orders?.length ??
             0
           }
-          icon="🛍️"
+          icon={<i className="fa-solid fa-bag-shopping text-[#6f533b]" aria-hidden="true"></i>}
         />
 
         <SummaryCard
           title="Total Spend"
           value={formatCurrency(profile?.totalSpend)}
-          icon="💰"
+          icon={<i className="fa-solid fa-indian-rupee-sign text-[#6f533b]" aria-hidden="true"></i>}
         />
 
         <SummaryCard
           title="AI Scans"
           value={profile?.aiScansCount ?? profile?.aiScanCount ?? 0}
-          icon="✨"
+          icon={<i className="fa-solid fa-wand-magic-sparkles text-[#6f533b]" aria-hidden="true"></i>}
         />
 
         <SummaryCard
           title="Wishlist Items"
           value={profile?.wishlistCount ?? profile?.wishlist?.length ?? 0}
-          icon="❤️"
+          icon={<i className="fa-solid fa-heart text-[#6f533b]" aria-hidden="true"></i>}
         />
       </div>
 
       {profile.privacyRequests?.length > 0 && (
-        <section className="rounded-xl border border-[#e9ebf3] p-4">
+        <section className="rounded-xl border border-[#ebe3d9] p-4">
           <h3 className="mb-2 font-semibold">Privacy requests</h3>
           <ul className="space-y-2 text-sm">
             {profile.privacyRequests.map((request) => (
@@ -754,7 +754,7 @@ const Customers = () => {
         </section>
       )}
 
-      <div className="rounded-xl border border-[#e9ebf3] p-4">
+      <div className="rounded-xl border border-[#ebe3d9] p-4">
         <h3 className="mb-4 font-semibold text-[#5a432f]">
           Customer Information
         </h3>
@@ -762,35 +762,35 @@ const Customers = () => {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <p className={labelCls}>Full Name</p>
-            <p className="text-sm font-medium text-[#1f2a4a]">
+            <p className="text-sm font-medium text-[#2f2822]">
               {getCustomerName(profile)}
             </p>
           </div>
 
           <div>
             <p className={labelCls}>Email</p>
-            <p className="text-sm font-medium text-[#1f2a4a]">
+            <p className="text-sm font-medium text-[#2f2822]">
               {profile?.email || "-"}
             </p>
           </div>
 
           <div>
             <p className={labelCls}>Phone</p>
-            <p className="text-sm font-medium text-[#1f2a4a]">
+            <p className="text-sm font-medium text-[#2f2822]">
               {profile?.mobile || profile?.phone || "-"}
             </p>
           </div>
 
           <div>
             <p className={labelCls}>Sign-up Date</p>
-            <p className="text-sm font-medium text-[#1f2a4a]">
+            <p className="text-sm font-medium text-[#2f2822]">
               {formatDate(profile?.createdAt)}
             </p>
           </div>
 
           <div>
             <p className={labelCls}>Last Order</p>
-            <p className="text-sm font-medium text-[#1f2a4a]">
+            <p className="text-sm font-medium text-[#2f2822]">
               {formatDate(profile?.lastOrderDate)}
             </p>
           </div>
@@ -807,7 +807,7 @@ const Customers = () => {
         </div>
       </div>
 
-      <div className="rounded-xl border border-[#e9ebf3] p-4">
+      <div className="rounded-xl border border-[#ebe3d9] p-4">
         <h3 className="mb-3 font-semibold text-[#5a432f]">
           Customer Tags
         </h3>
@@ -823,7 +823,7 @@ const Customers = () => {
               </span>
             ))
           ) : (
-            <p className="text-sm text-[#7f8ba5]">No tags assigned</p>
+            <p className="text-sm text-[#75695f]">No tags assigned</p>
           )}
         </div>
 
@@ -854,7 +854,7 @@ const Customers = () => {
     const orders = getArray(profile, ["orders"]);
 
     return (
-      <div className="overflow-x-auto rounded-xl border border-[#e9ebf3]">
+      <div className="overflow-x-auto rounded-xl border border-[#ebe3d9]">
         <table className="w-full min-w-[650px] text-left text-sm">
           <thead className="bg-[#f0e5d3] text-xs uppercase text-[#6f533b]">
             <tr>
@@ -871,9 +871,9 @@ const Customers = () => {
               orders.map((order, index) => (
                 <tr
                   key={order?._id || index}
-                  className="border-t border-[#e9ebf3]"
+                  className="border-t border-[#ebe3d9]"
                 >
-                  <td className="p-3 font-semibold text-[#1f2a4a]">
+                  <td className="p-3 font-semibold text-[#2f2822]">
                     {order?.orderId || order?.orderNumber || order?._id}
                   </td>
                   <td className="p-3">
@@ -892,7 +892,7 @@ const Customers = () => {
               ))
             ) : (
               <tr>
-                <td colSpan="5" className="p-8 text-center text-[#7f8ba5]">
+                <td colSpan="5" className="p-8 text-center text-[#75695f]">
                   No orders found
                 </td>
               </tr>
@@ -912,7 +912,7 @@ const Customers = () => {
           addresses.map((address, index) => (
             <div
               key={address?._id || index}
-              className="rounded-xl border border-[#e9ebf3] p-4"
+              className="rounded-xl border border-[#ebe3d9] p-4"
             >
               <div className="mb-2 flex items-center justify-between">
                 <h3 className="font-semibold text-[#5a432f]">
@@ -926,11 +926,11 @@ const Customers = () => {
                 )}
               </div>
 
-              <p className="text-sm font-medium text-[#1f2a4a]">
+              <p className="text-sm font-medium text-[#2f2822]">
                 {address?.name || getCustomerName(profile)}
               </p>
 
-              <p className="mt-2 text-sm leading-6 text-[#7f8ba5]">
+              <p className="mt-2 text-sm leading-6 text-[#75695f]">
                 {[
                   address?.address,
                   address?.street,
@@ -943,13 +943,13 @@ const Customers = () => {
                   .join(", ") || "Address details unavailable"}
               </p>
 
-              <p className="mt-2 text-sm text-[#1f2a4a]">
+              <p className="mt-2 text-sm text-[#2f2822]">
                 {address?.mobile || address?.phone || ""}
               </p>
             </div>
           ))
         ) : (
-          <p className="col-span-full py-10 text-center text-sm text-[#7f8ba5]">
+          <p className="col-span-full py-10 text-center text-sm text-[#75695f]">
             No addresses found
           </p>
         )}
@@ -971,7 +971,7 @@ const Customers = () => {
           history.map((item, index) => (
             <div
               key={item?._id || index}
-              className="rounded-xl border border-[#e9ebf3] p-4"
+              className="rounded-xl border border-[#ebe3d9] p-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-semibold text-[#5a432f]">
@@ -981,12 +981,12 @@ const Customers = () => {
                     "AI Scan"}
                 </h3>
 
-                <span className="text-xs text-[#7f8ba5]">
+                <span className="text-xs text-[#75695f]">
                   {formatDate(item?.createdAt)}
                 </span>
               </div>
 
-              <p className="mt-2 text-sm text-[#7f8ba5]">
+              <p className="mt-2 text-sm text-[#75695f]">
                 {item?.result || item?.description || item?.summary || "AI analysis"}
               </p>
 
@@ -995,19 +995,19 @@ const Customers = () => {
                   <img
                     src={item.image || item.imageUrl}
                     alt="Customer AI scan"
-                    className="mt-3 h-36 w-36 rounded-xl border border-[#e9ebf3] object-cover"
+                    className="mt-3 h-36 w-36 rounded-xl border border-[#ebe3d9] object-cover"
                   />
                 )}
 
               {item?.customerOptedIn !== true && (
-                <p className="mt-3 text-xs text-[#7f8ba5]">
+                <p className="mt-3 text-xs text-[#75695f]">
                   Customer has not opted in to display images.
                 </p>
               )}
             </div>
           ))
         ) : (
-          <p className="py-10 text-center text-sm text-[#7f8ba5]">
+          <p className="py-10 text-center text-sm text-[#75695f]">
             No AI history found
           </p>
         )}
@@ -1027,7 +1027,7 @@ const Customers = () => {
             return (
               <div
                 key={item?._id || index}
-                className="rounded-xl border border-[#e9ebf3] p-3"
+                className="rounded-xl border border-[#ebe3d9] p-3"
               >
                 {(product?.productimages?.[0]?.media ||
                   product?.image ||
@@ -1043,7 +1043,7 @@ const Customers = () => {
                     />
                   )}
 
-                <p className="font-semibold text-[#1f2a4a]">
+                <p className="font-semibold text-[#2f2822]">
                   {product?.productname || product?.name || "Product"}
                 </p>
 
@@ -1054,7 +1054,7 @@ const Customers = () => {
             );
           })
         ) : (
-          <p className="col-span-full py-10 text-center text-sm text-[#7f8ba5]">
+          <p className="col-span-full py-10 text-center text-sm text-[#75695f]">
             No wishlist items found
           </p>
         )}
@@ -1071,7 +1071,7 @@ const Customers = () => {
           reviews.map((review, index) => (
             <div
               key={review?._id || index}
-              className="rounded-xl border border-[#e9ebf3] p-4"
+              className="rounded-xl border border-[#ebe3d9] p-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-semibold text-[#5a432f]">
@@ -1085,17 +1085,17 @@ const Customers = () => {
                 </span>
               </div>
 
-              <p className="mt-2 text-sm text-[#1f2a4a]">
+              <p className="mt-2 text-sm text-[#2f2822]">
                 {review?.comment || review?.review || "No review comment"}
               </p>
 
-              <p className="mt-2 text-xs text-[#7f8ba5]">
+              <p className="mt-2 text-xs text-[#75695f]">
                 {formatDate(review?.createdAt)}
               </p>
             </div>
           ))
         ) : (
-          <p className="py-10 text-center text-sm text-[#7f8ba5]">
+          <p className="py-10 text-center text-sm text-[#75695f]">
             No reviews found
           </p>
         )}
@@ -1110,7 +1110,7 @@ const Customers = () => {
       <div className="space-y-4">
         <form
           onSubmit={handleAddNote}
-          className="rounded-xl border border-[#e9ebf3] bg-[#fffdf9] p-4"
+          className="rounded-xl border border-[#ebe3d9] bg-[#fffdf9] p-4"
         >
           <label className={labelCls}>Add Support Note</label>
 
@@ -1138,20 +1138,20 @@ const Customers = () => {
             notes.map((item, index) => (
               <div
                 key={item?._id || index}
-                className="rounded-xl border border-[#e9ebf3] p-4"
+                className="rounded-xl border border-[#ebe3d9] p-4"
               >
-                <p className="text-sm text-[#1f2a4a]">
+                <p className="text-sm text-[#2f2822]">
                   {item?.note || item?.message || "-"}
                 </p>
 
-                <p className="mt-2 text-xs text-[#7f8ba5]">
+                <p className="mt-2 text-xs text-[#75695f]">
                   {item?.createdBy?.name || item?.createdBy || "Admin"} ·{" "}
                   {formatDate(item?.createdAt)}
                 </p>
               </div>
             ))
           ) : (
-            <p className="py-6 text-center text-sm text-[#7f8ba5]">
+            <p className="py-6 text-center text-sm text-[#75695f]">
               No support notes added
             </p>
           )}
@@ -1173,7 +1173,7 @@ const Customers = () => {
   const renderActiveTab = () => {
     if (detailsLoading) {
       return (
-        <div className="py-16 text-center text-sm text-[#7f8ba5]">
+        <div className="py-16 text-center text-sm text-[#75695f]">
           Loading customer details...
         </div>
       );
@@ -1202,7 +1202,7 @@ const Customers = () => {
   // --------------------------------------------------
 
   return (
-    <div className="min-h-screen space-y-5 bg-[#faf9f6] p-4 sm:p-6">
+    <div className="min-h-screen space-y-5 bg-[#faf7f3] p-4 md:p-7">
       {/* PAGE HEADER */}
 
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
@@ -1211,7 +1211,7 @@ const Customers = () => {
             Customers
           </h1>
 
-          <p className="mt-1 text-sm text-[#7f8ba5]">
+          <p className="mt-1 text-sm text-[#75695f]">
             Manage customer profiles, orders, activity and privacy requests
           </p>
         </div>
@@ -1222,7 +1222,7 @@ const Customers = () => {
           onClick={fetchCustomers}
           disabled={loading}
         >
-          ↻ Refresh
+          <i className="fa-solid fa-rotate mr-2" aria-hidden="true"></i>Refresh
         </button>
       </div>
 
@@ -1232,31 +1232,31 @@ const Customers = () => {
         <SummaryCard
           title="Total Customers"
           value={summary?.totalCustomers ?? totalRows}
-          icon="👥"
+          icon={<i className="fa-solid fa-users text-[#6f533b]" aria-hidden="true"></i>}
         />
 
         <SummaryCard
           title="Active Customers"
           value={summary?.activeCustomers ?? 0}
-          icon="🟢"
+          icon={<i className="fa-solid fa-circle-check text-[#6f533b]" aria-hidden="true"></i>}
         />
 
         <SummaryCard
           title="Blocked Customers"
           value={summary?.blockedCustomers ?? 0}
-          icon="🚫"
+          icon={<i className="fa-solid fa-ban text-[#6f533b]" aria-hidden="true"></i>}
         />
 
         <SummaryCard
           title="Total Customer Spend"
           value={formatCurrency(summary?.totalSpend)}
-          icon="💰"
+          icon={<i className="fa-solid fa-indian-rupee-sign text-[#6f533b]" aria-hidden="true"></i>}
         />
       </div>
 
       {/* FILTERS */}
 
-      <div className="rounded-xl border border-[#e9ebf3] bg-white p-4 shadow-sm">
+      <div className="rounded-xl border border-[#ebe3d9] bg-white p-4 shadow-sm">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           <div className="md:col-span-2">
             <label className={labelCls}>Search Customers</label>
@@ -1295,14 +1295,14 @@ const Customers = () => {
 
       {/* CUSTOMER TABLE */}
 
-      <div className="overflow-hidden rounded-xl border border-[#e9ebf3] bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e9ebf3] px-4 py-4">
+      <div className="overflow-hidden rounded-xl border border-[#ebe3d9] bg-white shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ebe3d9] px-4 py-4">
           <div>
             <h2 className="font-semibold text-[#5a432f]">
               Customer List
             </h2>
 
-            <p className="mt-1 text-xs text-[#7f8ba5]">
+            <p className="mt-1 text-xs text-[#75695f]">
               View and manage registered customers
             </p>
           </div>
@@ -1332,7 +1332,7 @@ const Customers = () => {
           responsive
           persistTableHead
           noDataComponent={
-            <div className="py-12 text-center text-sm text-[#7f8ba5]">
+            <div className="py-12 text-center text-sm text-[#75695f]">
               No customers found
             </div>
           }
@@ -1383,18 +1383,18 @@ const Customers = () => {
         >
           {/* PROFILE HEADER */}
 
-          <div className="mb-5 flex flex-col justify-between gap-4 rounded-xl border border-[#e9ebf3] bg-[#fffdf9] p-4 sm:flex-row sm:items-center">
+          <div className="mb-5 flex flex-col justify-between gap-4 rounded-xl border border-[#ebe3d9] bg-[#fffdf9] p-4 sm:flex-row sm:items-center">
             <div className="flex items-center gap-3">
               <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#f0e5d3] text-xl font-bold text-[#6f533b]">
                 {getCustomerName(profile)?.charAt(0)?.toUpperCase() || "C"}
               </div>
 
               <div>
-                <h3 className="text-lg font-bold text-[#1f2a4a]">
+                <h3 className="text-lg font-bold text-[#2f2822]">
                   {getCustomerName(profile)}
                 </h3>
 
-                <p className="text-sm text-[#7f8ba5]">
+                <p className="text-sm text-[#75695f]">
                   {profile?.email || "-"}
                 </p>
 
@@ -1410,7 +1410,7 @@ const Customers = () => {
             </div>
 
             <div className="text-left sm:text-right">
-              <p className="text-xs text-[#7f8ba5]">Customer Since</p>
+              <p className="text-xs text-[#75695f]">Customer Since</p>
               <p className="mt-1 font-semibold text-[#5a432f]">
                 {formatDate(profile?.createdAt)}
               </p>
@@ -1419,7 +1419,7 @@ const Customers = () => {
 
           {/* PROFILE TABS */}
 
-          <div className="mb-5 flex gap-2 overflow-x-auto border-b border-[#e9ebf3] pb-2">
+          <div className="mb-5 flex gap-2 overflow-x-auto border-b border-[#ebe3d9] pb-2">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
@@ -1427,7 +1427,7 @@ const Customers = () => {
                 onClick={() => setActiveTab(tab.id)}
                 className={`shrink-0 rounded-lg px-4 py-2 text-sm font-semibold transition ${activeTab === tab.id
                     ? "bg-[#6f533b] text-white"
-                    : "bg-[#f5f6fb] text-[#6f533b] hover:bg-[#f0e5d3]"
+                    : "bg-[#faf7f3] text-[#6f533b] hover:bg-[#f0e5d3]"
                   }`}
               >
                 {tab.label}
@@ -1443,13 +1443,13 @@ const Customers = () => {
 
           {/* PRIVACY REQUESTS */}
 
-          <div className="mt-6 rounded-xl border border-[#e9ebf3] p-4">
+          <div className="mt-6 rounded-xl border border-[#ebe3d9] p-4">
             <div className="mb-3">
               <h3 className="font-semibold text-[#5a432f]">
                 Privacy Requests (DPDP)
               </h3>
 
-              <p className="mt-1 text-xs text-[#7f8ba5]">
+              <p className="mt-1 text-xs text-[#75695f]">
                 Customer data export and account/face-data deletion requests
               </p>
             </div>

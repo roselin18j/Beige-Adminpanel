@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { Suspense, lazy, useEffect, useState } from "react";
 import {
   Link,
   useLocation,
@@ -8,83 +8,77 @@ import {
   Navigate,
 } from "react-router-dom";
 
-import { GrClose, GrMenu } from "react-icons/gr";
-import { IoMdLogOut } from "react-icons/io";
+import {
+  FiArchive, FiBarChart2, FiBell, FiBox, FiCamera, FiClipboard, FiCreditCard, FiDroplet, FiFileText, FiGrid, FiHome,
+  FiLayers, FiLogOut, FiMenu, FiPercent, FiRotateCcw, FiSettings, FiShield, FiShoppingBag, FiStar, FiTruck, FiUserCheck,
+  FiUsers, FiX, FiZap,
+} from "react-icons/fi";
 
 import "../Assets/css/Dashboard.css";
 
 // API
 import { makeApiRequest } from "../AxiosServices/apiCall";
+import ProductPageLayout from "../Biege/Product/ProductPageLayout";
+import ModuleTabsPage from "../Biege/AIStudio/ModuleTabsPage";
 
-// Permission Components
-import AddSubadmin from "../Biege/ModulePermission/AddSubadmin";
-import ViewSubAdmin from "../Biege/ModulePermission/ViewSubAdmin";
-import EditSubAdmin from "../Biege/ModulePermission/EditSubAdmin";
+// Each page loads when it is first opened.
+const AddSubadmin = lazy(() => import("../Biege/ModulePermission/AddSubadmin"));
+const ViewSubAdmin = lazy(() => import("../Biege/ModulePermission/ViewSubAdmin"));
+const EditSubAdmin = lazy(() => import("../Biege/ModulePermission/EditSubAdmin"));
+const ViewProduct = lazy(() => import("../Biege/Product/ViewProduct"));
+const ProductBasics = lazy(() => import("../Biege/Product/ProductBasics"));
+const AddEditBasic = lazy(() => import("../Biege/Product/AddEditBasic"));
+const CreateProduct = lazy(() => import("../Biege/Product/CreateProduct"));
+const EditProduct = lazy(() => import("../Biege/Product/EditProduct"));
+const ProductPricing = lazy(() => import("../Biege/Product/ProductPricing"));
+const ProductMedia = lazy(() => import("../Biege/Product/ProductMedia"));
+const ProductVariants = lazy(() => import("../Biege/Product/ProductVariants"));
+const ProductIngredients = lazy(() => import("../Biege/Product/ProductIngredients"));
+const CreateProductmedia = lazy(() => import("../Biege/Product/CreateProductmedia"));
+const EditProductMedia = lazy(() => import("../Biege/Product/EditProductMedia"));
+const ViewProductMedia = lazy(() => import("../Biege/Product/ViewProductMedia"));
+const CreateProductVariant = lazy(() => import("../Biege/Product/CreateProductVariant"));
+const EditProductVariant = lazy(() => import("../Biege/Product/EditProductVariant"));
+const ViewProductVariant = lazy(() => import("../Biege/Product/ViewProductVariant"));
+const CreateProductIngredients = lazy(() => import("../Biege/Product/CreateProductIngredients"));
+const EditProductIngredients = lazy(() => import("../Biege/Product/EditProductIngredients"));
+const ViewProductIngredients = lazy(() => import("../Biege/Product/ViewProductIngredients"));
+const ProductAiTags = lazy(() => import("../Biege/Product/ProductAiTags/ProductAiTags"));
+const EditProductAiTags = lazy(() => import("../Biege/Product/ProductAiTags/EditProductAiTags"));
+const ViewCategories = lazy(() => import("../Biege/Categories/ViewCategories"));
+const ViewCollections = lazy(() => import("../Biege/Categories/ViewCollections"));
+const ViewInventory = lazy(() => import("../Biege/Inventory/ViewInventory"));
+const ViewWarehouse = lazy(() => import("../Biege/Inventory/ViewWarehouse"));
+const ExpiryManagement = lazy(() => import("../Biege/Inventory/ExpiryManagement"));
+const Dashboard = lazy(() => import("../Dashboard"));
+const OrdersList = lazy(() => import("../Biege/Orders/OrdersList"));
+const Returnsrefunds = lazy(() => import("../Biege/Returns/ViewReturns"));
+const PaymentManagement = lazy(() => import("../Biege/Payment/PaymentManagement"));
+const Customer = lazy(() => import("../Biege/Customers/Customers"));
+const Reviews = lazy(() => import("../Biege/Review/ReviewsManagement"));
+const Marketing = lazy(() => import("../Biege/Marketing/MarketManagement"));
+const ContentManagement = lazy(() => import("../Biege/ContentMangement/ContentManagement"));
+const NotificationManagement = lazy(() => import("../Biege/Notifications/NotificationManagement"));
+const Reports = lazy(() => import("../Biege/Reports/Reports"));
+const Settings = lazy(() => import("../Biege/Settings/Settings"));
+const ConcernLibrary = lazy(() => import("../Biege/AIStudio/ConcernLibrary"));
+const CaptureSettings = lazy(() => import("../Biege/AIStudio/CaptureSettings"));
+const QuestionBank = lazy(() => import("../Biege/AIStudio/QuestionBank"));
+const RoutineTemplates = lazy(() => import("../Biege/AIStudio/RoutineTemplates"));
+const SkinTypes = lazy(() => import("../Biege/AIStudio/SkinTypes"));
+const SkinAITexts = lazy(() => import("../Biege/AIStudio/SkinAITexts"));
+const AIUsage = lazy(() => import("../Biege/AIStudio/AIUsage"));
+const DermatologistAudit = lazy(() => import("../Biege/AIStudio/DermatologistAudit"));
+const ScanLogs = lazy(() => import("../Biege/AIStudio/ScanLogs"));
+const AISafetyRules = lazy(() => import("../Biege/LookAI/AISafetyRules"));
+const LookCategorySettings = lazy(() => import("../Biege/LookAI/LookCategorySettings"));
+const LookRecipeBuilder = lazy(() => import("../Biege/LookAI/LookRecipeBuilder"));
+const ShadeLibrary = lazy(() => import("../Biege/Shades/ShadeLibrary"));
+const Auditlog = lazy(() => import("../Biege/AuditLog/AuditLog"));
 
 // Product Components
-import ViewProduct from "../Biege/Product/ViewProduct";
-import ProductBasics from "../Biege/Product/ProductBasics";
-import AddEditBasic from "../Biege/Product/AddEditBasic";
-
-import CreateProduct from "../Biege/Product/CreateProduct";
-import EditProduct from "../Biege/Product/EditProduct";
-import ProductPricing from "../Biege/Product/ProductPricing";
-import ProductMedia from "../Biege/Product/ProductMedia";
-import ProductVariants from "../Biege/Product/ProductVariants";
-import ProductIngredients from "../Biege/Product/ProductIngredients";
-
-import CreateProductmedia from "../Biege/Product/CreateProductmedia";
-import EditProductMedia from "../Biege/Product/EditProductMedia";
-import ViewProductMedia from "../Biege/Product/ViewProductMedia";
-
-import CreateProductVariant from "../Biege/Product/CreateProductVariant";
-import EditProductVariant from "../Biege/Product/EditProductVariant";
-import ViewProductVariant from "../Biege/Product/ViewProductVariant";
-
-import CreateProductIngredients from "../Biege/Product/CreateProductIngredients";
-import EditProductIngredients from "../Biege/Product/EditProductIngredients";
-import ViewProductIngredients from "../Biege/Product/ViewProductIngredients";
-
-import ProductAiTags from "../Biege/Product/ProductAiTags/ProductAiTags";
-import EditProductAiTags from "../Biege/Product/ProductAiTags/EditProductAiTags";
-
-// Common Product Layout
-import ProductPageLayout from "../Biege/Product/ProductPageLayout";
 
 // Other Components
-import ViewCategories from "../Biege/Categories/ViewCategories";
-import ViewCollections from "../Biege/Categories/ViewCollections";
-import ViewInventory from "../Biege/Inventory/ViewInventory";
-import ViewWarehouse from "../Biege/Inventory/ViewWarehouse";
-import ExpiryManagement from "../Biege/Inventory/ExpiryManagement";
-import Dashboard from "../Dashboard";
-
-import OrdersList from "../Biege/Orders/OrdersList";
-import Returnsrefunds from "../Biege/Returns/ViewReturns";
-import PaymentManagement from "../Biege/Payment/PaymentManagement";
-import Customer from "../Biege/Customers/Customers";
-import Reviews from "../Biege/Review/ReviewsManagement";
-import Marketing from "../Biege/Marketing/MarketManagement";
-import ContentManagement from "../Biege/ContentMangement/ContentManagement";
-import NotificationManagement from "../Biege/Notifications/NotificationManagement";
-import Reports from "../Biege/Reports/Reports";
-import Settings from "../Biege/Settings/Settings";
-import ConcernLibrary from "../Biege/AIStudio/ConcernLibrary";
-import CaptureSettings from "../Biege/AIStudio/CaptureSettings";
-import QuestionBank from "../Biege/AIStudio/QuestionBank";
-import RoutineTemplates from "../Biege/AIStudio/RoutineTemplates";
-import SkinTypes from "../Biege/AIStudio/SkinTypes";
-import SkinAITexts from "../Biege/AIStudio/SkinAITexts";
-import AIUsage from "../Biege/AIStudio/AIUsage";
-import DermatologistAudit from "../Biege/AIStudio/DermatologistAudit";
-import ScanLogs from "../Biege/AIStudio/ScanLogs";
-import ModuleTabsPage from "../Biege/AIStudio/ModuleTabsPage";
-import AISafetyRules from "../Biege/LookAI/AISafetyRules";
-import LookCategorySettings from "../Biege/LookAI/LookCategorySettings";
-import LookRecipeBuilder from "../Biege/LookAI/LookRecipeBuilder";
-import ShadeLibrary from "../Biege/Shades/ShadeLibrary";
-import Auditlog from "../Biege/AuditLog/AuditLog";
-
 
 function AddProductStep() {
   const { productId, tab } = useParams();
@@ -222,7 +216,7 @@ function SideBar() {
   };
 
   const canOpen = (item) =>
-    (item.modules || [item.module]).some((module) => hasModuleAccess(module));
+    item.modules.some((module) => hasModuleAccess(module));
 
   const hasPermission = (module, action) => role === "SUPER_ADMIN" ||
     modulePermissions.some((permission) => permission.module === module && permission[action] === true);
@@ -272,259 +266,101 @@ function SideBar() {
     pathname === "/add-subadmin" ||
     pathname.startsWith("/edit-subadmin/");
 
-  const isCategoryPage = pathname === "/view-categories";
-
-  const isCollection = pathname === "/collections";
-
   const isInventory =
     pathname === "/inventory" || pathname === "/expiry-management";
 
-  const isWarehouse = pathname === "/warehouse";
+  const item = (group, icon, label, to, modules, active = pathname === to) =>
+    ({ group, icon, label, to, modules: [].concat(modules), active });
 
   const menuItems = [
-    {
-      label: "Dashboard",
-      to: "/dashboard",
-      module: "DASHBOARD",
-      active: pathname === "/dashboard",
-    },
-    {
-      label: "Product Details",
-      to: "/view-product",
-      module: "PRODUCT",
-      active: isProductPage,
-    },
-    {
-      label: "Categories Details",
-      to: "/view-categories",
-      module: "CATEGORY",
-      active: isCategoryPage,
-    },
-    {
-      label: "Collections",
-      to: "/collections",
-      module: "COLLECTION",
-      active: isCollection,
-    },
-    {
-      label: "Inventory",
-      to: "/inventory",
-      module: "INVENTORY",
-      active: isInventory,
-    },
-    {
-      label: "Warehouse",
-      to: "/warehouse",
-      module: "WAREHOUSE",
-      active: isWarehouse,
-    },
-    {
-      label: "SubAdmin Details",
-      to: "/view-subadmin",
-      module: "SUB_ADMIN",
-      active: isSubAdminPage,
-    },
-    {
-      label: "Orders",
-      to: "/orderslist",
-      module: "ORDERS",
-      active: pathname === "/orderslist",
-    },
-    {
-      label: "Returns-refunds",
-      to: "/returns-refunds",
-      module: "RETURNS",
-      active: pathname === "/returns-refunds",
-    },
-    {
-      label: "Payments",
-      to: "/payment-management",
-      module: "PAYMENTS",
-      active: pathname === "/payment-management",
-    },
-    {
-      label: "Customers",
-      to: "/customers",
-      module: "CUSTOMERS",
-      active: pathname === "/customers",
-    },
-    {
-      label: "Reviews",
-      to: "/reviews",
-      module: "REVIEWS",
-      active: pathname === "/reviews",
-    },
-    {
-      label: "Marketing",
-      to: "/marketing",
-      module: "MARKETING",
-      active: pathname === "/marketing",
-    },
-    {
-      label: "CMS",
-      to: "/content-management",
-      module: "CMS",
-      active: pathname === "/content-management",
-    },
-    {
-      label: "SkinAI Settings",
-      to: "/skin-ai",
-      modules: ["SKIN_AI"],
-      active: pathname === "/skin-ai",
-    },
-    {
-      label: "LookAI Settings",
-      to: "/look-ai",
-      modules: ["LOOK_AI"],
-      active: pathname === "/look-ai",
-    },
-    {
-      label: "Safety Rules",
-      to: "/ai-safety-rules",
-      modules: ["AI_SAFETY"],
-      active: pathname === "/ai-safety-rules",
-    },
-    {
-      label: "Scan Logs & Feedback",
-      to: "/ai-scan-logs",
-      modules: ["AI_SCAN_LOGS", "AI_DERM_AUDIT"],
-      active: pathname === "/ai-scan-logs",
-    },
-    {
-      label: "Shades",
-      to: "/shades",
-      module: "SHADES",
-      active: pathname === "/shades",
-    },
-    {
-      label: "Notifications",
-      to: "/notifications",
-      module: "NOTIFICATIONS",
-      active: pathname === "/notifications",
-    },
-
-    {
-      label: "Reports",
-      to: "/reports",
-      module: "REPORTS",
-      active: pathname === "/reports",
-    },
-
-    {
-      label: "Settings",
-      to: "/settings",
-      module: "SETTINGS",
-      active: pathname === "/settings",
-    },
-
-
-        {
-      label: "Auditlog",
-      to: "/auditlog",
-      module: "AUDIT_LOG",
-      active: pathname === "/auditlog",
-    },
-
-
+    item("", FiHome, "Dashboard", "/dashboard", "DASHBOARD"),
+    item("Catalogue", FiBox, "Products", "/view-product", "PRODUCT", isProductPage),
+    item("Catalogue", FiGrid, "Categories", "/view-categories", "CATEGORY"),
+    item("Catalogue", FiLayers, "Collections", "/collections", "COLLECTION"),
+    item("Catalogue", FiDroplet, "Shades", "/shades", "SHADES"),
+    item("Catalogue", FiArchive, "Inventory", "/inventory", "INVENTORY", isInventory),
+    item("Catalogue", FiTruck, "Warehouses", "/warehouse", "WAREHOUSE"),
+    item("Sales", FiShoppingBag, "Orders", "/orderslist", "ORDERS"),
+    item("Sales", FiRotateCcw, "Returns & refunds", "/returns-refunds", "RETURNS"),
+    item("Sales", FiCreditCard, "Payments", "/payment-management", "PAYMENTS"),
+    item("Sales", FiUsers, "Customers", "/customers", "CUSTOMERS"),
+    item("Sales", FiStar, "Reviews", "/reviews", "REVIEWS"),
+    item("Growth", FiPercent, "Marketing", "/marketing", "MARKETING"),
+    item("Growth", FiFileText, "Content", "/content-management", "CMS"),
+    item("Growth", FiBell, "Notifications", "/notifications", "NOTIFICATIONS"),
+    item("AI Studio", FiCamera, "SkinAI settings", "/skin-ai", "SKIN_AI"),
+    item("AI Studio", FiZap, "LookAI settings", "/look-ai", "LOOK_AI"),
+    item("AI Studio", FiShield, "Safety rules", "/ai-safety-rules", "AI_SAFETY"),
+    item("AI Studio", FiClipboard, "Scan logs & feedback", "/ai-scan-logs", ["AI_SCAN_LOGS", "AI_DERM_AUDIT"]),
+    item("System", FiBarChart2, "Reports", "/reports", "REPORTS"),
+    item("System", FiUserCheck, "Sub admins", "/view-subadmin", "SUB_ADMIN", isSubAdminPage),
+    item("System", FiFileText, "Audit log", "/auditlog", "AUDIT_LOG"),
+    item("System", FiSettings, "Settings", "/settings", "SETTINGS"),
   ];
-
-  const linkBase =
-    "mx-2.5 flex items-center rounded-full px-4 py-[15px] text-[15px] leading-none text-black no-underline transition";
+  const openItems = loadingPermissions ? [] : menuItems.filter(canOpen);
+  const groups = [...new Set(openItems.map(({ group }) => group))];
 
   /* ---------------- Render ---------------- */
 
   return (
-    <div className="min-h-screen bg-[#f5f6fb]">
-      {/* Mobile menu button */}
-      <button
-        type="button"
-        aria-label="Open menu"
-        onClick={() => setMobileOpen(true)}
-        className="fixed left-3 top-3 z-40 flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#6f533b] text-white shadow-[0_6px_14px_rgba(233,138,155,0.35)] lg:hidden"
-      >
-        <GrMenu className="[&_path]:stroke-white" />
-      </button>
+    <div className="min-h-screen bg-[#faf7f3]">
+      {/* Mobile bar */}
+      <div className="fixed inset-x-0 top-0 z-40 flex h-14 items-center gap-3 border-b border-[#ebe3d9] bg-white px-3 lg:hidden">
+        <button type="button" aria-label="Open menu" onClick={() => setMobileOpen(true)}
+          className="flex h-10 w-10 items-center justify-center rounded-[10px] border-0 bg-transparent text-[#2f2822]">
+          <FiMenu size={21} />
+        </button>
+        <span className="admin-brand text-[24px]">Beige</span>
+      </div>
 
-      {/* Mobile overlay */}
-      {mobileOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-[#1f2a4a]/45 lg:hidden"
-          onClick={() => setMobileOpen(false)}
-        />
-      )}
+      {mobileOpen && <div className="fixed inset-0 z-40 bg-[#2f2822]/45 lg:hidden" onClick={() => setMobileOpen(false)} />}
 
-      {/* Sidebar */}
-      <aside
-        className={`fixed inset-y-0 left-0 z-50 w-[220px] overflow-y-auto bg-[#f0e5d3] pb-6 transition-transform duration-200 lg:translate-x-0 ${
-          mobileOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
-      >
-        {/* Logo + mobile close */}
-        <div className="mb-3 flex items-center justify-between px-3 md:px-[5px] pb-2 pt-4">
-          <Link
-            to="/dashboard"
-            className="font-['Playfair_Display',serif] text-[26px] md:text-[30px] lg:text-[38px] font-bold leading-none tracking-wide text-[#5a432f] no-underline"
-          >
-            Beige
-          </Link>
-
-          <button
-            type="button"
-            aria-label="Close menu"
-            onClick={() => setMobileOpen(false)}
-            className="flex h-8 w-8 items-center justify-end rounded-lg text-[#8c2f3f] hover:bg-white/40 lg:hidden"
-          >
-            <GrClose />
+      <aside className={`fixed inset-y-0 left-0 z-50 flex w-[248px] flex-col border-r border-[#ebe3d9] bg-white transition-transform duration-200 lg:translate-x-0 ${
+        mobileOpen ? "translate-x-0" : "-translate-x-full"}`}>
+        <div className="flex h-[68px] shrink-0 items-center justify-between px-[26px]">
+          <Link to="/dashboard" className="admin-brand text-[30px] no-underline">Beige</Link>
+          <button type="button" aria-label="Close menu" onClick={() => setMobileOpen(false)}
+            className="flex h-10 w-10 items-center justify-center rounded-[10px] border-0 bg-transparent text-[#2f2822] lg:hidden">
+            <FiX size={20} />
           </button>
         </div>
 
-        <nav>
-          <ul className="m-0 flex list-none flex-col gap-[7px] p-0">
-            {menuItems.map((item) => {
-              if (loadingPermissions || !canOpen(item)) {
-                return null;
-              }
-
-              return (
-                <li key={item.to}>
-                  <Link
-                    to={item.to}
-                    className={`${linkBase} ${
-                      item.active
-                        ? "bg-[#6f533b] font-medium shadow-[0_4px_10px_rgba(233,138,155,0.3)] text-white"
-                        : "hover:bg-white/40"
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              );
-            })}
-
-            {/* Logout */}
-            <li className="mt-2 border-t border-black/10 pt-2">
-              <button
-                type="button"
-                onClick={logOut}
-                className="mx-2.5 flex w-[calc(100%-20px)] cursor-pointer items-center gap-2.5 rounded-full border-0 bg-transparent px-4 py-[15px] text-left text-[15px] leading-none text-black transition hover:bg-white/40"
-              >
-                <IoMdLogOut className="h-5 w-5 shrink-0" />
-                <span>Log Out</span>
-              </button>
-            </li>
-          </ul>
+        <nav aria-label="Admin sections" className="min-h-0 flex-1 overflow-y-auto px-3 pb-4">
+          {groups.map((group) => (
+            <div key={group || "overview"} className="mb-3">
+              {group && <p className="mb-1 mt-0 px-3 text-[12px] font-semibold text-[#75695f]">{group}</p>}
+              <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
+                {openItems.filter((entry) => entry.group === group).map(({ to, label, icon: Icon, active }) => (
+                  <li key={to}>
+                    <Link to={to} aria-current={active ? "page" : undefined}
+                      className={`flex h-10 items-center gap-3 rounded-[10px] px-3 text-[14px] no-underline transition ${active
+                        ? "bg-[#6f533b] font-semibold text-white" : "text-[#4a4038] hover:bg-[#f7f1e9] hover:text-[#2f2822]"}`}>
+                      <Icon size={17} className="shrink-0" aria-hidden="true" />{label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </nav>
+
+        <div className="shrink-0 border-t border-[#ebe3d9] p-3">
+          <button type="button" onClick={logOut}
+            className="flex h-10 w-full items-center gap-3 rounded-[10px] border-0 bg-transparent px-3 text-[14px] text-[#4a4038] transition hover:bg-[#f7f1e9]">
+            <FiLogOut size={17} aria-hidden="true" />Log out
+          </button>
+        </div>
       </aside>
 
-      {/* Page content */}
-      <main className="min-h-screen pt-14 lg:ml-[220px] lg:pt-0">
+      <main className="admin-content min-h-screen pt-14 lg:ml-[248px] lg:pt-0">
+        <Suspense fallback={<p role="status" className="p-8 text-sm text-[#75695f]">Loading page…</p>}>
         <Routes>
           {/* Dashboard */}
           <Route path="/dashboard" element={
             loadingPermissions ? <p className="p-4">Loading workspace…</p>
               : hasModuleAccess("DASHBOARD") ? <Dashboard />
-                : menuItems.some(canOpen)
-                  ? <Navigate to={menuItems.find(canOpen).to} replace />
+                : openItems.length
+                  ? <Navigate to={openItems[0].to} replace />
                   : <p className="p-4">No workspace modules are assigned to this account.</p>
           } />
 
@@ -789,6 +625,7 @@ function SideBar() {
 
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
+        </Suspense>
       </main>
     </div>
   );

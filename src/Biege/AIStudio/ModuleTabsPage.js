@@ -20,14 +20,14 @@ export default function ModuleTabsPage({ title, description, tabs, loading }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#f5f6fb] px-3.5 py-[18px] text-[#1f2a4a] md:px-8 md:py-7">
+    <div className="min-h-screen bg-[#faf7f3] p-4 text-[#2f2822] md:p-7">
       <div className="mb-4">
         <h1 className="mb-1 text-[28px] font-bold text-black">{title}</h1>
         {description && <p className="mb-0 text-sm text-black">{description}</p>}
       </div>
 
       <div role="tablist" aria-label={`${title} sections`}
-        className="mb-4 flex gap-2 overflow-x-auto rounded-2xl border border-[#e9ebf3] bg-white p-2 shadow-[0_4px_18px_rgba(31,42,74,0.04)]">
+        className="mb-4 flex gap-2 overflow-x-auto rounded-2xl border border-[#ebe3d9] bg-white p-2 shadow-[0_4px_18px_rgba(60,45,32,0.04)]">
         {visible.map(({ key, label }) => {
           const selected = key === active.key;
           return (

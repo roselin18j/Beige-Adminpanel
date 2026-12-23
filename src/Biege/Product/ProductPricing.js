@@ -475,7 +475,7 @@ function ProductPricing() {
               height: "32px",
               border: "none",
               borderRadius: "4px",
-              backgroundColor: "#0d6efd",
+              backgroundColor: "#6f533b",
               color: "#ffffff",
               cursor: "pointer",
             }}

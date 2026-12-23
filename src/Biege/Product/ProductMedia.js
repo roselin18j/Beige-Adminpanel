@@ -191,7 +191,7 @@ function ProductMedia() {
                 height: "34px",
                 border: "none",
                 borderRadius: "4px",
-                backgroundColor: "#0d6efd",
+                backgroundColor: "#6f533b",
                 color: "#ffffff",
                 display: "inline-flex",
                 alignItems: "center",

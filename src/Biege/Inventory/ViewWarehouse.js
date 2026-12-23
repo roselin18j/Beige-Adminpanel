@@ -17,19 +17,19 @@ const initialValues = {
 const theme = {
   headBg: "#f0e5d3",
   headText: "#6f533b",
-  navy: "#1f2a4a",
-  muted: "#7f8ba5",
-  border: "#e9ebf3",
+  navy: "#2f2822",
+  muted: "#75695f",
+  border: "#ebe3d9",
 };
 
 /* Reusable Tailwind class strings */
 const inputCls =
-  "w-full rounded-[10px] border border-[#e9ebf3] bg-[#f5f6fb] px-3.5 py-2.5 text-sm text-[#1f2a4a] outline-none transition placeholder:text-[#a9b2c7] focus:border-[#6f533b] focus:bg-white focus:ring-4 focus:ring-[#6f533b]/20";
-const labelCls = "mb-1.5 block text-[13px] font-semibold text-[#1f2a4a]";
+  "w-full rounded-[10px] border border-[#ebe3d9] bg-[#faf7f3] px-3.5 py-2.5 text-sm text-[#2f2822] outline-none transition placeholder:text-[#a3958a] focus:border-[#6f533b] focus:bg-white focus:ring-4 focus:ring-[#6f533b]/20";
+const labelCls = "mb-1.5 block text-[13px] font-semibold text-[#2f2822]";
 const btnPrimary =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[10px] bg-[#6f533b] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_6px_14px_rgba(233,138,155,0.35)] transition hover:bg-[#5a432f] disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[10px] bg-[#6f533b] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_6px_14px_rgba(111,83,59,0.35)] transition hover:bg-[#5a432f] disabled:cursor-not-allowed disabled:opacity-60";
 const btnGhost =
-  "inline-flex items-center justify-center whitespace-nowrap rounded-[10px] border border-[#e9ebf3] bg-white px-5 py-2.5 text-sm font-semibold text-[#1f2a4a] transition hover:bg-[#f5f6fb]";
+  "inline-flex items-center justify-center whitespace-nowrap rounded-[10px] border border-[#ebe3d9] bg-white px-5 py-2.5 text-sm font-semibold text-[#2f2822] transition hover:bg-[#faf7f3]";
 
 function ViewWarehouse() {
   const [warehouses, setWarehouses] = useState([]);
@@ -259,7 +259,7 @@ function ViewWarehouse() {
       name: "S.No",
       width: "70px",
       cell: (row, index) => (
-        <span className="font-semibold text-[#7f8ba5]">
+        <span className="font-semibold text-[#75695f]">
           {(page - 1) * limit + index + 1}
         </span>
       ),
@@ -271,8 +271,8 @@ function ViewWarehouse() {
       sortable: true,
       cell: (row) => (
         <div className="py-2">
-          <div className="font-bold text-[#1f2a4a]">{row.name}</div>
-          <div className="text-xs text-[#7f8ba5]">
+          <div className="font-bold text-[#2f2822]">{row.name}</div>
+          <div className="text-xs text-[#75695f]">
             {row.address || "No address"}
           </div>
         </div>
@@ -283,7 +283,7 @@ function ViewWarehouse() {
       selector: (row) => row.code,
       sortable: true,
       cell: (row) => (
-        <span className="rounded-md bg-[#fbeef0] px-2.5 py-1 font-mono text-xs text-[#b5576a]">
+        <span className="rounded-md bg-[#faf6f0] px-2.5 py-1 font-mono text-xs text-[#6f533b]">
           {row.code}
         </span>
       ),
@@ -327,7 +327,7 @@ function ViewWarehouse() {
             ★ Default
           </span>
         ) : (
-          <span className="text-[#7f8ba5]">-</span>
+          <span className="text-[#75695f]">-</span>
         ),
     },
     {
@@ -340,7 +340,7 @@ function ViewWarehouse() {
             <button
               type="button"
               onClick={() => handleSetDefault(row._id)}
-              className="cursor-pointer rounded-lg border border-[#e9ebf3] bg-white px-3 py-1.5 text-xs font-semibold text-[#8c2f3f] transition hover:border-[#6f533b] hover:bg-[#fbeef0]"
+              className="cursor-pointer rounded-lg border border-[#ebe3d9] bg-white px-3 py-1.5 text-xs font-semibold text-[#5a432f] transition hover:border-[#6f533b] hover:bg-[#faf6f0]"
             >
               Set Default
             </button>
@@ -411,7 +411,7 @@ function ViewWarehouse() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f5f6fb] px-3.5 py-[18px] md:px-8 md:py-7">
+    <div className="min-h-screen bg-[#faf7f3] p-4 text-[#2f2822] md:p-7">
       {/* PAGE HEADER */}
       <div className="mb-[22px] flex flex-wrap items-start justify-between gap-4">
         <div>
@@ -431,7 +431,7 @@ function ViewWarehouse() {
 
       {/* CREATE / EDIT PAGE */}
       {showForm ? (
-        <div className="overflow-hidden rounded-2xl border border-[#e9ebf3] bg-white shadow-[0_4px_18px_rgba(31,42,74,0.04)]">
+        <div className="overflow-hidden rounded-2xl border border-[#ebe3d9] bg-white shadow-[0_4px_18px_rgba(60,45,32,0.04)]">
           <div className="bg-[#5a432f] px-6 py-5">
             <h5 className="text-lg font-bold text-[#fff]">
               {editId ? "Edit Warehouse" : "Create Warehouse"}
@@ -521,7 +521,7 @@ function ViewWarehouse() {
               <div className="md:col-span-6">
                 <label
                   htmlFor="isDefault"
-                  className="flex h-full cursor-pointer items-center gap-2.5 rounded-[10px] bg-[#fbeef0] px-3.5 py-3"
+                  className="flex h-full cursor-pointer items-center gap-2.5 rounded-[10px] bg-[#faf6f0] px-3.5 py-3"
                 >
                   <input
                     type="checkbox"
@@ -531,14 +531,14 @@ function ViewWarehouse() {
                     onChange={handleChange}
                     className="h-[18px] w-[18px] accent-[#6f533b]"
                   />
-                  <span className="text-[13px] font-semibold text-[#1f2a4a]">
+                  <span className="text-[13px] font-semibold text-[#2f2822]">
                     Set as Default Warehouse
                   </span>
                 </label>
               </div>
             </div>
 
-            <div className="mt-7 flex gap-3 border-t border-[#e9ebf3] pt-[22px]">
+            <div className="mt-7 flex gap-3 border-t border-[#ebe3d9] pt-[22px]">
               <button type="submit" disabled={submitting} className={btnPrimary}>
                 {submitting
                   ? "Saving..."
@@ -555,17 +555,17 @@ function ViewWarehouse() {
         </div>
       ) : (
         /* WAREHOUSE LIST PAGE */
-        <div className="overflow-hidden rounded-2xl border border-[#e9ebf3] bg-white shadow-[0_4px_18px_rgba(31,42,74,0.04)]">
-          <div className="flex items-center justify-between border-b border-[#e9ebf3] px-6 py-5">
+        <div className="overflow-hidden rounded-2xl border border-[#ebe3d9] bg-white shadow-[0_4px_18px_rgba(60,45,32,0.04)]">
+          <div className="flex items-center justify-between border-b border-[#ebe3d9] px-6 py-5">
             <div>
-              <h5 className="mb-0.5 text-lg font-bold text-[#1f2a4a]">
+              <h5 className="mb-0.5 text-lg font-bold text-[#2f2822]">
                 Warehouse List
               </h5>
-              <span className="text-[13px] text-[#7f8ba5]">
+              <span className="text-[13px] text-[#75695f]">
                 Quick view of all your locations
               </span>
             </div>
-            <div className="rounded-[10px] bg-[#e9ebff] px-3.5 py-1.5 text-xs font-bold text-[#6b73d6]">
+            <div className="rounded-[10px] bg-[#f3ebe0] px-3.5 py-1.5 text-xs font-bold text-[#6f533b]">
               {pagination.total}{" "}
               {pagination.total === 1 ? "warehouse" : "warehouses"}
             </div>
@@ -589,13 +589,13 @@ function ViewWarehouse() {
             persistTableHead
             noDataComponent={
               <div className="py-12 text-center">
-                <div className="mb-3 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#fbeef0] text-2xl text-[#6f533b]">
+                <div className="mb-3 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#faf6f0] text-2xl text-[#6f533b]">
                   ▦
                 </div>
-                <h6 className="mb-1 font-bold text-[#1f2a4a]">
+                <h6 className="mb-1 font-bold text-[#2f2822]">
                   No warehouses found
                 </h6>
-                <p className="text-[13px] text-[#7f8ba5]">
+                <p className="text-[13px] text-[#75695f]">
                   Add a warehouse to get started.
                 </p>
               </div>

@@ -1,16 +1,23 @@
-import "./App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "react-toastify/dist/ReactToastify.css";
+import "@fortawesome/fontawesome-free/css/fontawesome.min.css";
+import "@fortawesome/fontawesome-free/css/solid.min.css";
+import "@fortawesome/fontawesome-free/css/v4-shims.min.css";
+import "./App.css";
 
+import { Suspense, lazy } from "react";
 import Login from "./Seperate/Login";
 import Forgetpassword from "./Seperate/Forgetpassword";
 import Resetpassword from "./Seperate/Resetpassword";
 import Otp from "./Seperate/Otp";
 
-import SideBar from "./Seperate/SideBar";
+import "./theme.css";
 import ProtectedRoute from "./Auth/ProtectedRoute";
 import PublicRoute from "./Auth/PublicRoute";
+
+// The workspace is downloaded only after sign-in.
+const SideBar = lazy(() => import("./Seperate/SideBar"));
 
 function App() {
   return (
@@ -57,7 +64,7 @@ function App() {
             path="/*"
             element={
               <ProtectedRoute>
-                <SideBar />
+                <Suspense fallback={<p role="status" className="p-4">Loading workspace…</p>}><SideBar /></Suspense>
               </ProtectedRoute>
             }
           />

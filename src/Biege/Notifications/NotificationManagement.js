@@ -742,8 +742,7 @@ export default function NotificationManagement() {
                 setTemplatePage(1);
                 setLogsPage(1);
               }}
-              className={`${inputCls} pl-9`}
-            style={{ paddingLeft: 36 }}
+              className={`${inputCls} notification-search`}
             />
           </div>
 

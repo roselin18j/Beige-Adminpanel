@@ -118,3 +118,6 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 /* Bootstrap-built pages: the same page margins as the rest */
 .admin-content > section.container-fluid { padding: 16px; }
 @media (min-width: 768px) { .admin-content > section.container-fluid { padding: 28px; } }
+
+/* Room for the search icon; Bootstrap marks its padding classes !important. */
+.admin-content input.notification-search { padding-left: 38px !important; }

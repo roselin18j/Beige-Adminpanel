@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Switch } from "../AIStudio/ui";
 import samplePortrait from "../../Assets/images/look-preview-face.webp";
 
 const size = 640;
@@ -103,8 +104,7 @@ export default function SampleFacePreview({ shades }) {
   }, [shades, showOverlay]);
 
   return <section aria-label="Sample-face AR preview">
-    <h3 className="h6">Sample-face AR preview</h3>
-    <div className="position-relative rounded overflow-hidden" style={{ width: "100%", maxWidth: 320 }}>
+    <div className="position-relative rounded-3 overflow-hidden" style={{ width: "100%", maxWidth: 320 }}>
       <img ref={portraitRef} onLoad={() => setReady(true)} src={samplePortrait}
         width={size} height={size} className="w-100 h-auto d-block" alt="Sample portrait without makeup"
         aria-hidden={showOverlay} />
@@ -112,11 +112,7 @@ export default function SampleFacePreview({ shades }) {
         className="position-absolute top-0 start-0 w-100 h-auto"
         role="img" aria-label="Sample portrait with selected recipe shades" />}
     </div>
-    {shades.length > 0 ? <label className="form-check mt-2">
-      <input type="checkbox" className="form-check-input" checked={showMakeup}
-        onChange={(event) => setShowMakeup(event.target.checked)} />
-      Show makeup
-    </label> : <p className="small text-muted mb-1">No colour shades are available to preview on this face.</p>}
-    <p className="small text-muted mb-0">Colours are approximate on this sample portrait.</p>
+    {shades.length > 0 ? <Switch className="mt-2" label="Show makeup" checked={showMakeup} onChange={setShowMakeup} /> : <p className="studio-hint mt-2">No colour shades are available to preview on this face.</p>}
+    <p className="studio-hint">Colours are approximate on this sample portrait.</p>
   </section>;
 }

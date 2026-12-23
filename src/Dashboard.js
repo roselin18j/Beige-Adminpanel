@@ -159,8 +159,11 @@ export default function Dashboard() {
 
   return (
     <section className="min-h-screen bg-[#faf7f3] p-4 text-[#2f2822] md:p-7">
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <h1 className="font-bold text-[#2f2822]">Dashboard</h1>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="mb-1">Dashboard</h1>
+          <p className="text-sm">Sales, customers and AI activity at a glance</p>
+        </div>
         <form className="flex flex-wrap items-end gap-3"
           onSubmit={(event) => { event.preventDefault(); setRange({ period, from, to }); }}>
           <label className="text-sm">Period

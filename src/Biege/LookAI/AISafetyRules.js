@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
+import { FiArrowLeft, FiMenu, FiPlus, FiTrash2 } from "react-icons/fi";
 import { makeApiRequest } from "../../AxiosServices/apiCall";
+import { Card, Choice, ConfirmDialog, Empty, Field, IconButton, Loading, MoveButtons, Notice, Pill, SectionHead, Stat, Switch } from "../AIStudio/ui";
 
 // AI safety rules (spec module 13): rule list, IF/THEN rule builder, rule tester and scan replay.
 const base = "api/admin/v1/ai/rules";
@@ -17,6 +19,7 @@ const fieldOptions = {
   "product.ingredients": { label: "Product ingredients", kind: "list" },
   "recommendation.tags": { label: "Other recommended products' tags", kind: "list" },
 };
+const pairs = (labels) => Object.entries(labels).map(([key, name]) => ({ key, name }));
 const operatorLabels = { equals: "equals", not_equals: "does not equal", contains: "contains", gt: "greater than", lt: "less than", in: "is in list" };
 const operatorsFor = (kind) => kind === "boolean" ? ["equals", "not_equals"]
   : kind === "number" ? ["equals", "not_equals", "gt", "lt"] : ["equals", "not_equals", "contains", "in"];
@@ -64,32 +67,26 @@ function ClauseEditor({ clause, onChange, onRemove }) {
     onChange({ field, operator: operatorsFor(kind)[0], value: kind === "boolean" ? true : kind === "number" ? 0.5 : "",
       ...(fieldOptions[field].keyed ? { key: "" } : {}) });
   };
-  return <div className="row g-2 align-items-end mb-2">
-    <label className="col-md-3 small">Field
-      <select className="form-select form-select-sm" value={clause.field} onChange={(event) => changeField(event.target.value)}>
-        {Object.entries(fieldOptions).map(([value, { label }]) => <option key={value} value={value}>{label}</option>)}
-      </select>
-    </label>
-    {meta.keyed && <label className="col-md-2 small">{meta.keyed}
-      <input className="form-control form-control-sm" required maxLength={80} value={clause.key || ""}
-        onChange={(event) => onChange({ ...clause, key: event.target.value })} />
-    </label>}
-    <label className="col-md-2 small">Operator
-      <select className="form-select form-select-sm" value={clause.operator} onChange={(event) => onChange({ ...clause, operator: event.target.value })}>
-        {operatorsFor(meta.kind).map((value) => <option key={value} value={value}>{operatorLabels[value]}</option>)}
-      </select>
-    </label>
-    <label className="col-md-3 small">Value
+  return <div className="d-flex align-items-start gap-3">
+    <div className="studio-fields flex-grow-1">
+      <Choice className={meta.keyed ? "span-3" : "span-4"} label="Check" value={clause.field} onChange={changeField}
+        choices={Object.entries(fieldOptions).map(([key, { label }]) => ({ key, name: label }))} />
+      {meta.keyed && <Field className="span-3" label={meta.keyed}>
+        <input className="form-control" required maxLength={80} value={clause.key || ""} onChange={(event) => onChange({ ...clause, key: event.target.value })} />
+      </Field>}
+      <Choice className={meta.keyed ? "span-3" : "span-4"} label="Comparison" value={clause.operator} onChange={(operator) => onChange({ ...clause, operator })}
+        choices={operatorsFor(meta.kind).map((key) => ({ key, name: operatorLabels[key] }))} />
       {meta.kind === "boolean"
-        ? <select className="form-select form-select-sm" value={String(clause.value)} onChange={(event) => onChange({ ...clause, value: event.target.value === "true" })}>
-          <option value="true">Yes</option><option value="false">No</option>
-        </select>
-        : <input className="form-control form-control-sm" required type={meta.kind === "number" ? "number" : "text"}
-          step="0.01" maxLength={300} placeholder={clause.operator === "in" ? "Comma separated" : ""}
-          value={Array.isArray(clause.value) ? clause.value.join(", ") : clause.value}
-          onChange={(event) => onChange({ ...clause, value: event.target.value })} />}
-    </label>
-    <div className="col-md-2"><button type="button" className="btn btn-sm btn-outline-danger" onClick={onRemove}>Remove condition</button></div>
+        ? <Choice className="span-4" label="Value" value={String(clause.value)} choices={[{ key: "true", name: "Yes" }, { key: "false", name: "No" }]}
+          onChange={(value) => onChange({ ...clause, value: value === "true" })} />
+        : <Field className={meta.keyed ? "span-3" : "span-4"} label="Value">
+          <input className="form-control" required type={meta.kind === "number" ? "number" : "text"}
+            step="0.01" maxLength={300} placeholder={clause.operator === "in" ? "Separate with commas" : ""}
+            value={Array.isArray(clause.value) ? clause.value.join(", ") : clause.value}
+            onChange={(event) => onChange({ ...clause, value: event.target.value })} />
+        </Field>}
+    </div>
+    <IconButton danger label="Remove condition" icon={FiTrash2} onClick={onRemove} />
   </div>;
 }
 
@@ -101,86 +98,79 @@ function RuleForm({ initial, saving, onSave, onCancel, onDraft }) {
   const updateGroup = (index, group) => setCondition({ ...rule.condition, groups: groups.map((entry, at) => at === index ? group : entry) });
   const updateAction = (index, action) => setRule({ ...rule, actions: rule.actions.map((entry, at) => at === index ? action : entry) });
 
-  return <form className="card card-body mb-4" onSubmit={(event) => { event.preventDefault(); onSave(rule); }}>
-    <h2 className="h5">{initial.id ? `Edit rule: ${initial.name}` : "New safety rule"}</h2>
-    {initial.locked && <p className="small text-muted">This is a core rule. It can be edited or turned off, but not deleted.</p>}
-    <fieldset disabled={saving}>
-      <div className="row g-2 mb-3">
-        <label className="col-md-5">Rule name
-          <input className="form-control" required maxLength={120} value={rule.name} onChange={(event) => setRule({ ...rule, name: event.target.value })} />
-        </label>
-        <label className="col-md-3">Applies to
-          <select className="form-select" value={rule.module} onChange={(event) => setRule({ ...rule, module: event.target.value })}>
-            {Object.entries(modules).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </label>
-        <label className="col-md-2 form-check mt-4 ms-2">
-          <input type="checkbox" className="form-check-input" checked={rule.active} onChange={(event) => setRule({ ...rule, active: event.target.checked })} /> Active
-        </label>
-      </div>
+  return <form onSubmit={(event) => { event.preventDefault(); onSave(rule); }}>
+    <fieldset disabled={saving} className="studio-stack">
+      {initial.locked && <Notice tone="info">This is a core rule. It can be edited or turned off, but not deleted.</Notice>}
+      <Card title="Details">
+        <div className="studio-fields">
+          <Field className="span-6" label="Rule name">
+            <input className="form-control" required maxLength={120} value={rule.name} onChange={(event) => setRule({ ...rule, name: event.target.value })} />
+          </Field>
+          <Choice className="span-3" label="Applies to" value={rule.module} choices={pairs(modules)} onChange={(module) => setRule({ ...rule, module })} />
+          <Switch className="span-3 on-line" label="Active" checked={rule.active} onChange={(active) => setRule({ ...rule, active })} />
+        </div>
+      </Card>
 
-      <h3 className="h6">IF</h3>
-      {!groups.length && <p className="small text-muted">No conditions: the rule applies to every scan.</p>}
-      {groups.length > 1 && <label className="small mb-2">Combine groups with{" "}
-        <select className="form-select form-select-sm d-inline-block w-auto" value={rule.condition.logic}
-          onChange={(event) => setCondition({ ...rule.condition, logic: event.target.value })}>
-          <option value="all">AND</option><option value="any">OR</option>
-        </select>
-      </label>}
-      {groups.map((group, groupIndex) => <fieldset key={groupIndex} className="border rounded p-2 mb-2">
-        <legend className="h6 float-none w-auto px-1 small">Group {groupIndex + 1}: match{" "}
-          <select className="form-select form-select-sm d-inline-block w-auto" value={group.logic}
-            onChange={(event) => updateGroup(groupIndex, { ...group, logic: event.target.value })}>
-            <option value="all">all conditions (AND)</option><option value="any">any condition (OR)</option>
-          </select>
-        </legend>
-        {group.clauses.map((clause, clauseIndex) => <ClauseEditor key={clauseIndex} clause={clause}
-          onChange={(value) => updateGroup(groupIndex, { ...group, clauses: group.clauses.map((entry, at) => at === clauseIndex ? value : entry) })}
-          onRemove={() => {
-            const clauses = group.clauses.filter((_, at) => at !== clauseIndex);
-            if (clauses.length) updateGroup(groupIndex, { ...group, clauses });
-            else setCondition({ ...rule.condition, groups: groups.filter((_, at) => at !== groupIndex) });
-          }} />)}
-        <button type="button" className="btn btn-sm btn-outline-secondary" disabled={group.clauses.length >= 10}
-          onClick={() => updateGroup(groupIndex, { ...group, clauses: [...group.clauses, newClause()] })}>Add condition</button>
-      </fieldset>)}
-      <button type="button" className="btn btn-sm btn-outline-secondary mb-3" disabled={groups.length >= 10}
-        onClick={() => setCondition({ ...rule.condition, groups: [...groups, { logic: "all", clauses: [newClause()] }] })}>Add condition group</button>
+      <Card title="If" description={groups.length ? "When this is true about the customer or product." : "No conditions: the rule applies to every scan."}
+        actions={<button type="button" className="btn btn-sm btn-outline-dark" disabled={groups.length >= 10}
+          onClick={() => setCondition({ ...rule.condition, groups: [...groups, { logic: "all", clauses: [newClause()] }] })}>Add condition group</button>}>
+        <div className="studio-stack">
+          {groups.length > 1 && <Choice label="Between groups" value={rule.condition.logic} onChange={(logic) => setCondition({ ...rule.condition, logic })}
+            choices={[{ key: "all", name: "Every group must match (AND)" }, { key: "any", name: "Any group can match (OR)" }]} />}
+          {!groups.length && <p className="studio-hint">Add a condition group to limit when the rule runs.</p>}
+          {groups.map((group, groupIndex) => <div key={groupIndex} className="studio-sub studio-stack">
+            <div className="studio-head">
+              <strong>Group {groupIndex + 1}</strong>
+              <select className="form-select w-auto" aria-label={`How conditions in group ${groupIndex + 1} combine`} value={group.logic}
+                onChange={(event) => updateGroup(groupIndex, { ...group, logic: event.target.value })}>
+                <option value="all">Match all conditions (AND)</option><option value="any">Match any condition (OR)</option>
+              </select>
+            </div>
+            {group.clauses.map((clause, clauseIndex) => <ClauseEditor key={clauseIndex} clause={clause}
+              onChange={(value) => updateGroup(groupIndex, { ...group, clauses: group.clauses.map((entry, at) => at === clauseIndex ? value : entry) })}
+              onRemove={() => {
+                const clauses = group.clauses.filter((_, at) => at !== clauseIndex);
+                if (clauses.length) updateGroup(groupIndex, { ...group, clauses });
+                else setCondition({ ...rule.condition, groups: groups.filter((_, at) => at !== groupIndex) });
+              }} />)}
+            <div><button type="button" className="btn btn-sm btn-outline-secondary" disabled={group.clauses.length >= 10}
+              onClick={() => updateGroup(groupIndex, { ...group, clauses: [...group.clauses, newClause()] })}>Add condition</button></div>
+          </div>)}
+        </div>
+      </Card>
 
-      <h3 className="h6">THEN</h3>
-      {rule.actions.map((action, index) => <div key={index} className="row g-2 align-items-end mb-2">
-        <label className="col-md-4 small">Action
-          <select className="form-select form-select-sm" value={action.type}
-            onChange={(event) => updateAction(index, { type: event.target.value, values: action.values || [] })}>
-            {Object.entries(actionLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </label>
-        {!["warning", "derm_banner"].includes(action.type) && <label className="col-md-3 small">
-          {action.type === "exclude_ingredient" ? "Ingredients" : "Tags"} (comma separated)
-          <input className="form-control form-control-sm" value={(action.values || []).join(", ")}
-            onChange={(event) => updateAction(index, { ...action, values: event.target.value.split(",").map((value) => value.trimStart()) })} />
-        </label>}
-        {action.type === "exclude_ingredient" && <label className="col-md-2 small form-check ms-2">
-          <input type="checkbox" className="form-check-input" checked={Boolean(action.fromAllergies)}
-            onChange={(event) => updateAction(index, { ...action, fromAllergies: event.target.checked })} /> Also customer's allergies
-        </label>}
-        {["note", "warning"].includes(action.type) && <label className="col-md-3 small">Text shown
-          <input className="form-control form-control-sm" required maxLength={300} value={action.text || ""}
-            onChange={(event) => updateAction(index, { ...action, text: event.target.value })} />
-        </label>}
-        <div className="col-md-1"><button type="button" className="btn btn-sm btn-outline-danger" disabled={rule.actions.length < 2}
-          onClick={() => setRule({ ...rule, actions: rule.actions.filter((_, at) => at !== index) })}>Remove</button></div>
-      </div>)}
-      <button type="button" className="btn btn-sm btn-outline-secondary mb-3" disabled={rule.actions.length >= 10}
-        onClick={() => setRule({ ...rule, actions: [...rule.actions, { type: "exclude_tag", values: [] }] })}>Add action</button>
-
-      <label className="d-block mb-3">Message shown to the customer when the rule fires (optional)
-        <input className="form-control" maxLength={300} value={rule.customerMessage || ""}
-          placeholder="e.g. Retinol-free options chosen because you're pregnant"
-          onChange={(event) => setRule({ ...rule, customerMessage: event.target.value })} />
-      </label>
-      <div className="d-flex gap-2">
-        <button className="btn btn-primary">{saving ? "Saving…" : "Save rule"}</button>
+      <Card title="Then" description="What happens to the recommendations."
+        actions={<button type="button" className="btn btn-sm btn-outline-dark" disabled={rule.actions.length >= 10}
+          onClick={() => setRule({ ...rule, actions: [...rule.actions, { type: "exclude_tag", values: [] }] })}>Add action</button>}>
+        <div className="studio-stack">
+          {rule.actions.map((action, index) => <div key={index} className="studio-sub d-flex align-items-start gap-3">
+            <div className="studio-fields flex-grow-1">
+              <Choice className="span-4" label="Action" value={action.type} choices={pairs(actionLabels)}
+                onChange={(type) => updateAction(index, { type, values: action.values || [] })} />
+              {!["warning", "derm_banner"].includes(action.type) && <Field className="span-4"
+                label={action.type === "exclude_ingredient" ? "Ingredients" : "Tags"} hint="Separate with commas.">
+                <input className="form-control" value={(action.values || []).join(", ")}
+                  onChange={(event) => updateAction(index, { ...action, values: event.target.value.split(",").map((value) => value.trimStart()) })} />
+              </Field>}
+              {action.type === "exclude_ingredient" && <Switch className="span-4 on-line" label="Also the customer's allergies"
+                checked={Boolean(action.fromAllergies)} onChange={(fromAllergies) => updateAction(index, { ...action, fromAllergies })} />}
+              {["note", "warning"].includes(action.type) && <Field className="span-4" label="Text shown">
+                <input className="form-control" required maxLength={300} value={action.text || ""}
+                  onChange={(event) => updateAction(index, { ...action, text: event.target.value })} />
+              </Field>}
+            </div>
+            <IconButton danger label={`Remove action ${index + 1}`} icon={FiTrash2} disabled={rule.actions.length < 2}
+              onClick={() => setRule({ ...rule, actions: rule.actions.filter((_, at) => at !== index) })} />
+          </div>)}
+          <Field label="Message to the customer" hint="Optional. Shown when the rule applies.">
+            <input className="form-control" maxLength={300} value={rule.customerMessage || ""}
+              placeholder="e.g. Retinol-free options chosen because you're pregnant"
+              onChange={(event) => setRule({ ...rule, customerMessage: event.target.value })} />
+          </Field>
+        </div>
+      </Card>
+      <div className="studio-row">
+        <button className="btn btn-dark">{saving ? "Saving…" : "Save rule"}</button>
         <button type="button" className="btn btn-outline-secondary" onClick={onCancel}>Cancel</button>
       </div>
     </fieldset>
@@ -209,51 +199,44 @@ function RuleTester({ draftRules }) {
     } finally { setBusy(false); }
   }
 
-  return <form className="card card-body mt-4" onSubmit={test}>
-    <h2 className="h5">Rule tester</h2>
-    <p className="small">Enter a sample profile to see which rules fire and which in-stock products are removed{draftRules ? ", using your unsaved order" : ""}.</p>
-    <fieldset disabled={busy} className="row g-2">
-      <label className="col-md-2">Module
-        <select className="form-select" value={module} onChange={(event) => setModule(event.target.value)}>
-          <option value="skin">SkinAI</option><option value="look">LookAI</option>
-        </select>
-      </label>
-      <label className="col-md-2 form-check mt-4 ms-2"><input type="checkbox" className="form-check-input" checked={profile.pregnant}
-        onChange={(event) => set({ pregnant: event.target.checked })} /> Pregnant</label>
-      <label className="col-md-2 form-check mt-4"><input type="checkbox" className="form-check-input" checked={profile.sensitive}
-        onChange={(event) => set({ sensitive: event.target.checked })} /> Sensitive</label>
-      <label className="col-md-3 form-check mt-4"><input type="checkbox" className="form-check-input" checked={profile.referral}
-        onChange={(event) => set({ referral: event.target.checked })} /> Above dermatologist threshold</label>
-      <label className="col-md-3">Allergies
-        <input className="form-control" maxLength={300} value={profile.allergies} placeholder="Comma separated" onChange={(event) => set({ allergies: event.target.value })} />
-      </label>
-      <label className="col-md-3">Age range
-        <select className="form-select" value={profile.ageRange} onChange={(event) => set({ ageRange: event.target.value })}>
-          {["", "Under 18", "18–24", "25–34", "35–44", "45 or older"].map((value) => <option key={value} value={value}>{value || "Not given"}</option>)}
-        </select>
-      </label>
-      <label className="col-md-3">Skin type
-        <input className="form-control" maxLength={40} value={profile.skinType} placeholder="e.g. oily" onChange={(event) => set({ skinType: event.target.value })} />
-      </label>
-      <label className="col-md-4">Concern scores
-        <input className="form-control" maxLength={300} value={profile.scores} placeholder="acne=0.8, redness=0.4" onChange={(event) => set({ scores: event.target.value })} />
-      </label>
-      <div className="col-12"><button className="btn btn-outline-dark">{busy ? "Testing…" : "Run test"}</button></div>
-    </fieldset>
-    {error && <p className="text-danger mt-2" role="alert">{error}</p>}
-    {result && <div className="mt-3" aria-live="polite">
-      <p>{result.eligibleCount} eligible and {result.excludedCount} excluded from the in-stock {module === "skin" ? "SkinAI" : "LookAI"} catalog.</p>
-      <p><strong>Rules that fired:</strong> {result.firedRules.length ? result.firedRules.map(({ name }) => name).join(", ") : "None"}</p>
-      {result.dermBanner && <p className="text-warning-emphasis">Dermatologist banner would be shown.</p>}
-      {result.warnings.map((text) => <p key={text} className="text-warning-emphasis">Warning: {text}</p>)}
-      {result.messages.length > 0 && <p><strong>Customer messages:</strong> {result.messages.join(" ")}</p>}
-      {result.excluded.length > 0 && <><h3 className="h6">Removed products</h3><ul>
-        {[...result.excluded, ...result.listRemoved].map(({ productId, name, reasons }) => <li key={productId}>{name} · {reasons.join(", ")}</li>)}
-      </ul></>}
-      {result.notes.length > 0 && <><h3 className="h6">Notes added (first 20 eligible products)</h3><ul>
-        {result.notes.map(({ productId, name, notes }) => <li key={productId}>{name} · {notes.join(" ")}</li>)}
-      </ul></>}
-    </div>}
+  const text = (label, key, className, placeholder, maxLength = 300) => <Field className={className} label={label}>
+    <input className="form-control" maxLength={maxLength} value={profile[key]} placeholder={placeholder} onChange={(event) => set({ [key]: event.target.value })} />
+  </Field>;
+
+  return <form onSubmit={test}>
+    <Card title="Test the rules" description={`Enter a sample customer to see which rules apply and which in-stock products are removed${draftRules ? ", using your unsaved changes" : ""}.`}>
+      <fieldset disabled={busy} className="studio-fields">
+        <Choice className="span-4" label="Assistant" value={module} onChange={(value) => { setModule(value); setResult(null); }}
+          choices={[{ key: "skin", name: "SkinAI" }, { key: "look", name: "LookAI" }]} />
+        <Choice className="span-4" label="Age range" value={profile.ageRange} placeholder="Not given" onChange={(ageRange) => set({ ageRange })}
+          choices={["Under 18", "18–24", "25–34", "35–44", "45 or older"].map((key) => ({ key, name: key }))} />
+        {text("Skin type", "skinType", "span-4", "e.g. oily", 40)}
+        {text("Allergies", "allergies", "span-6", "Separate with commas")}
+        {text("Concern scores", "scores", "span-6", "acne=0.8, redness=0.4")}
+        {[["pregnant", "Pregnant or breastfeeding"], ["sensitive", "Sensitive skin"], ["referral", "Above dermatologist threshold"]].map(([key, label]) =>
+          <Switch key={key} className="span-4" label={label} checked={profile[key]} onChange={(value) => set({ [key]: value })} />)}
+        <div><button className="btn btn-dark">{busy ? "Testing…" : "Run test"}</button></div>
+      </fieldset>
+      {error && <div className="mt-3"><Notice tone="bad">{error}</Notice></div>}
+      {result && <div className="studio-stack mt-4" aria-live="polite">
+        <dl className="studio-stats">
+          <Stat label="Products still allowed" value={result.eligibleCount} />
+          <Stat label="Products removed" value={result.excludedCount} />
+          <Stat label="Rules applied" value={result.firedRules.length} hint={result.firedRules.map(({ name }) => name).join(", ")} />
+        </dl>
+        {result.dermBanner && <Notice tone="info">The dermatologist banner would be shown.</Notice>}
+        {result.warnings.map((warning) => <Notice key={warning} tone="info">Warning: {warning}</Notice>)}
+        {result.messages.length > 0 && <p><strong>Customer messages:</strong> {result.messages.join(" ")}</p>}
+        {result.excluded.length + result.listRemoved.length > 0 && <Card flush title="Removed products">
+          {[...result.excluded, ...result.listRemoved].map(({ productId, name, reasons }) => <div key={productId} className="studio-item studio-card-body">
+            <strong>{name}</strong><div className="studio-hint">{reasons.join(", ")}</div></div>)}
+        </Card>}
+        {result.notes.length > 0 && <Card flush title="Notes added" description="The first 20 allowed products.">
+          {result.notes.map(({ productId, name, notes }) => <div key={productId} className="studio-item studio-card-body">
+            <strong>{name}</strong><div className="studio-hint">{notes.join(" ")}</div></div>)}
+        </Card>}
+      </div>}
+    </Card>
   </form>;
 }
 
@@ -275,26 +258,26 @@ function ScanReplay({ draftRules }) {
     } finally { setBusy(false); }
   }
 
-  return <form className="card card-body mt-4" onSubmit={replay}>
-    <h2 className="h5">Replay a saved scan</h2>
-    <p className="small">Use a scan ID from Scan logs to compare the saved rules with {draftRules ? "your unsaved order" : "the current rules"} on that scan's recommendations.</p>
-    <fieldset disabled={busy} className="d-flex gap-2 align-items-end">
-      <label>Scan ID
-        <input className="form-control" value={scanId} maxLength={24} pattern="[a-fA-F0-9]{24}" required onChange={(event) => setScanId(event.target.value)} />
-      </label>
-      <button className="btn btn-outline-dark">{busy ? "Replaying…" : "Replay scan"}</button>
-    </fieldset>
-    {error && <p className="text-danger mt-2" role="alert">{error}</p>}
-    {result && <div className="mt-3 table-responsive" aria-live="polite">
-      {!result.length ? <p>This scan had no product recommendations.</p> : <table className="table table-sm">
-        <thead><tr><th>Product</th><th>Saved rules</th><th>Proposed rules</th></tr></thead>
-        <tbody>{result.map(({ productId, name, available, currentReasons, proposedReasons }) => <tr key={productId}>
-          <th scope="row">{name}</th>
-          <td>{available ? currentReasons.join(", ") || "Eligible" : "Unavailable"}</td>
-          <td>{available ? proposedReasons.join(", ") || "Eligible" : "Unavailable"}</td>
-        </tr>)}</tbody>
-      </table>}
-    </div>}
+  return <form onSubmit={replay}>
+    <Card title="Replay a saved scan" description={`Compare the saved rules with ${draftRules ? "your unsaved changes" : "the current rules"} on a real scan. Copy the scan ID from its details in Scan logs.`}>
+      <fieldset disabled={busy} className="studio-fields">
+        <Field className="span-6" label="Scan ID" hint="24 letters and numbers.">
+          <input className="form-control" value={scanId} maxLength={24} pattern="[a-fA-F0-9]{24}" required onChange={(event) => setScanId(event.target.value)} />
+        </Field>
+        <div className="span-3 on-line"><button className="btn btn-dark">{busy ? "Replaying…" : "Replay scan"}</button></div>
+      </fieldset>
+      {error && <div className="mt-3"><Notice tone="bad">{error}</Notice></div>}
+      {result && <div className="mt-3" aria-live="polite">
+        {!result.length ? <Empty title="Nothing to compare">This scan had no product recommendations.</Empty> : <div className="table-responsive"><table className="table">
+          <thead><tr><th>Product</th><th>Saved rules</th><th>Proposed rules</th></tr></thead>
+          <tbody>{result.map(({ productId, name, available, currentReasons, proposedReasons }) => <tr key={productId}>
+            <th scope="row">{name}</th>
+            <td>{available ? currentReasons.join(", ") || "Allowed" : "Unavailable"}</td>
+            <td>{available ? proposedReasons.join(", ") || "Allowed" : "Unavailable"}</td>
+          </tr>)}</tbody>
+        </table></div>}
+      </div>}
+    </Card>
   </form>;
 }
 
@@ -316,6 +299,7 @@ export default function AISafetyRules({ canCreate, canEdit, canDelete, canReplay
   const [dragged, setDragged] = useState(null);
   const [orderChanged, setOrderChanged] = useState(false);
   const [editDraft, setEditDraft] = useState(null);
+  const [deleting, setDeleting] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -363,7 +347,7 @@ export default function AISafetyRules({ canCreate, canEdit, canDelete, canReplay
   const toggle = (rule) => request(() => makeApiRequest({ url: `${base}/${rule.id}`, method: "PATCH",
     data: { rule: ruleInput({ ...rule, active: !rule.active }), revision } }), rule.active ? "Rule turned off." : "Rule turned on.");
   const remove = (rule) => {
-    if (!window.confirm(`Delete the rule "${rule.name}"?`)) return;
+    setDeleting(null);
     request(() => makeApiRequest({ url: `${base}/${rule.id}`, method: "DELETE", data: { revision } }), "Rule deleted.");
   };
   const saveOrder = () => request(() => makeApiRequest({ url: `${base}/reorder`, method: "PATCH",
@@ -376,91 +360,93 @@ export default function AISafetyRules({ canCreate, canEdit, canDelete, canReplay
     setOrderChanged(true);
   };
 
-  return <section className="container-fluid py-4">
-    <h1 className="h3">AI safety rules</h1>
-    <p>Rules run before any product reaches the customer, in priority order (1 runs first). The AI can never override a rule.</p>
-    {message && <p role="status" className="text-success">{message}</p>}
-    {error && <p role="alert" className="text-danger">{error}</p>}
-    {error && <button type="button" className="btn btn-outline-secondary mb-3" onClick={() => {
+  const edit = (rule) => { setMessage(""); setError(""); setEditing(rule); };
+  const messages = <>
+    {message && <Notice>{message}</Notice>}
+    {error && <Notice tone="bad" action="Reload saved rules" onAction={() => {
       setError(""); setMessage(""); setRules(null); setEditing(null); setReload((value) => value + 1);
-    }}>Reload saved rules</button>}
-    {!rules && !error && <p role="status">Loading safety rules…</p>}
+    }}>{error}</Notice>}
+  </>;
+  const tools = rules && <>
+    <RuleTester draftRules={draftRules} />
+    {canReplay && <ScanReplay draftRules={draftRules} />}
+  </>;
 
-    {editing && <RuleForm key={editing.id || "new"} initial={editing} saving={saving} onSave={saveRule}
-      onCancel={() => setEditing(null)} onDraft={setEditDraft} />}
+  if (editing) return <section className="studio">
+    <SectionHead title={editing.id ? editing.name : "New safety rule"} description="Test your changes below before saving.">
+      <button type="button" className="btn btn-outline-secondary d-inline-flex align-items-center gap-2" disabled={saving}
+        onClick={() => setEditing(null)}><FiArrowLeft aria-hidden="true" />Back to rules</button>
+    </SectionHead>
+    {messages}
+    <RuleForm key={editing.id || "new"} initial={editing} saving={saving} onSave={saveRule} onCancel={() => setEditing(null)} onDraft={setEditDraft} />
+    {tools}
+  </section>;
 
+  const setFilter = (key) => (event) => setFilters({ ...filters, [key]: event.target.value });
+  const reorder = canEdit && !filtered && !saving;
+  return <section className="studio">
+    <SectionHead title="Rules in priority order" description="Rule 1 runs first.">
+      {canCreate && <button type="button" className="btn btn-dark d-inline-flex align-items-center gap-2" disabled={!rules || saving || rules.length >= 100}
+        onClick={() => edit(emptyRule())}><FiPlus aria-hidden="true" />Add rule</button>}
+    </SectionHead>
+    {messages}
+    {!rules && !error && <Loading>Loading safety rules…</Loading>}
     {rules && <>
-      <div className="row g-2 mb-3 align-items-end">
-        <label className="col-md-3">Search
-          <input className="form-control" value={filters.search} onChange={(event) => setFilters({ ...filters, search: event.target.value })} />
-        </label>
-        <label className="col-md-2">Applies to
-          <select className="form-select" value={filters.module} onChange={(event) => setFilters({ ...filters, module: event.target.value })}>
-            <option value="">All</option>{Object.entries(modules).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </label>
-        <label className="col-md-3">Action
-          <select className="form-select" value={filters.action} onChange={(event) => setFilters({ ...filters, action: event.target.value })}>
-            <option value="">All</option>{Object.entries(actionLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </label>
-        <label className="col-md-2">Status
-          <select className="form-select" value={filters.status} onChange={(event) => setFilters({ ...filters, status: event.target.value })}>
-            <option value="">All</option><option value="true">Active</option><option value="false">Inactive</option>
-          </select>
-        </label>
-        <div className="col-md-2 d-flex gap-2">
-          {canCreate && !editing && <button type="button" className="btn btn-primary" disabled={saving || rules.length >= 100}
-            onClick={() => setEditing(emptyRule())}>Add rule</button>}
+      {orderChanged && <div className="studio-notice info" role="status">
+        <span>The new order is not saved yet.</span>
+        <div className="studio-row">
+          <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setReload((value) => value + 1)}>Discard</button>
+          <button type="button" className="btn btn-sm btn-dark" disabled={saving} onClick={saveOrder}>Save order</button>
         </div>
-      </div>
-      {filtered && <p className="small text-muted">Clear the filters to reorder rules.</p>}
-      {orderChanged && <div className="alert alert-info d-flex gap-2 align-items-center">
-        The new order is not saved yet.
-        <button type="button" className="btn btn-sm btn-primary" disabled={saving} onClick={saveOrder}>Save order</button>
-        <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setReload((value) => value + 1)}>Discard</button>
       </div>}
-      <div className="table-responsive">
-        <table className="table table-sm align-middle">
-          <thead><tr><th>Priority</th><th>Rule</th><th>Applies to</th><th>Condition</th><th>Action</th><th>Active</th><th>Last edited</th><th><span className="visually-hidden">Actions</span></th></tr></thead>
-          <tbody>
-            {!visible.length && <tr><td colSpan={8}>No rules match.</td></tr>}
-            {visible.map(({ rule, priority }) => {
-              const index = priority - 1;
-              const reorder = canEdit && !filtered && !saving;
-              return <tr key={rule.id} draggable={reorder}
-                onDragStart={() => setDragged(index)} onDragOver={(event) => reorder && event.preventDefault()}
-                onDrop={() => { if (dragged !== null) move(dragged, index); setDragged(null); }}
-                style={reorder ? { cursor: "grab" } : undefined}>
-                <td>
-                  {priority}
-                  {reorder && <span className="ms-1 text-nowrap">
-                    <button type="button" className="btn btn-link btn-sm p-0" aria-label={`Move ${rule.name} up`} disabled={index === 0} onClick={() => move(index, index - 1)}>↑</button>
-                    <button type="button" className="btn btn-link btn-sm p-0" aria-label={`Move ${rule.name} down`} disabled={index === rules.length - 1} onClick={() => move(index, index + 1)}>↓</button>
-                  </span>}
-                </td>
-                <th scope="row">{rule.name}{rule.locked && <span className="badge bg-secondary ms-1">Core</span>}</th>
-                <td>{modules[rule.module]}</td>
-                <td className="small">{summarizeCondition(rule.condition)}</td>
-                <td className="small">{summarizeActions(rule.actions)}</td>
-                <td>{canEdit
-                  ? <div className="form-check form-switch"><input className="form-check-input" type="checkbox" role="switch" checked={rule.active}
-                    disabled={saving || orderChanged} aria-label={`${rule.name} active`} onChange={() => toggle(rule)} /></div>
-                  : rule.active ? "Yes" : "No"}</td>
-                <td className="small">{rule.updatedBy ? `${rule.updatedBy}, ${new Date(rule.updatedAt).toLocaleString()}` : "Default"}</td>
-                <td className="text-nowrap">
-                  {canEdit && <button type="button" className="btn btn-sm btn-outline-dark me-1" disabled={saving || orderChanged}
-                    onClick={() => setEditing(JSON.parse(JSON.stringify(rule)))}>Edit</button>}
-                  {canDelete && !rule.locked && <button type="button" className="btn btn-sm btn-outline-danger" disabled={saving || orderChanged}
-                    onClick={() => remove(rule)}>Delete</button>}
-                </td>
-              </tr>;
-            })}
-          </tbody>
-        </table>
-      </div>
-      <RuleTester draftRules={draftRules} />
-      {canReplay && <ScanReplay draftRules={draftRules} />}
+      <Card flush title={filtered ? `${visible.length} of ${rules.length} rules` : `${rules.length} rules`}
+        description={!canEdit ? undefined : filtered ? "Clear the filters to change the order." : "Drag a row or use the arrows to change the order."}
+        actions={<>
+          <input type="search" className="form-control w-auto" aria-label="Search rules" placeholder="Search rules" value={filters.search} onChange={setFilter("search")} />
+          <select className="form-select w-auto" aria-label="Applies to" value={filters.module} onChange={setFilter("module")}>
+            <option value="">All assistants</option>{Object.entries(modules).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+          <select className="form-select" style={{ width: 170 }} aria-label="Action" value={filters.action} onChange={setFilter("action")}>
+            <option value="">All actions</option>{Object.entries(actionLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+          <select className="form-select w-auto" aria-label="Status" value={filters.status} onChange={setFilter("status")}>
+            <option value="">All statuses</option><option value="true">Active</option><option value="false">Inactive</option>
+          </select>
+        </>}>
+        {!visible.length && <Empty title="No rules match">Try fewer filters.</Empty>}
+        {visible.map(({ rule, priority }) => {
+          const index = priority - 1;
+          return <div key={rule.id} className="studio-item studio-item-head" draggable={reorder}
+            onDragStart={() => setDragged(index)} onDragOver={(event) => { if (reorder) event.preventDefault(); }}
+            onDrop={() => { if (dragged !== null) move(dragged, index); setDragged(null); }}>
+            {reorder && <FiMenu className="studio-grip" aria-hidden="true" />}
+            <span className="studio-order">{priority}</span>
+            <div className="studio-rule">
+              <div className="studio-row">
+                <strong>{rule.name}</strong>
+                <Pill>{rule.module === "both" ? "SkinAI and LookAI" : modules[rule.module]}</Pill>
+                {rule.locked && <Pill tone="warn">Core rule</Pill>}
+                {!canEdit && <Pill tone={rule.active ? "good" : "off"}>{rule.active ? "Active" : "Inactive"}</Pill>}
+              </div>
+              <p><span className="studio-hint">If</span> {summarizeCondition(rule.condition)}</p>
+              <p><span className="studio-hint">Then</span> {summarizeActions(rule.actions)}</p>
+              {rule.updatedBy && <p className="studio-hint">Edited by {rule.updatedBy}, {new Date(rule.updatedAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</p>}
+            </div>
+            <div className="studio-row">
+              {canEdit && <Switch checked={rule.active} disabled={saving || orderChanged} aria-label={`${rule.name} active`} onChange={() => toggle(rule)} />}
+              {reorder && <MoveButtons name={rule.name} index={index} last={rules.length - 1} onMove={move} />}
+              {canEdit && <button type="button" className="btn btn-sm btn-outline-dark" disabled={saving || orderChanged}
+                onClick={() => edit(JSON.parse(JSON.stringify(rule)))}>Edit</button>}
+              {canDelete && <IconButton danger label={rule.locked ? "Core rules cannot be deleted" : `Delete ${rule.name}`} icon={FiTrash2}
+                disabled={rule.locked || saving || orderChanged} onClick={() => setDeleting(rule)} />}
+            </div>
+          </div>;
+        })}
+      </Card>
+      {tools}
     </>}
+    {deleting && <ConfirmDialog title={`Delete ${deleting.name}?`} busy={saving} onConfirm={() => remove(deleting)} onCancel={() => setDeleting(null)}>
+      Products it blocked can be recommended again.
+    </ConfirmDialog>}
   </section>;
 }

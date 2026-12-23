@@ -75,7 +75,7 @@ function getChange(row) {
 
 const columns = [
   {
-    name: "DATE AND TIME",
+    name: "Date and time",
     minWidth: "170px",
     selector: (row) => row.createdAt || "",
     sortable: true,
@@ -97,14 +97,14 @@ const columns = [
       row.sku || row.inventoryId?.sku || row.variantId?.sku || "N/A",
   },
   {
-    name: "WAREHOUSE",
+    name: "Warehouse",
     minWidth: "180px",
     selector: (row) =>
       getReferenceName(row.warehouseId, ["name", "warehouseName"]),
     wrap: true,
   },
   {
-    name: "REASON",
+    name: "Reason",
     minWidth: "160px",
     selector: (row) => row.reason || "N/A",
     cell: (row) => (
@@ -122,7 +122,7 @@ const columns = [
     ),
   },
   {
-    name: "CHANGE",
+    name: "Change",
     width: "100px",
     center: true,
     selector: getChange,
@@ -137,23 +137,23 @@ const columns = [
     },
   },
   {
-    name: "BATCH",
+    name: "Batch",
     minWidth: "120px",
     selector: getBatchNumber,
   },
   {
-    name: "STOCK AFTER",
+    name: "Stock after",
     width: "120px",
     center: true,
     selector: (row) => row.afterQuantity ?? row.newStock ?? "N/A",
   },
   {
-    name: "ADJUSTED BY",
+    name: "Adjusted by",
     minWidth: "150px",
     selector: getAdminName,
   },
   {
-    name: "NOTE",
+    name: "Note",
     minWidth: "180px",
     selector: (row) => row.notes || "N/A",
     wrap: true,

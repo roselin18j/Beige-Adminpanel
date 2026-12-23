@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
+import { FiArrowLeft, FiMenu, FiPlus, FiTrash2 } from "react-icons/fi";
 import { makeApiRequest } from "../../AxiosServices/apiCall";
+import { Card, ConfirmDialog, Empty, Field, IconButton, Loading, MoveButtons, Notice, Pill, SectionHead, Switch } from "./ui";
 
 const url = "api/admin/v1/ai/concerns";
 const levels = ["Mild", "Moderate", "Severe"];
@@ -37,6 +39,8 @@ export default function ConcernLibrary({ canCreate, canEdit, canDelete }) {
 
   function edit(concern) {
     setEditing(concern?.key || null);
+    setNotice("");
+    setError("");
     setDeleting(null);
     setPreviewScore(0.5);
     setDraft(concern ? {
@@ -59,6 +63,7 @@ export default function ConcernLibrary({ canCreate, canEdit, canDelete }) {
       if (closeDraft) setDraft(null);
       setNotice(result.auditRecorded ? "Concern library saved." : "Library saved. Audit logging failed.");
     } catch (failure) {
+      setDeleting(null);
       setError(failure.response?.data?.message || "Unable to save the concern library.");
     } finally {
       setSaving(false);
@@ -90,33 +95,123 @@ export default function ConcernLibrary({ canCreate, canEdit, canDelete }) {
     band.minimum !== "" && Number(band.minimum) <= previewScore ? index : last
   ), 0);
 
-  return <section className="container-fluid py-3">
-    <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
-      <h1 className="h3">SkinAI concern library</h1>
-      {canCreate && <button type="button" className="btn btn-dark" disabled={!data || saving} onClick={() => edit(null)}>New concern</button>}
+  const messages = <>
+    {notice && <Notice>{notice}</Notice>}
+    {error && <Notice tone="bad" action="Reload concerns" onAction={() => {
+      setDraft(null);
+      setDeleting(null);
+      setData(null);
+      setError("");
+      setReload((value) => value + 1);
+    }}>{error}</Notice>}
+  </>;
+
+  if (draft) return <section className="studio">
+    <SectionHead title={editing ? draft.name || "Concern" : "New concern"}
+      description="How SkinAI names, explains and grades this concern.">
+      <button type="button" disabled={saving} className="btn btn-outline-secondary d-inline-flex align-items-center gap-2"
+        onClick={() => setDraft(null)}><FiArrowLeft aria-hidden="true" />Back to concerns</button>
+    </SectionHead>
+    {messages}
+    <div className="studio-two wide-left">
+      <form onSubmit={save}>
+        <fieldset disabled={saving || !editAllowed} className="studio-stack">
+          <Card title="Details">
+            <div className="studio-fields">
+              <Field className="span-5" label="Display name">
+                <input className="form-control" value={draft.name} required maxLength={80}
+                  onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
+              </Field>
+              <Field className="span-4" label="Internal key" hint={editing ? "Cannot be changed." : "Lowercase words joined by _"}>
+                <input className="form-control" value={draft.key} required maxLength={48} pattern="[a-z][a-z0-9]*(_[a-z0-9]+)*"
+                  readOnly={Boolean(editing)} onChange={(event) => setDraft({ ...draft, key: event.target.value })} />
+              </Field>
+              <Field className="span-3" label="Icon" hint="An emoji or symbol.">
+                <input className="form-control" value={draft.icon} maxLength={15}
+                  onChange={(event) => setDraft({ ...draft, icon: event.target.value })} />
+              </Field>
+              <div>
+                <span className="studio-field mb-2">Customer explanation</span>
+                <ReactQuill theme="snow" value={draft.explanation} readOnly={saving || !editAllowed}
+                  modules={editorOptions} formats={editorFormats}
+                  onChange={(explanation) => setDraft((current) => current && ({ ...current, explanation }))} />
+              </div>
+              <Field className="span-8" label="Linked ingredients" hint="Separate with commas.">
+                <input className="form-control" value={draft.ingredientText} maxLength={1600}
+                  onChange={(event) => setDraft({ ...draft, ingredientText: event.target.value })} />
+              </Field>
+              <Field className="span-4" label="Dermatologist threshold" hint="Refer above this score, 0 to 1.">
+                <input className="form-control" type="number" min="0" max="1" step="0.01" value={draft.referralThreshold}
+                  placeholder="Off when blank" onChange={(event) => setDraft({ ...draft, referralThreshold: event.target.value })} />
+              </Field>
+            </div>
+          </Card>
+          <Card title="Severity bands" description="The score where each level starts, and what the customer is told.">
+            <div className="studio-fields">
+              {draft.bands.map((band, index) => {
+                const update = (values) => setDraft({
+                  ...draft, bands: draft.bands.map((entry, position) => position === index ? { ...entry, ...values } : entry),
+                });
+                return <Fragment key={levels[index]}>
+                  <Field className="span-3" label={`${levels[index]} from`}>
+                    <input className="form-control" type="number" min="0" max="1" step="0.01" required readOnly={index === 0}
+                      value={band.minimum} onChange={(event) => update({ minimum: event.target.value })} />
+                  </Field>
+                  <Field className="span-9" label={`${levels[index]} guidance`}>
+                    <input className="form-control" value={band.text} maxLength={400} onChange={(event) => update({ text: event.target.value })} />
+                  </Field>
+                </Fragment>;
+              })}
+            </div>
+          </Card>
+          {editAllowed && <div className="studio-row">
+            <button type="submit" className="btn btn-dark">{saving ? "Saving…" : "Save concern"}</button>
+            <button type="button" className="btn btn-outline-secondary" onClick={() => setDraft(null)}>Cancel</button>
+          </div>}
+        </fieldset>
+      </form>
+      <aside aria-label="Concern card preview">
+        <Card title="Customer preview" description="Move the score to see each level.">
+          <div className="studio-stack">
+            <Field label={`Sample score ${previewScore.toFixed(2)}`}>
+              <input className="form-range" type="range" min="0" max="1" step="0.01" value={previewScore}
+                onChange={(event) => setPreviewScore(Number(event.target.value))} />
+            </Field>
+            <div className="studio-row">
+              <strong>{draft.icon} {draft.name || "Concern name"}</strong>
+              <Pill tone={["good", "warn", "bad"][previewBand]}>{levels[previewBand]}</Pill>
+            </div>
+            {draft.explanation && <ReactQuill theme="bubble" readOnly value={draft.explanation} modules={{ toolbar: false }} formats={editorFormats} />}
+            {draft.bands[previewBand].text && <p>{draft.bands[previewBand].text}</p>}
+            {draft.referralThreshold !== "" && previewScore > Number(draft.referralThreshold) &&
+              <p className="studio-notice info">A dermatologist can help assess this concern.</p>}
+          </div>
+        </Card>
+      </aside>
     </div>
-    {notice && <p role="status">{notice}</p>}
-    {error && <div role="alert" className="text-danger">{error}
-      <button type="button" className="btn btn-link" onClick={() => {
-        setDraft(null);
-        setDeleting(null);
-        setData(null);
-        setError("");
-        setReload((value) => value + 1);
-      }}>Reload concerns</button>
-    </div>}
-    {!data && !error && <p role="status">Loading concerns…</p>}
-    {data && <>
-      <label className="d-block mb-2">Search concerns
-        <input className="form-control" type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
-      </label>
-      <div className="table-responsive">
-        <table className="table align-middle">
-          <thead><tr><th scope="col">Order</th><th scope="col">Concern</th><th scope="col">Key</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+  </section>;
+
+  const searching = Boolean(search.trim());
+  return <section className="studio">
+    <SectionHead title="Concern library" description="The skin concerns SkinAI looks for, in the order customers see them.">
+      {canCreate && <button type="button" className="btn btn-dark d-inline-flex align-items-center gap-2" disabled={!data || saving}
+        onClick={() => edit(null)}><FiPlus aria-hidden="true" />New concern</button>}
+    </SectionHead>
+    {messages}
+    {!data && !error && <Loading>Loading concerns…</Loading>}
+    {data && <Card flush title={`${data.concerns.length} concerns`}
+      description={!canEdit ? undefined : searching ? "Clear the search to change the order." : "Drag a row or use the arrows to change the order."}
+      actions={<input className="form-control" type="search" aria-label="Search concerns" placeholder="Search concerns" value={search}
+        onChange={(event) => setSearch(event.target.value)} />}>
+      {visible.length ? <div className="table-responsive">
+        <table className="table">
+          <thead><tr><th scope="col">Order</th><th scope="col">Concern</th><th scope="col">Key</th><th scope="col">Active</th>
+            <th scope="col" className="actions">Actions</th></tr></thead>
           <tbody>{visible.map((concern) => {
             const { key, icon, name, active } = concern;
             const position = data.concerns.findIndex((item) => item.key === key);
-            return <tr key={key} draggable={canEdit && !saving && !search.trim()}
+            const reorder = canEdit && !searching;
+            return <tr key={key} draggable={reorder && !saving}
               onDragStart={(event) => {
                 event.dataTransfer.setData("text/plain", key);
                 event.dataTransfer.effectAllowed = "move";
@@ -129,105 +224,28 @@ export default function ConcernLibrary({ canCreate, canEdit, canDelete }) {
                 if (dragging && canEdit) move(data.concerns.findIndex((item) => item.key === dragging), position);
                 setDragging(null);
               }}>
-              <td>{position + 1}</td>
-              <td>{icon && <span aria-hidden="true">{icon} </span>}{name}</td>
+              <td><div className="studio-row">{reorder && <FiMenu className="studio-grip" aria-hidden="true" />}
+                <span className="studio-order">{position + 1}</span></div></td>
+              <th scope="row">{icon && <span aria-hidden="true">{icon} </span>}{name}</th>
               <td><code>{key}</code></td>
               <td>{canEdit
-                ? <input type="checkbox" className="form-check-input" aria-label={"Active concern " + name} checked={active}
-                  disabled={saving} onChange={() => write("PATCH", "/" + key, { concern: { active: !active } })} />
-                : active ? "Active" : "Inactive"}</td>
-              <td>
-                <div className="d-flex flex-wrap gap-2">
-                  <button type="button" className="btn btn-sm btn-outline-dark" disabled={saving} onClick={() => edit(concern)}>
-                    {canEdit ? "Edit" : "View"}
-                  </button>
-                  {canEdit && !search.trim() && <>
-                    <button type="button" className="btn btn-sm btn-outline-secondary" aria-label={"Move " + name + " up"}
-                      disabled={saving || position === 0} onClick={() => move(position, position - 1)}>↑</button>
-                    <button type="button" className="btn btn-sm btn-outline-secondary" aria-label={"Move " + name + " down"}
-                      disabled={saving || position === data.concerns.length - 1} onClick={() => move(position, position + 1)}>↓</button>
-                  </>}
-                  {canDelete && <button type="button" className="btn btn-sm btn-outline-danger" disabled={saving}
-                    onClick={() => setDeleting(concern)}>Delete</button>}
-                </div>
-              </td>
+                ? <Switch aria-label={"Active concern " + name} checked={active} disabled={saving}
+                  onChange={() => write("PATCH", "/" + key, { concern: { active: !active } })} />
+                : <Pill tone={active ? "good" : "off"}>{active ? "Active" : "Inactive"}</Pill>}</td>
+              <td className="actions"><div className="studio-row">
+                {reorder && <MoveButtons name={name} index={position} last={data.concerns.length - 1} disabled={saving} onMove={move} />}
+                <button type="button" className="btn btn-sm btn-outline-dark" disabled={saving} onClick={() => edit(concern)}>
+                  {canEdit ? "Edit" : "View"}</button>
+                {canDelete && <IconButton danger label={"Delete " + name} icon={FiTrash2} disabled={saving} onClick={() => setDeleting(concern)} />}
+              </div></td>
             </tr>;
           })}</tbody>
         </table>
-      </div>
-      {!visible.length && <p>No concerns found.</p>}
-    </>}
-    {deleting && <div className="alert alert-warning" role="alert">
-      Delete {deleting.name} from the concern library?
-      <div className="mt-2 d-flex gap-2">
-        <button type="button" className="btn btn-sm btn-danger" disabled={saving}
-          onClick={() => write("DELETE", "/" + deleting.key, {}, deleting.key === editing)}>Confirm delete</button>
-        <button type="button" className="btn btn-sm btn-outline-dark" onClick={() => setDeleting(null)}>Cancel</button>
-      </div>
-    </div>}
-    {draft && <form onSubmit={save} className="card card-body mt-3">
-      <div className="d-flex justify-content-between">
-        <h2 className="h5">{editing ? draft.name : "New concern"}</h2>
-        <button type="button" disabled={saving} className="btn btn-sm btn-outline-secondary" onClick={() => setDraft(null)}>Close</button>
-      </div>
-      <fieldset disabled={saving || !editAllowed}>
-        <div className="row g-2">
-          <label className="col-md-4">Internal key
-            <input className="form-control" value={draft.key} required maxLength={48} pattern="[a-z][a-z0-9]*(_[a-z0-9]+)*"
-              readOnly={Boolean(editing)} onChange={(event) => setDraft({ ...draft, key: event.target.value })} />
-          </label>
-          <label className="col-md-5">Display name
-            <input className="form-control" value={draft.name} required maxLength={80}
-              onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
-          </label>
-          <label className="col-md-3">Icon
-            <input className="form-control" value={draft.icon} maxLength={15}
-              onChange={(event) => setDraft({ ...draft, icon: event.target.value })} />
-          </label>
-          <div className="col-12">
-            <span>Customer explanation</span>
-            <ReactQuill theme="snow" value={draft.explanation} readOnly={saving || !editAllowed}
-              modules={editorOptions} formats={editorFormats}
-              onChange={(explanation) => setDraft((current) => current && ({ ...current, explanation }))} />
-          </div>
-          <label className="col-md-8">Linked ingredients, separated by commas
-            <input className="form-control" value={draft.ingredientText} maxLength={1600}
-              onChange={(event) => setDraft({ ...draft, ingredientText: event.target.value })} />
-          </label>
-          <label className="col-md-4">Dermatologist referral threshold
-            <input className="form-control" type="number" min="0" max="1" step="0.01" value={draft.referralThreshold}
-              placeholder="Off when blank" onChange={(event) => setDraft({ ...draft, referralThreshold: event.target.value })} />
-          </label>
-        </div>
-        <h3 className="h6 mt-3">Severity bands</h3>
-        {draft.bands.map((band, index) => {
-          const update = (values) => setDraft({
-            ...draft, bands: draft.bands.map((entry, position) => position === index ? { ...entry, ...values } : entry),
-          });
-          return <div key={levels[index]} className="row g-2 mb-2">
-            <label className="col-md-3">{levels[index]} starts at
-              <input className="form-control" type="number" min="0" max="1" step="0.01" required readOnly={index === 0}
-                value={band.minimum} onChange={(event) => update({ minimum: event.target.value })} />
-            </label>
-            <label className="col-md-9">{levels[index]} guidance
-              <input className="form-control" value={band.text} maxLength={400} onChange={(event) => update({ text: event.target.value })} />
-            </label>
-          </div>;
-        })}
-        {editAllowed && <button type="submit" className="btn btn-dark mt-3">{saving ? "Saving…" : "Save concern"}</button>}
-      </fieldset>
-      <aside className="card card-body mt-3" aria-label="Concern card preview">
-        <h3 className="h6">Concern card preview</h3>
-        <label>Sample score {previewScore.toFixed(2)}
-          <input className="form-range" type="range" min="0" max="1" step="0.01" value={previewScore}
-            onChange={(event) => setPreviewScore(Number(event.target.value))} />
-        </label>
-        <strong>{draft.icon} {draft.name || "Concern name"} · {levels[previewBand]}</strong>
-        {draft.explanation && <ReactQuill theme="bubble" readOnly value={draft.explanation} modules={{ toolbar: false }} formats={editorFormats} />}
-        {draft.bands[previewBand].text && <p>{draft.bands[previewBand].text}</p>}
-        {draft.referralThreshold !== "" && previewScore > Number(draft.referralThreshold) &&
-          <p className="alert alert-warning mb-0">A dermatologist can help assess this concern.</p>}
-      </aside>
-    </form>}
+      </div> : <Empty title="No concerns found">{searching ? "Try another name or key." : "Add the first concern to start."}</Empty>}
+    </Card>}
+    {deleting && <ConfirmDialog title={`Delete ${deleting.name}?`} busy={saving} onCancel={() => setDeleting(null)}
+      onConfirm={() => write("DELETE", "/" + deleting.key, {})}>
+      It is removed from the concern library and SkinAI stops assessing it.
+    </ConfirmDialog>}
   </section>;
 }

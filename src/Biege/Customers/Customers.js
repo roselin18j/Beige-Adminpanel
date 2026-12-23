@@ -537,7 +537,7 @@ const Customers = () => {
   const columns = useMemo(
     () => [
       {
-        name: "CUSTOMER",
+        name: "Customer",
         minWidth: "240px",
         selector: (row) => getCustomerName(row),
         cell: (row) => (
@@ -558,7 +558,7 @@ const Customers = () => {
         ),
       },
       {
-        name: "PHONE",
+        name: "Phone",
         minWidth: "120px",
         selector: (row) => row?.mobile || row?.phone || "-",
         cell: (row) => (
@@ -568,7 +568,7 @@ const Customers = () => {
         ),
       },
       {
-        name: "SIGN-UP DATE",
+        name: "Sign-up date",
         minWidth: "115px",
         selector: (row) => row?.createdAt || "",
         cell: (row) => (
@@ -578,7 +578,7 @@ const Customers = () => {
         ),
       },
       {
-        name: "ORDERS",
+        name: "Orders",
         width: "85px",
         selector: (row) =>
           row?.ordersCount ?? row?.totalOrders ?? row?.orderCount ?? 0,
@@ -589,7 +589,7 @@ const Customers = () => {
         ),
       },
       {
-        name: "TOTAL SPEND",
+        name: "Total spend",
         minWidth: "115px",
         selector: (row) => row?.totalSpend ?? row?.totalAmount ?? 0,
         cell: (row) => (
@@ -599,7 +599,7 @@ const Customers = () => {
         ),
       },
       {
-        name: "LAST ORDER",
+        name: "Last order",
         minWidth: "115px",
         selector: (row) => row?.lastOrderDate || "",
         cell: (row) => (
@@ -609,7 +609,7 @@ const Customers = () => {
         ),
       },
       {
-        name: "AI SCANS",
+        name: "AI scans",
         width: "85px",
         selector: (row) => row?.aiScansCount ?? row?.aiScanCount ?? 0,
         cell: (row) => (
@@ -619,7 +619,7 @@ const Customers = () => {
         ),
       },
       {
-        name: "STATUS",
+        name: "Status",
         width: "110px",
         cell: (row) => (
           <StatusBadge
@@ -631,7 +631,7 @@ const Customers = () => {
         ),
       },
       {
-        name: "ACTION",
+        name: "Action",
         width: "110px",
         button: true,
         cell: (row) => (

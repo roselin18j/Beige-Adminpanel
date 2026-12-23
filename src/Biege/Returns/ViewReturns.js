@@ -1114,7 +1114,7 @@ function ViewReturns() {
 
       <div className="mb-6 flex flex-wrap items-start justify-between gap-3.5">
         <div>
-          <h1 className="mb-1 text-[28px] font-bold text-black">
+          <h1 className="mb-1">
             Returns & Refunds
           </h1>
 

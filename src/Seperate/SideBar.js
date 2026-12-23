@@ -68,6 +68,9 @@ const RoutineTemplates = lazy(() => import("../Biege/AIStudio/RoutineTemplates")
 const SkinTypes = lazy(() => import("../Biege/AIStudio/SkinTypes"));
 const SkinAITexts = lazy(() => import("../Biege/AIStudio/SkinAITexts"));
 const AIUsage = lazy(() => import("../Biege/AIStudio/AIUsage"));
+const AILimits = lazy(() => import("../Biege/AIStudio/AIUsage").then((page) => ({ default: page.AILimits })));
+const LookShadePreview = lazy(() => import("../Biege/LookAI/LookShadePreview"));
+const LookReferenceSettings = lazy(() => import("../Biege/LookAI/LookReferenceSettings"));
 const DermatologistAudit = lazy(() => import("../Biege/AIStudio/DermatologistAudit"));
 const ScanLogs = lazy(() => import("../Biege/AIStudio/ScanLogs"));
 const AISafetyRules = lazy(() => import("../Biege/LookAI/AISafetyRules"));
@@ -162,6 +165,9 @@ function EditProductRedirect() {
   const { id } = useParams();
   return <Navigate to={`/edit-product/${id}/product`} replace />;
 }
+
+// The menu is longer than most screens: keep the open page's link in view.
+const showLink = (link) => link?.scrollIntoView({ block: "nearest" });
 
 function SideBar() {
   const location = useLocation();
@@ -332,7 +338,7 @@ function SideBar() {
               <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
                 {openItems.filter((entry) => entry.group === group).map(({ to, label, icon: Icon, active }) => (
                   <li key={to}>
-                    <Link to={to} aria-current={active ? "page" : undefined}
+                    <Link to={to} aria-current={active ? "page" : undefined} ref={active ? showLink : undefined}
                       className={`flex h-10 items-center gap-3 rounded-[10px] px-3 text-[14px] no-underline transition ${active
                         ? "bg-[#6f533b] font-semibold text-white" : "text-[#4a4038] hover:bg-[#f7f1e9] hover:text-[#2f2822]"}`}>
                       <Icon size={17} className="shrink-0" aria-hidden="true" />{label}
@@ -580,14 +586,17 @@ function SideBar() {
               { key: "texts", label: "Texts", render: () => <SkinAITexts canEdit={hasPermission("SKIN_AI", "edit")} /> },
             ].map((tab) => ({ ...tab, hidden: !hasModuleAccess("SKIN_AI") }))} />} />
           <Route path="/look-ai" element={<ModuleTabsPage title="LookAI Settings" loading={loadingPermissions}
-            description="Look categories, look recipes and questions used by LookAI."
+            description="Looks, shade matching, reference photos and questions used by LookAI."
             tabs={[
               { key: "categories", label: "Categories", render: () => <LookCategorySettings canEdit={hasPermission("LOOK_AI", "edit")} /> },
               { key: "recipes", label: "Look recipes", render: () => <LookRecipeBuilder canCreate={hasPermission("LOOK_AI", "create")}
                 canEdit={hasPermission("LOOK_AI", "edit")} canDelete={hasPermission("LOOK_AI", "delete")} /> },
+              { key: "shades", label: "Shade matching", render: () => <LookShadePreview canEdit={hasPermission("LOOK_AI", "edit")} /> },
+              { key: "reference", label: "Reference photos", render: () => <LookReferenceSettings canEdit={hasPermission("LOOK_AI", "edit")} /> },
               { key: "questions", label: "Questions", render: () => <QuestionBank module="look" canEdit={hasPermission("LOOK_AI", "edit")} /> },
             ].map((tab) => ({ ...tab, hidden: !hasModuleAccess("LOOK_AI") }))} />} />
           <Route path="/ai-safety-rules" element={<ModuleTabsPage title="Safety Rules" loading={loadingPermissions}
+            description="Rules run before any product reaches the customer. The AI can never override them."
             tabs={[
               { key: "rules", label: "Safety rules", hidden: !hasModuleAccess("AI_SAFETY"), render: () => <AISafetyRules
                 canCreate={canManageSafety && hasPermission("AI_SAFETY", "create")} canEdit={canManageSafety && hasPermission("AI_SAFETY", "edit")}
@@ -601,7 +610,8 @@ function SideBar() {
                 recordAccess={{ customer: hasPermission("CUSTOMERS", "view"), order: hasPermission("ORDERS", "view"),
                   return: hasPermission("RETURNS", "view") }} /> },
               { key: "usage", label: "Usage & metrics", hidden: !hasModuleAccess("AI_SCAN_LOGS"),
-                render: () => <AIUsage canManage={role === "SUPER_ADMIN"} /> },
+                render: () => <AIUsage /> },
+              { key: "limits", label: "Limits & data", hidden: role !== "SUPER_ADMIN", render: () => <AILimits /> },
               { key: "dermatologist-audit", label: "Dermatologist audit", hidden: !hasModuleAccess("AI_DERM_AUDIT"),
                 render: () => <DermatologistAudit canCreate={hasPermission("AI_DERM_AUDIT", "create")}
                   canLabel={hasPermission("AI_DERM_AUDIT", "edit")} canReport={hasPermission("AI_DERM_AUDIT", "export")} /> },

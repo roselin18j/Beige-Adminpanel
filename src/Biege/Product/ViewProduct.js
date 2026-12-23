@@ -589,14 +589,14 @@ function ViewProduct() {
   const columns = useMemo(
     () => [
       {
-        name: "S.NO",
+        name: "S.No",
         width: "60px",
         cell: (row, index) => (
           <span className="font-semibold text-[#2f2822]">{index + 1}</span>
         ),
       },
       {
-        name: "IMAGE",
+        name: "Image",
         width: "80px",
         cell: (row) => (
           <div className="py-2">
@@ -620,7 +620,7 @@ function ViewProduct() {
         ),
       },
       {
-        name: "PRODUCT NAME",
+        name: "Product name",
         minWidth: "150px",
         selector: (row) => row.name,
         sortable: true,
@@ -640,14 +640,14 @@ function ViewProduct() {
         ),
       },
       {
-        name: "CATEGORY",
+        name: "Category",
         minWidth: "100px",
         selector: (row) => getCategoryName(row.category),
         sortable: true,
         cell: (row) => <span>{getCategoryLabel(row.category)}</span>,
       },
       {
-        name: "TYPE",
+        name: "Type",
         minWidth: "100px",
         selector: (row) => row.type,
         sortable: true,
@@ -662,7 +662,7 @@ function ViewProduct() {
         ),
       },
       {
-        name: "PRICE",
+        name: "Price",
         minWidth: "85px",
         selector: (row) => row.price,
         sortable: true,
@@ -673,7 +673,7 @@ function ViewProduct() {
         ),
       },
       {
-        name: "STOCK",
+        name: "Stock",
         width: "75px",
         selector: (row) => row.stock,
         sortable: true,
@@ -688,7 +688,7 @@ function ViewProduct() {
         ),
       },
       {
-        name: "STATUS",
+        name: "Status",
         minWidth: "110px",
         selector: (row) => row.status,
         sortable: true,
@@ -704,7 +704,7 @@ function ViewProduct() {
         ),
       },
       {
-        name: "ACTION",
+        name: "Action",
         width: "140px",
         minWidth: "140px",
         button: true,

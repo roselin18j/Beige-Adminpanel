@@ -395,7 +395,7 @@ const AuditLog = () => {
       },
 
       {
-        name: "DATE & TIME",
+        name: "Date & time",
         minWidth: "135px",
         selector: (row) => row.createdAt,
         sortable: true,
@@ -409,7 +409,7 @@ const AuditLog = () => {
       },
 
       {
-        name: "USER",
+        name: "User",
         minWidth: "230px",
         cell: (row) => (
           <div className="flex items-center gap-2">
@@ -437,7 +437,7 @@ const AuditLog = () => {
       },
 
       {
-        name: "MODULE",
+        name: "Module",
         minWidth: "115px",
         selector: (row) => row.module,
         sortable: true,
@@ -449,7 +449,7 @@ const AuditLog = () => {
       },
 
       {
-        name: "ACTION",
+        name: "Action",
         minWidth: "125px",
         selector: (row) => row.action,
         sortable: true,
@@ -465,7 +465,7 @@ const AuditLog = () => {
       },
 
       {
-        name: "DESCRIPTION",
+        name: "Description",
         minWidth: "190px",
         selector: (row) => row.description,
         cell: (row) => (
@@ -479,7 +479,7 @@ const AuditLog = () => {
       },
 
       {
-        name: "IP ADDRESS",
+        name: "IP address",
         minWidth: "100px",
         selector: (row) => row.ipAddress,
         cell: (row) => (
@@ -490,7 +490,7 @@ const AuditLog = () => {
       },
 
       {
-        name: "DETAILS",
+        name: "Details",
         width: "100px",
         center: true,
         cell: (row) => (
@@ -521,24 +521,15 @@ const AuditLog = () => {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
 
         <div>
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-[#f0e5d3] text-[#6f533b] flex items-center justify-center text-xl">
-              <FaHistory />
-            </div>
-
-            <div>
-              <h1 className="mb-1">Audit Log</h1>
-
-              <p className="text-sm text-[#75695f]">
-                Monitor and track all admin activities
-              </p>
-            </div>
-          </div>
+          <h1 className="mb-1">Audit Log</h1>
+          <p className="text-sm text-[#75695f]">
+            Monitor and track all admin activities
+          </p>
         </div>
 
         <div className="flex items-center gap-2">
           <span className="px-3 py-2 rounded-lg bg-green-100 text-green-700 text-xs font-semibold">
-            READ ONLY
+            Read only
           </span>
 
           <button

@@ -17,13 +17,13 @@ export default function ScanPhoto({ path }) {
     } finally { setBusy(false); }
   }
 
-  return <div className="mb-3">
+  return <div>
     <button type="button" className="btn btn-outline-dark btn-sm" disabled={busy}
       onClick={image ? () => setImage("") : show}>
       {busy ? "Opening…" : image ? "Hide face photo" : "View face photo"}
     </button>
-    {notice && <p role="alert">{notice}</p>}
-    {image && <img className="d-block mt-2" width={224} height={224} alt="Private, opted-in scan portrait"
+    {notice && <p role="alert" className="mt-2 text-danger">{notice}</p>}
+    {image && <img className="d-block mt-2 rounded-3" width={224} height={224} alt="Private, opted-in scan portrait"
       src={`data:image/jpeg;base64,${image}`} draggable={false} onContextMenu={(event) => event.preventDefault()} />}
   </div>;
 }

@@ -12,9 +12,9 @@ export default function NotificationTemplates({
   totalCount = templates.length,
 }) {
   return (
-    <div className="overflow-hidden rounded-lg border border-[#ebe3d9] bg-white">
-      <div className="flex items-center justify-between border-b border-[#ebe3d9] bg-[#f0e5d3] px-4 py-3">
-        <h2 className="text-[13px] font-semibold text-[#5a432f]">
+    <div className="overflow-hidden rounded-2xl border border-[#ebe3d9] bg-white">
+      <div className="flex items-center justify-between border-b border-[#ebe3d9] px-4 py-3">
+        <h2 className="text-[16px] font-semibold">
           Notification Templates
         </h2>
         <span className="text-[12px] text-[#75695f]">

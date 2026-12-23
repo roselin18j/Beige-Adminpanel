@@ -394,7 +394,7 @@ function ViewCollections() {
   const columns = useMemo(
     () => [
       {
-        name: "S.NO",
+        name: "S.No",
         cell: (row, index) => (
           <span className="font-semibold text-[#6f533b]">{index + 1}</span>
         ),
@@ -402,7 +402,7 @@ function ViewCollections() {
         center: true,
       },
       {
-        name: "IMAGE",
+        name: "Image",
         cell: (row) =>
           row.image ? (
             <img
@@ -417,7 +417,7 @@ function ViewCollections() {
         center: true,
       },
       {
-        name: "NAME",
+        name: "Name",
         selector: (row) => row.name,
         sortable: true,
         grow: 1,
@@ -426,7 +426,7 @@ function ViewCollections() {
         ),
       },
       {
-        name: "SLUG",
+        name: "Slug",
         selector: (row) => row.slug,
         sortable: true,
         grow: 1,
@@ -437,7 +437,7 @@ function ViewCollections() {
         ),
       },
       {
-        name: "PRODUCTS",
+        name: "Products",
         selector: (row) =>
           Array.isArray(row.products) ? row.products.length : 0,
         sortable: true,
@@ -450,14 +450,14 @@ function ViewCollections() {
         ),
       },
       {
-        name: "ORDER",
+        name: "Order",
         selector: (row) => row.displayOrder,
         sortable: true,
         center: true,
         width: "100px",
       },
       {
-        name: "STATUS",
+        name: "Status",
         cell: (row) => (
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-bold tracking-wide ${
@@ -473,7 +473,7 @@ function ViewCollections() {
         width: "130px",
       },
       {
-        name: "ACTIONS",
+        name: "Actions",
         cell: (row) => (
           <div className="flex items-center gap-2 whitespace-nowrap">
             <button

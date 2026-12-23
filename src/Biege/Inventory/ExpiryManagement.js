@@ -1,3 +1,4 @@
+import { readableLabel } from "../labels";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import DataTable from "react-data-table-component";
 import { toast } from "react-toastify";
@@ -206,10 +207,10 @@ function ExpiryManagement() {
         sortable: true,
         cell: (row) => (
           <div style={{ padding: "8px 0" }}>
-            <div style={{ fontWeight: "600", color: "#333" }}>
+            <div style={{ fontWeight: "600", color: "#2f2822" }}>
               {row.productName || "-"}
             </div>
-            <small style={{ color: "#777" }}>
+            <small style={{ color: "#75695f" }}>
               {row.sku || "-"}
             </small>
           </div>
@@ -280,14 +281,14 @@ function ExpiryManagement() {
           <span
             style={{
               ...getStatusStyle(row.expiryStatus),
-              padding: "6px 10px",
-              borderRadius: "5px",
+              padding: "4px 10px",
+              borderRadius: "999px",
               fontSize: "12px",
               fontWeight: "600",
               whiteSpace: "nowrap",
             }}
           >
-            {row.expiryStatus?.replaceAll("_", " ")}
+            {readableLabel(row.expiryStatus)}
           </span>
         ),
       },
@@ -304,24 +305,7 @@ function ExpiryManagement() {
               processingId === row._id
             }
             onClick={() => handleMarkExpired(row)}
-            style={{
-              backgroundColor:
-                row.expiryStatus === "EXPIRED" &&
-                  row.remainingQuantity > 0
-                  ? "#dc3545"
-                  : "#adb5bd",
-              color: "#ffffff",
-              border: "none",
-              borderRadius: "5px",
-              padding: "7px 10px",
-              fontSize: "12px",
-              cursor:
-                row.expiryStatus === "EXPIRED" &&
-                  row.remainingQuantity > 0
-                  ? "pointer"
-                  : "not-allowed",
-              whiteSpace: "nowrap",
-            }}
+            className={`btn btn-sm ${row.expiryStatus === "EXPIRED" && row.remainingQuantity > 0 ? "btn-danger" : "btn-outline-secondary"}`}
           >
             {processingId === row._id
               ? "Processing..."
@@ -372,7 +356,7 @@ function ExpiryManagement() {
       >
         <div>
           <h1 className="mb-1">Expiry Management</h1>
-          <p style={{ color: "#777", marginBottom: 0 }}>
+          <p style={{ color: "#75695f", marginBottom: 0 }}>
             Monitor product batch expiry and manage expired stock
           </p>
         </div>
@@ -402,17 +386,13 @@ function ExpiryManagement() {
           <div className="col-xl col-md-4 col-sm-6 mb-3" key={card.title}>
             <div
               className="card h-100"
-              style={{
-                border: "1px solid #eee",
-                borderLeft: `4px solid ${card.color}`,
-                borderRadius: "8px",
-              }}
             >
               <div className="card-body">
-                <p style={{ color: "#777", marginBottom: "8px" }}>
+                <p className="d-flex align-items-center gap-2 mb-2" style={{ fontSize: "13px", color: "#75695f" }}>
+                  <span aria-hidden="true" style={{ flex: "none", width: 8, height: 8, borderRadius: "50%", background: card.color }} />
                   {card.title}
                 </p>
-                <h3 style={{ fontWeight: "700", margin: 0 }}>
+                <h3 style={{ fontSize: "24px", fontWeight: "700", margin: 0 }}>
                   {card.value}
                 </h3>
               </div>
@@ -428,7 +408,7 @@ function ExpiryManagement() {
       >
         <div className="card-body d-flex justify-content-between align-items-center">
           <div>
-            <span style={{ color: "#777" }}>
+            <span style={{ color: "#75695f" }}>
               Unprocessed Expired Quantity
             </span>
             <h4 style={{ color: "#dc3545", margin: "5px 0 0" }}>

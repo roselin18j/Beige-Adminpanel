@@ -187,3 +187,9 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
   .stat-grid .flex.items-center.justify-center { display: none; }
   .stat-grid h3, .stat-grid h4 { font-size: 18px !important; white-space: nowrap; }
 }
+
+/* Every table header looks the same, whichever way its page builds the table */
+.admin-content thead tr, .admin-content thead th, .admin-content .rdt_TableHeadRow { background: #f7f1e9 !important; }
+.admin-content thead th, .admin-content .rdt_TableCol { font-size: 13px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--ink) !important; }
+.admin-content .text-secondary { color: var(--muted) !important; }
+.admin-content .rdt_TableCol * { font-size: inherit !important; letter-spacing: inherit !important; text-transform: inherit !important; }

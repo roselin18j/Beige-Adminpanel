@@ -926,12 +926,12 @@ const CouponsTab = () => {
             name: "Type",
             selector: (row) => row.type,
             sortable: true,
-            minWidth: "125px",
+            minWidth: "110px",
             cell: (row) => COUPON_TYPES[row.type] || row.type,
         },
         {
             name: "Discount",
-            minWidth: "120px",
+            minWidth: "95px",
             cell: (row) => (
                 <div>
                     <p className="font-semibold">{formatCouponValue(row)}</p>
@@ -948,12 +948,12 @@ const CouponsTab = () => {
             name: "Min Order",
             selector: (row) => Number(row.minOrderValue || 0),
             sortable: true,
-            minWidth: "105px",
+            minWidth: "95px",
             cell: (row) => (row.minOrderValue ? money(row.minOrderValue) : "—"),
         },
         {
             name: "Validity",
-            minWidth: "175px",
+            minWidth: "140px",
             cell: (row) => (
                 <span className="text-xs text-[#75695f]">
                     {dateOnly(row.validFrom)} – {dateOnly(row.validTo)}
@@ -964,7 +964,7 @@ const CouponsTab = () => {
             name: "Usage",
             selector: (row) => Number(row.usedCount || 0),
             sortable: true,
-            minWidth: "120px",
+            minWidth: "95px",
             cell: (row) => (
                 <div>
                     <p className="font-semibold">
@@ -984,12 +984,12 @@ const CouponsTab = () => {
             name: "Status",
             selector: (row) => getCouponStatus(row),
             sortable: true,
-            minWidth: "120px",
+            minWidth: "95px",
             cell: (row) => renderStatus(getCouponStatus(row)),
         },
         {
             name: "Actions",
-            minWidth: "245px",
+            width: "260px",
             cell: (row) => (
                 <div className="flex gap-1.5">
                     <button
@@ -3001,7 +3001,7 @@ const MarketingManagement = () => {
             {/* HEADER */}
 
             <div className="mb-6">
-                <h1 className="mb-1 text-[28px] font-bold text-black">
+                <h1 className="mb-1">
                     Marketing
                 </h1>
 

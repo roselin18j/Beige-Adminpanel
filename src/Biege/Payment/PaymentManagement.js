@@ -940,7 +940,7 @@ const PaymentManagement = () => {
       {/* HEADER */}
       <div className="mb-6 flex flex-wrap items-start justify-between gap-3.5">
         <div>
-          <h1 className="mb-1 text-[28px] font-bold text-black">Payment Management</h1>
+          <h1 className="mb-1">Payment Management</h1>
           <p className="text-sm text-black">
             Manage transactions, refunds, Razorpay settlements and failed payments
           </p>

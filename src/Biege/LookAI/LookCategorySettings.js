@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { FiChevronDown, FiChevronRight, FiPlus } from "react-icons/fi";
 import { makeApiRequest } from "../../AxiosServices/apiCall";
+import { Card, Chips, Empty, Field, Loading, MoveButtons, Notice, Pill, SaveBar, SectionHead, Switch } from "../AIStudio/ui";
 
 const url = "api/admin/v1/ai/look-categories";
 const fixedKeys = new Set(["everyday", "celebrity-inspired"]);
@@ -13,11 +15,14 @@ export default function LookCategorySettings({ canEdit }) {
   const [reload, setReload] = useState(0);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [saved, setSaved] = useState("");
 
   useEffect(() => {
     let active = true;
     makeApiRequest({ method: "GET", url }).then((result) => {
-      if (active) setData(result);
+      if (!active) return;
+      setData(result);
+      setSaved(JSON.stringify(result.categories));
     }).catch((failure) => {
       if (active) setError(failure.response?.data?.message || "Unable to load look categories.");
     });
@@ -28,15 +33,23 @@ export default function LookCategorySettings({ canEdit }) {
     setData({ ...data, categories: data.categories.map((category, position) => position === index ? { ...category, ...values } : category) });
   }
 
-  function move(index, offset) {
+  function move(from, to) {
     const categories = [...data.categories];
-    [categories[index], categories[index + offset]] = [categories[index + offset], categories[index]];
+    [categories[from], categories[to]] = [categories[to], categories[from]];
     setData({ ...data, categories });
-    setOpen(index + offset);
+    setOpen(open === from ? to : open === to ? from : open);
   }
 
   async function save(event) {
     event.preventDefault();
+    // Closed rows are not on the page, so the browser cannot check their fields.
+    const incomplete = data.categories.findIndex(({ key, name }) => !key.trim() || !name.trim());
+    if (incomplete >= 0) {
+      setOpen(incomplete);
+      setNotice("");
+      setError("Every category needs an internal key and a display name.");
+      return;
+    }
     setSaving(true);
     setError("");
     setNotice("");
@@ -44,6 +57,7 @@ export default function LookCategorySettings({ canEdit }) {
       const categories = data.categories.map(({ isNew, ...category }) => category);
       const result = await makeApiRequest({ method: "PATCH", url, data: { categories, revision: data.revision } });
       setData(result);
+      setSaved(JSON.stringify(result.categories));
       setNotice(result.auditRecorded ? "Look categories saved." : "Look categories saved. Audit logging failed.");
     } catch (failure) {
       setError(failure.response?.data?.message || "Unable to save look categories.");
@@ -52,87 +66,71 @@ export default function LookCategorySettings({ canEdit }) {
     }
   }
 
-  return <section className="container-fluid py-3">
-    <h1 className="h3">LookAI categories</h1>
-    {error && <div className="text-danger mb-2" role="alert">{error}
-      <button type="button" className="btn btn-link btn-sm" onClick={() => {
-        setError(""); setNotice(""); setData(null); setOpen(null); setReload((value) => value + 1);
-      }}>Reload categories</button>
-    </div>}
-    {notice && <p role="status">{notice}</p>}
-    {!data && !error && <p role="status">Loading categories…</p>}
+  return <section className="studio">
+    <SectionHead title="Look categories" description="How looks are grouped in the storefront, in the order customers see them." />
+    {error && <Notice tone="bad" action="Reload categories" onAction={() => {
+      setError(""); setNotice(""); setData(null); setOpen(null); setReload((value) => value + 1);
+    }}>{error}</Notice>}
+    {notice && <Notice>{notice}</Notice>}
+    {!data && !error && <Loading>Loading categories…</Loading>}
     {data && <form onSubmit={save}>
-      <fieldset disabled={saving}>
-        <div className="list-group mb-3">
+      <fieldset disabled={saving} className="studio-stack">
+        <Card flush title={`${data.categories.length} categories`} description="Select a category to see its details."
+          actions={canEdit && <button type="button" className="btn btn-outline-dark d-inline-flex align-items-center gap-2"
+            disabled={data.categories.length >= 100} onClick={() => {
+              setOpen(data.categories.length);
+              setData({ ...data, categories: [...data.categories, { isNew: true,
+                key: "", name: "", active: true, description: "", coverImage: "", months: [] }] });
+            }}><FiPlus aria-hidden="true" />New category</button>}>
+          {!data.categories.length && <Empty title="No categories yet">Add a category to group your looks.</Empty>}
           {data.categories.map((category, index) => {
             const expanded = open === index;
-            return <div key={index} className="list-group-item">
-              <div className="d-flex flex-wrap align-items-center gap-2">
-                <button type="button" className="btn btn-link text-start flex-grow-1 p-0" aria-expanded={expanded}
-                  onClick={() => setOpen(expanded ? null : index)}>{category.name || "New category"}</button>
-                {!category.active && <span className="text-muted">Inactive</span>}
-                {category.months.length > 0 && <span className="text-muted">{category.months.map((month) => monthNames[month - 1]).join(", ")}</span>}
-                {canEdit && <>
-                  <button type="button" className="btn btn-sm btn-outline-secondary" aria-label={"Move " + category.name + " up"}
-                    disabled={index === 0} onClick={() => move(index, -1)}>↑</button>
-                  <button type="button" className="btn btn-sm btn-outline-secondary" aria-label={"Move " + category.name + " down"}
-                    disabled={index === data.categories.length - 1} onClick={() => move(index, 1)}>↓</button>
-                </>}
+            const Arrow = expanded ? FiChevronDown : FiChevronRight;
+            return <div key={index} className="studio-item">
+              <div className="studio-item-head">
+                <span className="studio-order">{index + 1}</span>
+                <button type="button" className="studio-item-title" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : index)}>
+                  <Arrow className="me-1 d-inline" aria-hidden="true" />{category.name || "New category"}
+                </button>
+                <span className="studio-hint">{category.months.length
+                  ? [...category.months].sort((left, right) => left - right).map((month) => monthNames[month - 1]).join(", ") : "All year"}</span>
+                <Pill tone={category.active ? "good" : "off"}>{category.active ? "Active" : "Inactive"}</Pill>
+                {canEdit && <MoveButtons name={category.name || "category"} index={index} last={data.categories.length - 1} onMove={move} />}
               </div>
-              {expanded && <fieldset className="row g-2 mt-2" disabled={!canEdit}>
-                <label className="col-sm-4">Internal key
-                  <input className="form-control" value={category.key} required maxLength={48} pattern="[a-z][a-z0-9]*(-[a-z0-9]+)*"
-                    readOnly={!category.isNew} onChange={(event) => update(index, { key: event.target.value })} />
-                </label>
-                <label className="col-sm-5">Display name
-                  <input className="form-control" value={category.name} required maxLength={80}
-                    onChange={(event) => update(index, { name: event.target.value })} />
-                </label>
-                <label className="col-sm-3 form-check align-self-end ps-4">
-                  <input type="checkbox" className="form-check-input" checked={category.active}
-                    onChange={(event) => update(index, { active: event.target.checked })} /> Active
-                </label>
-                <label className="col-sm-6">Cover image URL
-                  <input type="url" className="form-control" value={category.coverImage} maxLength={1000}
-                    onChange={(event) => update(index, { coverImage: event.target.value })} />
-                </label>
-                <label className="col-sm-6">Short description
-                  <textarea className="form-control" value={category.description} maxLength={500}
-                    onChange={(event) => update(index, { description: event.target.value })} />
-                </label>
-                <fieldset className="col-12">
-                  <legend className="h6">Months shown in the storefront</legend>
-                  <div className="d-flex flex-wrap gap-3">
-                    {monthNames.map((label, offset) => {
-                      const month = offset + 1;
-                      return <label key={month} className="form-check">
-                        <input type="checkbox" className="form-check-input" checked={category.months.includes(month)}
-                          onChange={(event) => update(index, { months: event.target.checked
-                            ? [...category.months, month] : category.months.filter((value) => value !== month) })} />
-                        {label}
-                      </label>;
-                    })}
-                  </div>
-                  <small className="text-muted">Leave all months clear to show the category year-round.</small>
-                </fieldset>
+              {expanded && <fieldset className="studio-item-body studio-stack" disabled={!canEdit}>
+                <div className="studio-fields">
+                  <Field className="span-5" label="Display name">
+                    <input className="form-control" value={category.name} required maxLength={80}
+                      onChange={(event) => update(index, { name: event.target.value })} />
+                  </Field>
+                  <Field className="span-4" label="Internal key" hint={category.isNew ? "Lowercase words joined by -" : "Cannot be changed."}>
+                    <input className="form-control" value={category.key} required maxLength={48} pattern="[a-z][a-z0-9]*(-[a-z0-9]+)*"
+                      readOnly={!category.isNew} onChange={(event) => update(index, { key: event.target.value })} />
+                  </Field>
+                  <Switch className="span-3 on-line" label="Active" checked={category.active} onChange={(active) => update(index, { active })} />
+                  <Field className="span-6" label="Short description">
+                    <textarea className="form-control" value={category.description} maxLength={500}
+                      onChange={(event) => update(index, { description: event.target.value })} />
+                  </Field>
+                  <Field className="span-6" label="Cover image URL">
+                    <input type="url" className="form-control" value={category.coverImage} maxLength={1000}
+                      onChange={(event) => update(index, { coverImage: event.target.value })} />
+                  </Field>
+                </div>
+                <Chips legend="Months shown in the storefront" hint="Leave all months clear to show the category all year."
+                  choices={monthNames.map((name, offset) => ({ key: offset + 1, name }))} selected={category.months}
+                  onChange={(months) => update(index, { months })} />
                 {canEdit && !fixedKeys.has(category.key) && <div>
                   <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => {
                     setData({ ...data, categories: data.categories.filter((_, position) => index !== position) });
                     setOpen(null);
-                  }}>Remove from list</button>
+                  }}>Remove category</button>
                 </div>}
               </fieldset>}
             </div>;
           })}
-        </div>
-        {canEdit && <div className="d-flex gap-2">
-          <button type="button" className="btn btn-outline-dark" disabled={data.categories.length >= 100} onClick={() => {
-            setOpen(data.categories.length);
-            setData({ ...data, categories: [...data.categories, { isNew: true,
-              key: "", name: "", active: true, description: "", coverImage: "", months: [] }] });
-          }}>New category</button>
-          <button type="submit" className="btn btn-dark">{saving ? "Saving…" : "Save categories"}</button>
-        </div>}
+        </Card>
+        {canEdit && <SaveBar dirty={JSON.stringify(data.categories) !== saved} saving={saving} label="Save categories" />}
       </fieldset>
     </form>}
   </section>;

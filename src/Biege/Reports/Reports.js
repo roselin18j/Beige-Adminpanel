@@ -904,6 +904,9 @@ function Reports({ canExport = false }) {
                                   "DELIVERED",
                                   "SUCCESS",
                                   "PAID",
+                                  "CONFIRMED",
+                                  "SHIPPED",
+                                  "APPROVED",
                                 ].includes(String(value).toUpperCase())
                                   ? "bg-[#e3f2e8] text-[#2f6b46]"
                                   : ["PENDING", "PROCESSING"].includes(

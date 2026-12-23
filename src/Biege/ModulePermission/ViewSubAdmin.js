@@ -135,7 +135,7 @@ function ViewSubAdmin() {
         ),
       },
       {
-        name: "SUB ADMIN",
+        name: "Sub admin",
         selector: (row) => row.name || "",
         sortable: true,
         minWidth: "190px",
@@ -152,7 +152,7 @@ function ViewSubAdmin() {
         ),
       },
       {
-        name: "EMAIL ADDRESS",
+        name: "Email address",
         selector: (row) => row.email || "",
         sortable: true,
         minWidth: "250px",
@@ -164,7 +164,7 @@ function ViewSubAdmin() {
         ),
       },
       {
-        name: "STATUS",
+        name: "Status",
         selector: (row) => row.status || "",
         sortable: true,
         width: "150px",
@@ -186,7 +186,7 @@ function ViewSubAdmin() {
         },
       },
       {
-        name: "ROLE",
+        name: "Role",
         minWidth: "150px",
         cell: (row) => (
           <span className="text-[13px] text-[#2f2822]">
@@ -196,7 +196,7 @@ function ViewSubAdmin() {
         ),
       },
       {
-        name: "ACTIONS",
+        name: "Actions",
         width: "205px",
         minWidth: "205px",
         cell: (row) => (

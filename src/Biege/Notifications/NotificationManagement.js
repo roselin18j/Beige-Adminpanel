@@ -603,14 +603,8 @@ export default function NotificationManagement() {
     <div className="min-h-screen bg-[#faf7f3] p-4 text-[#2f2822] md:p-7">
       <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <div className="flex items-center gap-2">
-            <Bell size={21} className="text-[#6f533b]" />
-            <h1>
-              Notifications
-            </h1>
-          </div>
-
-          <p className="mt-1 text-[12px] text-[#75695f]">
+          <h1 className="mb-1">Notifications</h1>
+          <p className="text-sm text-[#75695f]">
             Manage email, SMS and WhatsApp notification templates.
           </p>
         </div>

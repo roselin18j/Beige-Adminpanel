@@ -1,3 +1,4 @@
+import { readableLabel } from "../labels";
 import { useCallback, useEffect, useState } from "react";
 import { makeApiRequest } from "../../AxiosServices/apiCall";
 import { toast } from "react-toastify";
@@ -559,7 +560,10 @@ export default function ShadeLibrary({ canCreate, canEdit, canDelete }) {
   return (
     <section className="container-fluid py-4">
       <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
-        <h1 className="h3 mb-0">Shade library</h1>
+        <div>
+          <h1 className="mb-1">Shade library</h1>
+          <p className="mb-0 text-secondary">Colours used for product variants and LookAI matching.</p>
+        </div>
         <div className="d-flex gap-2">
           {error && (
             <button
@@ -595,8 +599,8 @@ export default function ShadeLibrary({ canCreate, canEdit, canDelete }) {
       {!library && !error && <p role="status">Loading shades…</p>}
       {library && !sorted.length && !form && <p>No shades yet.</p>}
       {library && sorted.length > 0 && (
-        <div className="row g-2 mb-3">
-          <label className="col-md-6">
+        <div className="row g-3 mb-3">
+          <label className="col-md-4">
             Search shades
             <input
               className="form-control"
@@ -609,7 +613,7 @@ export default function ShadeLibrary({ canCreate, canEdit, canDelete }) {
               placeholder="Name, code, family or HEX"
             />
           </label>
-          <label className="col-md-3">
+          <label className="col-md-2">
             Undertone
             <select
               className="form-select"
@@ -622,7 +626,7 @@ export default function ShadeLibrary({ canCreate, canEdit, canDelete }) {
               <option value="">All undertones</option>
               {undertones.map((item) => (
                 <option key={item} value={item}>
-                  {item}
+                  {readableLabel(item)}
                 </option>
               ))}
             </select>
@@ -631,14 +635,14 @@ export default function ShadeLibrary({ canCreate, canEdit, canDelete }) {
             Finish
             <select className="form-select" value={finishFilter} onChange={(event) => { setFinishFilter(event.target.value); setPage(1); }}>
               <option value="">All finishes</option>
-              {finishes.map((item) => <option key={item} value={item}>{item}</option>)}
+              {finishes.map((item) => <option key={item} value={item}>{readableLabel(item)}</option>)}
             </select>
           </label>
           <label className="col-md-2">
             Colour family
             <select className="form-select" value={familyFilter} onChange={(event) => { setFamilyFilter(event.target.value); setPage(1); }}>
               <option value="">All families</option>
-              {(library.families || []).map((item) => <option key={item} value={item}>{item}</option>)}
+              {(library.families || []).map((item) => <option key={item} value={item}>{readableLabel(item)}</option>)}
             </select>
           </label>
           <label className="col-md-2">

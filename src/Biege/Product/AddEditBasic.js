@@ -1,3 +1,4 @@
+import { readableLabel } from "../labels";
 
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -588,7 +589,7 @@ function AddEditBasic() {
                     <input id="addeditbasic-product-type"
                       type="text"
                       className="form-control"
-                      value={selectedProduct.type || ""}
+                      value={readableLabel(selectedProduct.type)}
                       readOnly
                     />
                   </div>
@@ -598,7 +599,7 @@ function AddEditBasic() {
                     <input id="addeditbasic-category"
                       type="text"
                       className="form-control"
-                      value={selectedProduct.category || ""}
+                      value={selectedProduct.category?.name || (typeof selectedProduct.category === "string" ? selectedProduct.category : "")}
                       readOnly
                     />
                   </div>
@@ -628,7 +629,7 @@ function AddEditBasic() {
                     <input id="addeditbasic-status"
                       type="text"
                       className="form-control"
-                      value={selectedProduct.status || ""}
+                      value={readableLabel(selectedProduct.status)}
                       readOnly
                     />
                   </div>

@@ -73,7 +73,7 @@ export function CmsModal({ title, onClose, children, footer, size = "max-w-2xl" 
 }
 
 export function PageHeader({ title, description, action }) {
-    return <div className="mb-6 flex flex-wrap items-start justify-between gap-3.5"><div><h1 className="mb-1 text-[28px] font-bold text-black">{title}</h1><p className="text-sm text-black">{description}</p></div>{action}</div>;
+    return <div className="mb-6 flex flex-wrap items-start justify-between gap-3.5"><div><h1 className="mb-1">{title}</h1><p className="text-sm text-black">{description}</p></div>{action}</div>;
 }
 
 export function TableCard({ title, description, count, children }) {

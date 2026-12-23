@@ -808,7 +808,7 @@ const ReviewsManagement = () => {
     const columns = [
         {
             name: "Product",
-            minWidth: "140px",
+            minWidth: "130px",
             selector: (row) => getProductName(row),
             cell: (row) => (
                 <div>
@@ -822,7 +822,7 @@ const ReviewsManagement = () => {
 
         {
             name: "Customer",
-            minWidth: "185px",
+            minWidth: "180px",
             selector: (row) => getCustomerName(row),
             cell: (row) => (
                 <div>
@@ -848,11 +848,11 @@ const ReviewsManagement = () => {
 
         {
             name: "Review",
-            minWidth: "165px",
+            minWidth: "130px",
             selector: (row) => row.reviewText || row.comment || "",
             cell: (row) => (
                 <p
-                    className="max-w-[220px] truncate text-xs text-[#5a432f]"
+                    className="w-0 min-w-full truncate text-xs text-[#5a432f]"
                     title={row.reviewText || row.comment || ""}
                 >
                     {row.reviewText || row.comment || "No review text"}
@@ -908,7 +908,7 @@ const ReviewsManagement = () => {
 
         {
             name: "Actions",
-            minWidth: "155px",
+            width: "212px",
             cell: (row) => (
                 <div className="flex gap-1.5">
                     <button
@@ -1042,7 +1042,7 @@ const ReviewsManagement = () => {
 
             <div className="mb-6 flex flex-wrap items-start justify-between gap-3.5">
                 <div>
-                    <h1 className="mb-1 text-[28px] font-bold text-black">
+                    <h1 className="mb-1">
                         Reviews Management
                     </h1>
 

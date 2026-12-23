@@ -258,7 +258,7 @@ function CreateProduct() {
       {/* Header */}
       <div className="d-flex justify-content-between align-items-center mb-4">
         <div>
-          <h4 className="fw-bold mb-1">Create Product</h4>
+          <h1 className="mb-0">Create Product</h1>
           <p className="text-muted mb-0">
             Add a new product to your store
           </p>
@@ -280,11 +280,11 @@ function CreateProduct() {
             <div className="row g-4">
               {/* Product Name */}
               <div className="col-md-6">
-                <label className="form-label fw-semibold">
+                <label htmlFor="createproduct-product-name" className="form-label fw-semibold">
                   Product Name <span className="text-danger">*</span>
                 </label>
 
-                <input
+                <input id="createproduct-product-name"
                   type="text"
                   name="name"
                   className={`form-control ${errors.name ? "is-invalid" : ""
@@ -303,11 +303,11 @@ function CreateProduct() {
 
               {/* SKU */}
               <div className="col-md-6">
-                <label className="form-label fw-semibold">
+                <label htmlFor="createproduct-sku" className="form-label fw-semibold">
                   SKU <span className="text-danger">*</span>
                 </label>
 
-                <input
+                <input id="createproduct-sku"
                   type="text"
                   name="sku"
                   className={`form-control ${errors.sku ? "is-invalid" : ""
@@ -326,7 +326,7 @@ function CreateProduct() {
 
               {/* Product Image */}
               <div className="col-md-12">
-                <label className="form-label fw-semibold">
+                <label htmlFor="productImage" className="form-label fw-semibold">
                   Product Image
                 </label>
 
@@ -394,11 +394,11 @@ function CreateProduct() {
 
               {/* Category */}
               <div className="col-md-6">
-                <label className="form-label fw-semibold">
+                <label htmlFor="createproduct-category" className="form-label fw-semibold">
                   Category <span className="text-danger">*</span>
                 </label>
 
-                <select
+                <select id="createproduct-category"
                   name="category"
                   className={`form-select ${errors.category ? "is-invalid" : ""
                     }`}
@@ -433,11 +433,11 @@ function CreateProduct() {
 
               {/* Product Type */}
               <div className="col-md-6">
-                <label className="form-label fw-semibold">
+                <label htmlFor="createproduct-product-type" className="form-label fw-semibold">
                   Product Type <span className="text-danger">*</span>
                 </label>
 
-                <select
+                <select id="createproduct-product-type"
                   name="type"
                   className={`form-select ${errors.type ? "is-invalid" : ""
                     }`}
@@ -458,11 +458,11 @@ function CreateProduct() {
 
               {/* Price */}
               <div className="col-md-6">
-                <label className="form-label fw-semibold">
+                <label htmlFor="createproduct-price" className="form-label fw-semibold">
                   Price (₹) <span className="text-danger">*</span>
                 </label>
 
-                <input
+                <input id="createproduct-price"
                   type="number"
                   name="price"
                   min="0"
@@ -483,11 +483,11 @@ function CreateProduct() {
 
               {/* Stock */}
               <div className="col-md-6">
-                <label className="form-label fw-semibold">
+                <label htmlFor="createproduct-stock" className="form-label fw-semibold">
                   Stock <span className="text-danger">*</span>
                 </label>
 
-                <input
+                <input id="createproduct-stock"
                   type="number"
                   name="stock"
                   min="0"
@@ -508,11 +508,11 @@ function CreateProduct() {
 
               {/* Status */}
               <div className="col-md-6">
-                <label className="form-label fw-semibold">
+                <label htmlFor="createproduct-status" className="form-label fw-semibold">
                   Status <span className="text-danger">*</span>
                 </label>
 
-                <select
+                <select id="createproduct-status"
                   name="status"
                   className="form-select"
                   value={formData.status}

@@ -1,3 +1,4 @@
+import { readableLabel } from "../labels";
 import { useEffect, useState } from "react";
 import { makeApiRequest } from "../../AxiosServices/apiCall";
 
@@ -164,7 +165,7 @@ export default function RoutineTemplates({ canEdit }) {
           </label>
           <div className="col-md-4"><Choice label="Routine size" value={draft.size}
             onChange={(size) => setDraft({ ...draft, size })}
-            choices={data.sizes.map((key) => ({ key, name: labels[key] }))} /></div>
+            choices={data.sizes.map((key) => ({ key, name: (labels[key] || readableLabel(key)) }))} /></div>
           <div className="col-md-6"><Choice label="Skin type" value={draft.skinType}
             onChange={(skinType) => setDraft({ ...draft, skinType })} choices={data.skinTypes} placeholder="Any" /></div>
           <div className="col-md-6"><Choice label="Main concern" value={draft.concern}
@@ -224,7 +225,7 @@ export default function RoutineTemplates({ canEdit }) {
     </div>}
     {visible.length === 0 ? <p>No matching templates.</p> : <ul className="list-group">
       {visible.map((template) => <li key={template.key} className="list-group-item d-flex flex-wrap gap-2 justify-content-between">
-        <span><strong>{template.name}</strong> · {labels[template.size]} · {template.isDefault ? "Default"
+        <span><strong>{template.name}</strong> · {(labels[template.size] || readableLabel(template.size))} · {template.isDefault ? "Default"
           : label(data.skinTypes, template.skinType) + " / " + label(data.concerns, template.concern)}</span>
         {canEdit && <div className="d-flex gap-2">
           <button type="button" className="btn btn-sm btn-outline-dark" disabled={busy}

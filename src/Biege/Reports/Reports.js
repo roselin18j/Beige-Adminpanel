@@ -255,7 +255,7 @@ const fieldCore =
   "w-full rounded-md border border-[#e0d3c5] bg-white px-3 py-2.5 text-[13px] text-[#2f2822] outline-none transition focus:border-[#6f533b] focus:ring-[#6f533b]/30";
 
 const thClass =
-  "whitespace-nowrap px-4 py-3.5 text-left text-[11px] font-bold uppercase tracking-widest text-[#6f533b]";
+  "whitespace-nowrap px-4 py-3.5 text-left text-[12px] font-bold uppercase tracking-widest text-[#6f533b]";
 
 const tdClass =
   "border-b border-[#ebe3d9] px-4 py-3.5 align-middle text-[13px] text-[#2f2822]";
@@ -674,11 +674,11 @@ function Reports({ canExport = false }) {
 
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex min-w-[180px] flex-col gap-1.5">
-            <label className="text-xs font-semibold text-[#5a432f]">
+            <label htmlFor="reports-start-date" className="text-xs font-semibold text-[#5a432f]">
               Start Date
             </label>
 
-            <input
+            <input id="reports-start-date"
               type="date"
               value={startDate}
               max={endDate}
@@ -688,11 +688,11 @@ function Reports({ canExport = false }) {
           </div>
 
           <div className="flex min-w-[180px] flex-col gap-1.5">
-            <label className="text-xs font-semibold text-[#5a432f]">
+            <label htmlFor="reports-end-date" className="text-xs font-semibold text-[#5a432f]">
               End Date
             </label>
 
-            <input
+            <input id="reports-end-date"
               type="date"
               value={endDate}
               min={startDate}
@@ -743,7 +743,7 @@ function Reports({ canExport = false }) {
         </div>
       </div>
 
-      <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-5 stat-grid grid grid-cols-2 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {statCards.map((card) => (
           <StatCard key={card.key} card={card} value={card.value} />
         ))}
@@ -760,7 +760,7 @@ function Reports({ canExport = false }) {
           </p>
 
           {lastUpdated && (
-            <p className="mt-1 text-[11px] text-[#75695f]">
+            <p className="mt-1 text-[12px] text-[#75695f]">
               Last updated: {lastUpdated.toLocaleString("en-IN")}
             </p>
           )}
@@ -790,19 +790,20 @@ function Reports({ canExport = false }) {
       </div>
 
       <div className="mb-3.5 flex flex-wrap items-center gap-2.5">
-        <input
+        <input aria-label="Search report records"
           type="text"
           placeholder="Search report records..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className={`${fieldCore} min-w-[220px] max-w-full flex-1 sm:max-w-[360px]`}
+          className={`${fieldCore} report-search`}
         />
 
         {hasStatusColumn && (
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className={fieldCore}
+            aria-label="Status"
+            className={`${fieldCore} report-status`}
           >
             <option value="ALL">All Status</option>
             <option value="ACTIVE">Active</option>
@@ -897,7 +898,7 @@ function Reports({ canExport = false }) {
                         <td key={column} className={tdClass}>
                           {isStatus ? (
                             <span
-                              className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                              className={`inline-flex rounded-full px-2.5 py-1 text-[12px] font-bold ${
                                 [
                                   "ACTIVE",
                                   "DELIVERED",

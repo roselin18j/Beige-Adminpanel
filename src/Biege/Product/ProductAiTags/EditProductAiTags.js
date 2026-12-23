@@ -416,7 +416,7 @@ const EditProductAiTags = () => {
     <div className="container-fluid">
       {/* PAGE HEADING */}
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <h4 className="mb-0">Edit Product AI Tags</h4>
+        <h1 className="mb-0">Edit Product AI Tags</h1>
       </div>
 
       {/* PRODUCT DETAILS */}
@@ -424,9 +424,9 @@ const EditProductAiTags = () => {
         <div className="card-body">
           <div className="row">
             <div className="col-md-6">
-              <label className="form-label fw-semibold">Product Name</label>
+              <label htmlFor="editproductaitags-product-name" className="form-label fw-semibold">Product Name</label>
 
-              <input
+              <input id="editproductaitags-product-name"
                 type="text"
                 className="form-control"
                 value={product.name || ""}
@@ -435,9 +435,9 @@ const EditProductAiTags = () => {
             </div>
 
             <div className="col-md-3">
-              <label className="form-label fw-semibold">SKU</label>
+              <label htmlFor="editproductaitags-sku" className="form-label fw-semibold">SKU</label>
 
-              <input
+              <input id="editproductaitags-sku"
                 type="text"
                 className="form-control"
                 value={product.sku || ""}
@@ -446,9 +446,9 @@ const EditProductAiTags = () => {
             </div>
 
             <div className="col-md-3">
-              <label className="form-label fw-semibold">Product Type</label>
+              <label htmlFor="editproductaitags-product-type" className="form-label fw-semibold">Product Type</label>
 
-              <input
+              <input id="editproductaitags-product-type"
                 type="text"
                 className="form-control"
                 value={product.type || ""}

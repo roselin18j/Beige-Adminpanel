@@ -113,7 +113,7 @@ const columns = [
           ...(reasonColors[row.reason] || reasonColors.DEFAULT),
           padding: "5px 10px",
           borderRadius: "15px",
-          fontSize: "11px",
+          fontSize: "12px",
           fontWeight: "600",
         }}
       >
@@ -230,8 +230,8 @@ function StockAdjustmentLog({ warehouses = [], onBack }) {
       <div className="card-body">
         <div className="row g-3 mb-3">
           <div className="col-md-4">
-            <label className="form-label">Warehouse</label>
-            <select
+            <label htmlFor="stockadjustmentlog-warehouse" className="form-label">Warehouse</label>
+            <select id="stockadjustmentlog-warehouse"
               className="form-select"
               value={warehouseId}
               onChange={(e) => setWarehouseId(e.target.value)}
@@ -246,8 +246,8 @@ function StockAdjustmentLog({ warehouses = [], onBack }) {
           </div>
 
           <div className="col-md-4">
-            <label className="form-label">Reason</label>
-            <select
+            <label htmlFor="stockadjustmentlog-reason" className="form-label">Reason</label>
+            <select id="stockadjustmentlog-reason"
               className="form-select"
               value={reason}
               onChange={(e) => setReason(e.target.value)}

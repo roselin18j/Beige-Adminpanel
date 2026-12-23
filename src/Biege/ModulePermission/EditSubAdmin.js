@@ -1,4 +1,5 @@
 
+import { readableLabel } from "../labels";
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useFormik } from "formik";
@@ -390,7 +391,7 @@ function EditSubAdmin() {
           {/* Header */}
           <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
             <div>
-              <h2 className="fw-bold mb-1">Edit Sub Admin</h2>
+              <h1 className="mb-1">Edit Sub Admin</h1>
 
               <p className="text-secondary mb-0">
                 Update account details and module permissions.
@@ -554,14 +555,14 @@ function EditSubAdmin() {
                               return (
                                 <tr key={module}>
                                   <td className="fw-semibold">
-                                    {module}
+                                    {readableLabel(module)}
                                   </td>
 
                                   <td className="text-center">
                                     <input
                                       type="checkbox"
                                       className="form-check-input"
-                                      aria-label={`${module} view permission`}
+                                      aria-label={`${readableLabel(module)} view permission`}
                                       checked={Boolean(permission?.view)}
                                       onChange={(event) =>
                                         handlePermissionChange(
@@ -578,7 +579,7 @@ function EditSubAdmin() {
                                     <input
                                       type="checkbox"
                                       className="form-check-input"
-                                      aria-label={`${module} edit permission`}
+                                      aria-label={`${readableLabel(module)} edit permission`}
                                       checked={Boolean(permission?.edit)}
                                       onChange={(event) =>
                                         handlePermissionChange(
@@ -595,7 +596,7 @@ function EditSubAdmin() {
                                       <input
                                         type="checkbox"
                                         className="form-check-input"
-                                        aria-label={`${module} ${action} permission`}
+                                        aria-label={`${readableLabel(module)} ${action} permission`}
                                         checked={permission?.[action] === true}
                                         disabled={saving}
                                         onChange={(event) => handlePermissionChange(module, action, event.target.checked)}

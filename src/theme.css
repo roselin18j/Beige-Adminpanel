@@ -115,9 +115,75 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 .custom-inside-sign form .text-center p { margin: 18px 0 0; font-size: 13px; color: var(--muted); }
 @media (max-width: 991px) { .custom-sign > .row > .col-lg-12 > .row { min-height: 0; } }
 
-/* Bootstrap-built pages: the same page margins as the rest */
-.admin-content > section.container-fluid { padding: 16px; }
-@media (min-width: 768px) { .admin-content > section.container-fluid { padding: 28px; } }
-
 /* Room for the search icon; Bootstrap marks its padding classes !important. */
 .admin-content input.notification-search { padding-left: 38px !important; }
+
+/* ---------- One spacing scale ----------
+   Bootstrap and Tailwind share class names. Bootstrap's "5" is 48px and !important,
+   Tailwind's is 20px: pages here are written for the Tailwind size. */
+.admin-content .p-5 { padding: 20px !important; }
+.admin-content .px-5 { padding-left: 20px !important; padding-right: 20px !important; }
+.admin-content .py-5 { padding-top: 20px !important; padding-bottom: 20px !important; }
+.admin-content .mb-5 { margin-bottom: 20px !important; }
+.admin-content .mt-5 { margin-top: 20px !important; }
+.admin-content .gap-5 { gap: 20px !important; }
+
+/* Every page starts at the same edge */
+.admin-content > .container-fluid, .admin-content > section.container-fluid { padding: 24px !important; }
+.admin-content [role="tabpanel"] > .container-fluid { padding: 0 !important; }
+.admin-content [role="tabpanel"] h1 { margin-bottom: 12px; font-size: 20px; }
+
+/* Text blocks in Tailwind pages set their own gaps */
+.admin-content .min-h-screen :is(p, h1, h2, h3, h4):not([class*="mb-"]):not([class*="my-"]):not([role="tabpanel"] *) { margin-bottom: 0; }
+.admin-content .min-h-screen > :first-child p { color: var(--muted) !important; }
+
+/* Summary cards */
+.admin-content h3.text-2xl, .admin-content h4.text-2xl { font-size: 24px; font-weight: 700; line-height: 1.2; }
+.stat-grid > * { min-width: 0; height: 100%; }
+.stat-grid p { font-size: 13px; line-height: 1.35; }
+
+/* Product steps: the step card is the page, so pages inside it add no frame of their own */
+.product-step > .container-fluid, .product-step > .min-h-screen { min-height: 0; margin: 0 !important; padding: 0 !important; background: transparent; }
+.product-step h1 { font-size: 22px; }
+
+/* Empty checkboxes and switches need a visible edge */
+.form-check-input { border-color: #a8927b; }
+.table td > .form-check-input { width: 18px; height: 18px; }
+.btn-danger { --bs-btn-bg: #c2414b; --bs-btn-border-color: #c2414b; --bs-btn-hover-bg: #a5343d; --bs-btn-hover-border-color: #a5343d; }
+
+/* Tables */
+.table-responsive { position: relative; }
+.admin-content .rdt_TableCell, .admin-content .rdt_TableCol { padding-left: 12px; padding-right: 12px; }
+.admin-content .rdt_TableCol div { overflow: visible; white-space: normal; text-overflow: clip; }
+.admin-content .rdt_TableCell > div[data-tag] { overflow: visible; white-space: normal; }
+.question-title { white-space: normal; }
+
+@media (max-width: 767px) {
+  /* On a phone the fixed action column would cover the data it belongs to. */
+  .admin-content .rdt_TableRow > .rdt_TableCell:last-child,
+  .admin-content .rdt_TableHeadRow > .rdt_TableCol:last-child { position: static; box-shadow: none; }
+  .admin-content .table:not(.table-responsive > .table) { display: block; overflow-x: auto; }
+  .admin-content .table-responsive > .table { min-width: 680px; }
+  .admin-content > .container-fluid, .admin-content > section.container-fluid, .admin-content > .min-h-screen { padding: 16px !important; }
+  .stat-grid [class*="w-12"], .stat-grid [class*="w-11"] { display: none; }
+  .admin-content h3.text-2xl { font-size: 20px; }
+  .question-title { flex-basis: calc(100% - 40px); }
+}
+
+/* Row actions: one line, and big enough to press */
+.admin-content .rdt_TableCell button { min-height: 32px; min-width: 32px; justify-content: center; white-space: nowrap; }
+
+/* Labels that wrap their field (AI pages) match the labels elsewhere */
+.admin-content label:has(> .form-control, > .form-select) { font-size: 14px; font-weight: 600; }
+.admin-content label > .form-control, .admin-content label > .form-select { margin-top: 6px; }
+
+/* Report filters share one row */
+.report-search.report-search { flex: 1 1 220px; width: auto; max-width: 360px; }
+.report-status.report-status { width: auto; min-width: 160px; }
+
+@media (max-width: 767px) {
+  .admin-content .table-responsive > .table { min-width: 860px; }
+  .admin-content .table-responsive > .table-bordered { min-width: 480px; }
+  .stat-grid .flex.items-center.justify-center { display: none; }
+  .stat-grid h3, .stat-grid h4 { font-size: 18px !important; white-space: nowrap; }
+}

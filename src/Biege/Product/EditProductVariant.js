@@ -28,7 +28,7 @@ function EditProductVariant() {
   const getProducts = async () => {
     try {
       const result = await makeApiRequest({
-        url: "getproduct",
+        url: "getproduct?limit=10000",
         method: "GET",
       });
 
@@ -195,7 +195,7 @@ function EditProductVariant() {
   return (
     <div className="container-fluid py-3">
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <h4 className="mb-0">Edit Product Variant</h4>
+        <h1 className="mb-0">Edit Product Variant</h1>
 
         <button
           type="button"
@@ -212,11 +212,11 @@ function EditProductVariant() {
           <form onSubmit={handleSubmit}>
             <div className="row">
               <div className="col-md-6 mb-3">
-                <label className="form-label">
+                <label htmlFor="editproductvariant-product" className="form-label">
                   Product <span className="text-danger">*</span>
                 </label>
 
-                <select
+                <select id="editproductvariant-product"
                   name="product"
                   className="form-select"
                   value={formData.product}
@@ -233,11 +233,11 @@ function EditProductVariant() {
               </div>
 
               <div className="col-md-6 mb-3">
-                <label className="form-label">
+                <label htmlFor="editproductvariant-variant-type" className="form-label">
                   Variant Type <span className="text-danger">*</span>
                 </label>
 
-                <select
+                <select id="editproductvariant-variant-type"
                   name="variantType"
                   className="form-select"
                   value={formData.variantType}
@@ -252,11 +252,11 @@ function EditProductVariant() {
               </div>
 
               <div className="col-md-6 mb-3">
-                <label className="form-label">
+                <label htmlFor="editproductvariant-variant-name" className="form-label">
                   Variant Name <span className="text-danger">*</span>
                 </label>
 
-                <input
+                <input id="editproductvariant-variant-name"
                   type="text"
                   name="variantName"
                   className="form-control"
@@ -268,11 +268,11 @@ function EditProductVariant() {
               </div>
 
               <div className="col-md-6 mb-3">
-                <label className="form-label">
+                <label htmlFor="editproductvariant-sku" className="form-label">
                   SKU <span className="text-danger">*</span>
                 </label>
 
-                <input
+                <input id="editproductvariant-sku"
                   type="text"
                   name="sku"
                   className="form-control"
@@ -284,11 +284,11 @@ function EditProductVariant() {
               </div>
 
               <div className="col-md-6 mb-3">
-                <label className="form-label">
+                <label htmlFor="editproductvariant-price" className="form-label">
                   Price <span className="text-danger">*</span>
                 </label>
 
-                <input
+                <input id="editproductvariant-price"
                   type="number"
                   name="price"
                   className="form-control"
@@ -302,9 +302,9 @@ function EditProductVariant() {
               </div>
 
               <div className="col-md-6 mb-3">
-                <label className="form-label">Stock</label>
+                <label htmlFor="editproductvariant-stock" className="form-label">Stock</label>
 
-                <input
+                <input id="editproductvariant-stock"
                   type="number"
                   name="stock"
                   className="form-control"
@@ -316,9 +316,9 @@ function EditProductVariant() {
               </div>
 
               <div className="col-md-6 mb-3">
-                <label className="form-label">Barcode</label>
+                <label htmlFor="editproductvariant-barcode" className="form-label">Barcode</label>
 
-                <input
+                <input id="editproductvariant-barcode"
                   type="text"
                   name="barcode"
                   className="form-control"

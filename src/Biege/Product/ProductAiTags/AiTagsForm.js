@@ -86,11 +86,11 @@ const AiTagsForm = ({
             {/* PRODUCT SELECTION */}
             {!isWizard && (
               <div className="col-md-6 mb-3">
-                <label className="form-label">
+                <label htmlFor="aitagsform-product" className="form-label">
                   Product <span className="text-danger">*</span>
                 </label>
 
-                <select
+                <select id="aitagsform-product"
                   className="form-select"
                   value={form.productId || ""}
                   disabled={editing || filteredProducts.length === 0}
@@ -115,11 +115,11 @@ const AiTagsForm = ({
 
             {/* PRICE BAND */}
             <div className="col-md-6 mb-3">
-              <label className="form-label">
+              <label htmlFor="aitagsform-price-band" className="form-label">
                 Price Band
               </label>
 
-              <select
+              <select id="aitagsform-price-band"
                 className="form-select"
                 value={form.priceBand || ""}
                 onChange={(event) =>
@@ -230,11 +230,11 @@ const AiTagsForm = ({
               {/* ROUTINE STEP AND TIME OF USE */}
               <div className="row">
                 <div className="col-md-6 mb-3">
-                  <label className="form-label">
+                  <label htmlFor="aitagsform-routine-step" className="form-label">
                     Routine Step
                   </label>
 
-                  <select
+                  <select id="aitagsform-routine-step"
                     className="form-select"
                     value={form.routineStep || ""}
                     onChange={(event) =>
@@ -257,11 +257,11 @@ const AiTagsForm = ({
                 </div>
 
                 <div className="col-md-6 mb-3">
-                  <label className="form-label">
+                  <label htmlFor="aitagsform-time-of-use" className="form-label">
                     Time of Use
                   </label>
 
-                  <select
+                  <select id="aitagsform-time-of-use"
                     className="form-select"
                     value={form.timeOfUse || ""}
                     onChange={(event) =>
@@ -319,11 +319,11 @@ const AiTagsForm = ({
               <div className="row">
                 {/* PRODUCT ROLE */}
                 <div className="col-md-4 mb-3">
-                  <label className="form-label">
+                  <label htmlFor="aitagsform-product-role" className="form-label">
                     Product Role
                   </label>
 
-                  <select
+                  <select id="aitagsform-product-role"
                     className="form-select"
                     value={form.beauty.productRole || ""}
                     onChange={(event) =>
@@ -347,11 +347,11 @@ const AiTagsForm = ({
 
                 {/* FINISH */}
                 <div className="col-md-4 mb-3">
-                  <label className="form-label">
+                  <label htmlFor="aitagsform-finish" className="form-label">
                     Finish
                   </label>
 
-                  <select
+                  <select id="aitagsform-finish"
                     className="form-select"
                     value={form.beauty.finish || ""}
                     onChange={(event) =>
@@ -373,11 +373,11 @@ const AiTagsForm = ({
 
                 {/* COVERAGE */}
                 <div className="col-md-4 mb-3">
-                  <label className="form-label">
+                  <label htmlFor="aitagsform-coverage" className="form-label">
                     Coverage
                   </label>
 
-                  <select
+                  <select id="aitagsform-coverage"
                     className="form-select"
                     value={form.beauty.coverage || ""}
                     onChange={(event) =>

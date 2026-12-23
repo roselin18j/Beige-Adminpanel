@@ -219,7 +219,7 @@ export default function QuestionBank({ module, canEdit }) {
           <input type="number" className="form-control" min={3} max={15} required
             value={data.maximum} disabled={!canEdit} onChange={(event) => setData({ ...data, maximum: event.target.value })} />
         </label>
-        <ol className="list-group list-group-numbered">
+        <ol className="list-group ps-0">
           {data.questions.map((question, index) => {
             const locked = data.locked.includes(question.key);
             const expanded = open === index;
@@ -230,7 +230,8 @@ export default function QuestionBank({ module, canEdit }) {
               onDragOver={(event) => { if (dragging !== null && !locked) event.preventDefault(); }}
               onDrop={(event) => { event.preventDefault(); if (dragging !== null) move(dragging, index); setDragging(null); }}>
               <div className="d-flex flex-wrap align-items-center gap-2">
-                <button className="btn btn-link text-start flex-grow-1" type="button" aria-expanded={expanded}
+                <span className="text-muted" style={{ width: 24 }}>{index + 1}.</span>
+                <button className="btn btn-link text-start flex-grow-1 question-title" type="button" aria-expanded={expanded}
                   onClick={() => setOpen(expanded ? null : index)}>{question.text || "New question"}</button>
                 <span className="text-muted">{typeNames[question.type]} · {locked ? "Mandatory"
                   : !question.active ? "Inactive" : question.condition ? "Conditional" : "Always"}</span>

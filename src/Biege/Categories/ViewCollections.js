@@ -460,7 +460,7 @@ function ViewCollections() {
         name: "STATUS",
         cell: (row) => (
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold tracking-wide ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-bold tracking-wide ${
               statusBadge[row.status] || "bg-[#f3ebe0] text-[#2f2822]"
             }`}
           >
@@ -514,7 +514,7 @@ function ViewCollections() {
     },
     headCells: {
       style: {
-        fontSize: "11px",
+        fontSize: "12px",
         fontWeight: "700",
         letterSpacing: "0.08em",
         color: "#6f533b",
@@ -607,10 +607,10 @@ function ViewCollections() {
             <div className="grid grid-cols-1 gap-x-5 gap-y-[18px] md:grid-cols-2">
               {/* NAME */}
               <div className="flex flex-col gap-[7px]">
-                <label className={labelClass}>
+                <label htmlFor="viewcollections-collection-name" className={labelClass}>
                   Collection Name <span className="text-red-600">*</span>
                 </label>
-                <input
+                <input id="viewcollections-collection-name"
                   type="text"
                   name="name"
                   className={fieldClass("name")}
@@ -622,10 +622,10 @@ function ViewCollections() {
 
               {/* SLUG */}
               <div className="flex flex-col gap-[7px]">
-                <label className={labelClass}>
+                <label htmlFor="viewcollections-slug" className={labelClass}>
                   Slug <span className="text-red-600">*</span>
                 </label>
-                <input
+                <input id="viewcollections-slug"
                   type="text"
                   name="slug"
                   className={fieldClass("slug")}
@@ -637,10 +637,10 @@ function ViewCollections() {
 
               {/* IMAGE */}
               <div className="flex flex-col gap-[7px] md:col-span-2 text-[#5a432f]">
-                <label className={labelClass}>
+                <label htmlFor="viewcollections-collection-image" className={labelClass}>
                   Collection Image <span className="text-red-600">*</span>
                 </label>
-                <input
+                <input id="viewcollections-collection-image"
                   type="file"
                   className="w-full rounded-md border border-dashed border-[#6f533b] bg-[#fff9ef] p-2.5 text-xs file:mr-3 file:cursor-pointer file:rounded file:border-0 file:bg-[#5a432f] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
                   accept="image/jpeg,image/png,image/webp"
@@ -663,15 +663,15 @@ function ViewCollections() {
                   />
                 )}
 
-                <span className="text-[11px] text-[#75695f]">
+                <span className="text-[12px] text-[#75695f]">
                   JPG, PNG or WEBP. Maximum size 5 MB.
                 </span>
               </div>
 
               {/* DESCRIPTION */}
               <div className="flex flex-col gap-[7px] md:col-span-2">
-                <label className={labelClass}>Description</label>
-                <textarea
+                <label htmlFor="viewcollections-description" className={labelClass}>Description</label>
+                <textarea id="viewcollections-description"
                   name="description"
                   rows="3"
                   className={`${fieldClass("description")} resize-y`}
@@ -685,10 +685,10 @@ function ViewCollections() {
 
               {/* DISPLAY ORDER */}
               <div className="flex flex-col gap-[7px]">
-                <label className={labelClass}>
+                <label htmlFor="viewcollections-display-order" className={labelClass}>
                   Display Order <span className="text-red-600">*</span>
                 </label>
-                <input
+                <input id="viewcollections-display-order"
                   type="number"
                   name="displayOrder"
                   min="0"
@@ -703,10 +703,10 @@ function ViewCollections() {
 
               {/* STATUS */}
               <div className="flex flex-col gap-[7px]">
-                <label className={labelClass}>
+                <label htmlFor="viewcollections-status" className={labelClass}>
                   Status <span className="text-red-600">*</span>
                 </label>
-                <select
+                <select id="viewcollections-status"
                   name="status"
                   className={fieldClass("status")}
                   value={formData.status}
@@ -790,7 +790,7 @@ function ViewCollections() {
                               {product.name}
                             </strong>
 
-                            <span className="block text-[11px] text-[#75695f]">
+                            <span className="block text-[12px] text-[#75695f]">
                               SKU: {product.sku}
                             </span>
 
@@ -847,7 +847,7 @@ function ViewCollections() {
               </span>
             </div>
 
-            <input
+            <input aria-label="Search collections"
               type="text"
               className="w-full rounded-md border border-[#e0d3c5] bg-white px-3.5 py-2.5 text-[13px] text-[#2f2822] outline-none transition focus:border-[#6f533b]   sm:w-[300px]"
               placeholder="Search collections..."

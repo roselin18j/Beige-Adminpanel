@@ -40,7 +40,7 @@ export default function NotificationTemplateModal({
                 ? "Edit Notification Template"
                 : "Create Notification Template"}
             </h2>
-            <p className="mt-1 text-[10px] text-white/70">
+            <p className="mt-1 text-[12px] text-white/70">
               Configure your customer notification message
             </p>
           </div>
@@ -56,8 +56,8 @@ export default function NotificationTemplateModal({
           <div className="flex-1 space-y-4 overflow-y-auto p-5">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className={labelCls}>Template Name *</label>
-                <input
+                <label htmlFor="notificationtemplatemodal-template-name" className={labelCls}>Template Name *</label>
+                <input id="notificationtemplatemodal-template-name"
                   value={form.name}
                   onChange={(e) => onChange("name", e.target.value)}
                   placeholder="Enter template name"
@@ -65,8 +65,8 @@ export default function NotificationTemplateModal({
                 />
               </div>
               <div>
-                <label className={labelCls}>Notification Event *</label>
-                <select
+                <label htmlFor="notificationtemplatemodal-notification-event" className={labelCls}>Notification Event *</label>
+                <select id="notificationtemplatemodal-notification-event"
                   value={form.event}
                   onChange={(e) => onChange("event", e.target.value)}
                   className={inputCls}
@@ -79,8 +79,8 @@ export default function NotificationTemplateModal({
                 </select>
               </div>
               <div>
-                <label className={labelCls}>Channel *</label>
-                <select
+                <label htmlFor="notificationtemplatemodal-channel" className={labelCls}>Channel *</label>
+                <select id="notificationtemplatemodal-channel"
                   value={form.channel}
                   onChange={(e) => onChange("channel", e.target.value)}
                   className={inputCls}
@@ -91,8 +91,8 @@ export default function NotificationTemplateModal({
                 </select>
               </div>
               <div>
-                <label className={labelCls}>Template Status</label>
-                <select
+                <label htmlFor="notificationtemplatemodal-template-status" className={labelCls}>Template Status</label>
+                <select id="notificationtemplatemodal-template-status"
                   value={form.active ? "ACTIVE" : "INACTIVE"}
                   onChange={(e) =>
                     onChange("active", e.target.value === "ACTIVE")
@@ -106,8 +106,8 @@ export default function NotificationTemplateModal({
             </div>
             {form.channel === "EMAIL" ? (
               <div>
-                <label className={labelCls}>Email Subject *</label>
-                <input
+                <label htmlFor="notificationtemplatemodal-email-subject" className={labelCls}>Email Subject *</label>
+                <input id="notificationtemplatemodal-email-subject"
                   value={form.subject}
                   onChange={(e) => onChange("subject", e.target.value)}
                   placeholder="Enter email subject"
@@ -116,15 +116,15 @@ export default function NotificationTemplateModal({
               </div>
             ) : (
               <div className="space-y-3 rounded-md border border-amber-200 bg-amber-50 p-3">
-                <p className="text-[11px] font-medium text-amber-800">
+                <p className="text-[12px] font-medium text-amber-800">
                   Use the exact DLT-registered / Meta-approved template content.
                   Do not change approved wording without provider approval.
                 </p>
                 <div>
-                  <label className={labelCls}>
+                  <label htmlFor="notificationtemplatemodal-approved-provider-template-name" className={labelCls}>
                     Approved Provider Template Name *
                   </label>
-                  <input
+                  <input id="notificationtemplatemodal-approved-provider-template-name"
                     value={form.providerTemplateName}
                     onChange={(e) =>
                       onChange("providerTemplateName", e.target.value)
@@ -135,8 +135,8 @@ export default function NotificationTemplateModal({
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label className={labelCls}>Provider Template ID</label>
-                    <input
+                    <label htmlFor="notificationtemplatemodal-provider-template-id" className={labelCls}>Provider Template ID</label>
+                    <input id="notificationtemplatemodal-provider-template-id"
                       value={form.providerTemplateId}
                       onChange={(e) =>
                         onChange("providerTemplateId", e.target.value)
@@ -146,8 +146,8 @@ export default function NotificationTemplateModal({
                     />
                   </div>
                   <div>
-                    <label className={labelCls}>Template Language</label>
-                    <input
+                    <label htmlFor="notificationtemplatemodal-template-language" className={labelCls}>Template Language</label>
+                    <input id="notificationtemplatemodal-template-language"
                       value={form.language}
                       onChange={(e) => onChange("language", e.target.value)}
                       placeholder="en"
@@ -160,11 +160,11 @@ export default function NotificationTemplateModal({
             <div>
               <div className="mb-1.5 flex items-center justify-between">
                 <label className={labelCls}>Message Body *</label>
-                <span className="text-[10px] text-[#75695f]">
+                <span className="text-[12px] text-[#75695f]">
                   Use dynamic variables
                 </span>
               </div>
-              <textarea
+              <textarea aria-label="Enter your notification message"
                 rows={7}
                 value={form.body}
                 onChange={(e) => onChange("body", e.target.value)}
@@ -172,7 +172,7 @@ export default function NotificationTemplateModal({
                 className={`${inputCls} resize-y`}
               />
               <div className="mt-2">
-                <p className="mb-2 text-[10px] font-medium text-[#6f533b]">
+                <p className="mb-2 text-[12px] font-medium text-[#6f533b]">
                   Available sample variables
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -181,7 +181,7 @@ export default function NotificationTemplateModal({
                       key={v}
                       type="button"
                       onClick={() => addVariable(v)}
-                      className="rounded border border-[#ebe3d9] bg-[#faf7f3] px-2 py-1 text-[10px] text-[#5a432f] hover:bg-[#f0e5d3]"
+                      className="rounded border border-[#ebe3d9] bg-[#faf7f3] px-2 py-1 text-[12px] text-[#5a432f] hover:bg-[#f0e5d3]"
                     >
                       {v}
                     </button>
@@ -192,16 +192,16 @@ export default function NotificationTemplateModal({
             <div className="rounded-md border border-[#ebe3d9] bg-[#faf8f5] p-3">
               <div className="mb-2 flex items-center gap-2">
                 <Eye size={14} className="text-[#6f533b]" />
-                <span className="text-[11px] font-semibold text-[#5a432f]">
+                <span className="text-[12px] font-semibold text-[#5a432f]">
                   Message Preview
                 </span>
               </div>
               {form.channel === "EMAIL" && (
-                <p className="mb-2 text-[11px] font-medium">
+                <p className="mb-2 text-[12px] font-medium">
                   Subject: {form.subject || "No subject"}
                 </p>
               )}
-              <p className="whitespace-pre-wrap break-words text-[11px] leading-relaxed text-[#75695f]">
+              <p className="whitespace-pre-wrap break-words text-[12px] leading-relaxed text-[#75695f]">
                 {form.body || "Your message preview will appear here."}
               </p>
             </div>

@@ -30,7 +30,7 @@ function CreateProductPricing() {
       setLoading(true);
 
       const result = await makeApiRequest({
-        url: "getproduct",
+        url: "getproduct?limit=10000",
         method: "GET",
       });
 
@@ -179,7 +179,7 @@ function CreateProductPricing() {
     <div className="container-fluid py-3">
 
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <h4 className="mb-0">Create Product Pricing</h4>
+        <h1 className="mb-0">Create Product Pricing</h1>
 
         <button
           type="button"
@@ -203,10 +203,10 @@ function CreateProductPricing() {
 
               {/* Product */}
               <div className="col-md-6 mb-3">
-                <label className="form-label">
+                <label htmlFor="createproductpricing-select-product" className="form-label">
                   Select Product <span className="text-danger">*</span>
                 </label>
-                <select
+                <select id="createproductpricing-select-product"
                   className="form-select"
                   name="productId"
                   value={formData.productId}
@@ -234,11 +234,11 @@ function CreateProductPricing() {
 
               {/* MRP */}
               <div className="col-md-6 mb-3">
-                <label className="form-label">
+                <label htmlFor="createproductpricing-mrp" className="form-label">
                   MRP (₹) <span className="text-danger">*</span>
                 </label>
 
-                <input
+                <input id="createproductpricing-mrp"
                   type="number"
                   className="form-control"
                   name="mrp"
@@ -253,11 +253,11 @@ function CreateProductPricing() {
 
               {/* Selling Price */}
               <div className="col-md-6 mb-3">
-                <label className="form-label">
+                <label htmlFor="createproductpricing-selling-price" className="form-label">
                   Selling Price (₹) <span className="text-danger">*</span>
                 </label>
 
-                <input
+                <input id="createproductpricing-selling-price"
                   type="number"
                   className="form-control"
                   name="sellingPrice"
@@ -272,11 +272,11 @@ function CreateProductPricing() {
 
               {/* GST Rate */}
               <div className="col-md-6 mb-3">
-                <label className="form-label">
+                <label htmlFor="createproductpricing-gst-rate" className="form-label">
                   GST Rate (%) <span className="text-danger">*</span>
                 </label>
 
-                <input
+                <input id="createproductpricing-gst-rate"
                   type="number"
                   className="form-control"
                   name="gstRate"
@@ -292,11 +292,11 @@ function CreateProductPricing() {
 
               {/* HSN Code */}
               <div className="col-md-6 mb-3">
-                <label className="form-label">
+                <label htmlFor="createproductpricing-hsn-code" className="form-label">
                   HSN Code <span className="text-danger">*</span>
                 </label>
 
-                <input
+                <input id="createproductpricing-hsn-code"
                   type="text"
                   className="form-control"
                   name="hsnCode"
@@ -309,11 +309,11 @@ function CreateProductPricing() {
 
               {/* Cost Price */}
               <div className="col-md-6 mb-3">
-                <label className="form-label">
+                <label htmlFor="createproductpricing-cost-price" className="form-label">
                   Cost Price (₹) <span className="text-danger">*</span>
                 </label>
 
-                <input
+                <input id="createproductpricing-cost-price"
                   type="number"
                   className="form-control"
                   name="costPrice"
@@ -333,7 +333,7 @@ function CreateProductPricing() {
 
               <button
                 type="submit"
-                className="btn btn-success"
+                className="btn btn-primary"
                 disabled={submitting || loading}
               >
                 {submitting ? "Creating..." : "Create Pricing"}

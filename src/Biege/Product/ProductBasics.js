@@ -1,4 +1,5 @@
 
+import { readableLabel } from "../labels";
 import React, { useEffect, useState } from "react";
 import DataTable from "react-data-table-component";
 import { makeApiRequest } from "../../AxiosServices/apiCall";
@@ -135,57 +136,52 @@ function ProductBasics() {
   const columns = [
     {
       name: "S.No",
-      width: "75px",
+      width: "60px",
       cell: (row) => (
         <span>{filteredProducts.indexOf(row) + 1}</span>
       ),
     },
     {
       name: "Product Name",
-      selector: (row) => row.productId?.name || "-",
+      minWidth: "190px",
+      selector: (row) => row.productId?.name || row.productId?.productname || "Deleted product",
+      cell: (row) => (
+        <div className="py-2">
+          <div className="fw-semibold">{row.productId?.name || row.productId?.productname || "Deleted product"}</div>
+          <div className="small text-secondary">{row.productId?.sku || row.slug}</div>
+        </div>
+      ),
       sortable: true,
-      minWidth: "180px",
-    },
-    {
-      name: "SKU",
-      selector: (row) => row.productId?.sku || "-",
-      sortable: true,
-      minWidth: "120px",
-    },
-    {
-      name: "Slug",
-      selector: (row) => row.slug || "-",
-      sortable: true,
-      minWidth: "160px",
     },
     {
       name: "Type",
-      selector: (row) => row.productId?.type || "-",
+      minWidth: "105px",
+      selector: (row) => readableLabel(row.productId?.type || row.productId?.productType) || "-",
       sortable: true,
-      minWidth: "120px",
     },
     {
       name: "Brand Line",
+      minWidth: "105px",
       selector: (row) => row.brandLine || "-",
       sortable: true,
-      minWidth: "140px",
     },
     {
       name: "Category",
+      minWidth: "115px",
       selector: (row) => row.productId?.category || "-",
       sortable: true,
-      minWidth: "130px",
     },
     {
       name: "Collections",
+      minWidth: "160px",
       cell: (row) =>
         Array.isArray(row.collections)
           ? row.collections.join(", ")
           : "-",
-      minWidth: "160px",
     },
     {
       name: "Status",
+      minWidth: "100px",
       cell: (row) => {
         const status = row.productId?.status;
 
@@ -206,8 +202,8 @@ function ProductBasics() {
     },
     {
       name: "Action",
-      width: "220px",
-      minWidth: "220px",
+      width: "180px",
+      minWidth: "180px",
       grow: 0,
       allowOverflow: true,
       ignoreRowClick: true,
@@ -254,8 +250,8 @@ function ProductBasics() {
               alignItems: "center",
               gap: "5px",
               padding: "6px 10px",
-              backgroundColor: "#dc3545",
-              color: "#fff",
+              backgroundColor: "#fdeaea",
+              color: "#b3333f",
               border: "none",
               borderRadius: "4px",
               fontSize: "12px",
@@ -277,32 +273,25 @@ function ProductBasics() {
   return (
     <div className="container-fluid">
       <div className="d-flex justify-content-between align-items-center mb-3">
-        <h4>Product Basic Details</h4>
+        <h1 className="mb-0">Product Basic Details</h1>
 
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={handleAdd}
-        >
-          <FontAwesomeIcon icon={faPlus} className="me-2" />
-          Add Basic Product
-        </button>
-
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={handleBack}
-        >
-          <FontAwesomeIcon icon={faPlus} className="me-2" />
-          Back
-        </button>
+        <div className="d-flex gap-2">
+          <button type="button" className="btn btn-outline-secondary" onClick={handleBack}>
+            <i className="fa fa-arrow-left me-2"></i>
+            Back
+          </button>
+          <button type="button" className="btn btn-primary" onClick={handleAdd}>
+            <FontAwesomeIcon icon={faPlus} className="me-2" />
+            Add Basics
+          </button>
+        </div>
       </div>
 
       <div className="card">
         <div className="card-body">
           <div className="row mb-3">
             <div className="col-md-4">
-              <input
+              <input aria-label="Search product"
                 type="text"
                 className="form-control"
                 placeholder="Search product..."

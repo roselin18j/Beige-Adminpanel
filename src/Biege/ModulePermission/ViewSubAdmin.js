@@ -173,7 +173,7 @@ function ViewSubAdmin() {
 
           return (
             <span
-              className={`inline-flex items-center gap-[7px] whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-bold tracking-wide ${
+              className={`inline-flex items-center gap-[7px] whitespace-nowrap rounded-full px-3 py-1.5 text-[12px] font-bold tracking-wide ${
                 isActive
                   ? "bg-[#e1f6ea] text-[#1f9d62]"
                   : "bg-[#fdeaea] text-[#d64550]"
@@ -191,7 +191,7 @@ function ViewSubAdmin() {
         cell: (row) => (
           <span className="text-[13px] text-[#2f2822]">
             {ROLE_LABELS[row.roleName] || "Custom"}
-            {row.roleName && row.roleCustomised ? <span className="block text-[11px] text-[#75695f]">adjusted</span> : null}
+            {row.roleName && row.roleCustomised ? <span className="block text-[12px] text-[#75695f]">adjusted</span> : null}
           </span>
         ),
       },
@@ -305,7 +305,7 @@ function ViewSubAdmin() {
   );
 
   return (
-    <div className="min-h-full w-full bg-[#faf7f3] p-7">
+    <div className="min-h-screen w-full bg-[#faf7f3] p-4">
       {/* PAGE HEADER */}
       <div className="mb-[26px] flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -422,9 +422,6 @@ function ViewSubAdmin() {
 
       {securityFor && <StaffSecurityPanel staff={securityFor} onClose={() => setSecurityFor(null)} />}
 
-      <p className="mb-0 mt-[18px] text-right text-[11px] text-[#75695f]">
-        Sub Admin Management
-      </p>
     </div>
   );
 }

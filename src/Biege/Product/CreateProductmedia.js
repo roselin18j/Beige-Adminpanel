@@ -64,7 +64,7 @@ function CreateProductmedia() {
   const getAllProducts = async () => {
     try {
       const result = await makeApiRequest({
-        url: "getproduct",
+        url: "getproduct?limit=10000",
         method: "GET",
       });
 
@@ -399,11 +399,11 @@ function CreateProductmedia() {
 
               {!isWizard && !isEditWizard && (
                 <div className="flex flex-col gap-[7px]">
-                  <label className={labelClass}>
+                  <label htmlFor="createproductmedia-product" className={labelClass}>
                     Product <span className="text-red-600">*</span>
                   </label>
 
-                  <select
+                  <select id="createproductmedia-product"
                     className={fieldClass}
                     value={productId}
                     onChange={(e) => setProductId(e.target.value)}
@@ -423,9 +423,9 @@ function CreateProductmedia() {
               {/* VIDEO URL */}
 
               <div className="flex flex-col gap-[7px]">
-                <label className={labelClass}>Video URL</label>
+                <label htmlFor="createproductmedia-video-url" className={labelClass}>Video URL</label>
 
-                <input
+                <input id="createproductmedia-video-url"
                   type="url"
                   className={fieldClass}
                   placeholder="Enter product video URL"
@@ -437,11 +437,11 @@ function CreateProductmedia() {
               {/* PRODUCT IMAGES */}
 
               <div className="flex flex-col gap-[7px] md:col-span-2">
-                <label className={labelClass}>
+                <label htmlFor="createproductmedia-product-images" className={labelClass}>
                   Product Images <span className="text-red-600">*</span>
                 </label>
 
-                <input
+                <input id="createproductmedia-product-images"
                   type="file"
                   className={fileClass}
                   accept="image/*"
@@ -449,7 +449,7 @@ function CreateProductmedia() {
                   onChange={handleImageChange}
                 />
 
-                <span className="text-[11px] text-[#75695f]">
+                <span className="text-[12px] text-[#75695f]">
                   Maximum 10 images allowed.
                   {isEditWizard &&
                     " New images will be added to existing images."}
@@ -465,7 +465,7 @@ function CreateProductmedia() {
                   Existing Product Images
                 </h6>
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="stat-grid grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   {existingImages.map((image, index) => (
                     <div key={image.publicId || image.url || index} className={previewCard}>
                       <img
@@ -477,7 +477,7 @@ function CreateProductmedia() {
                       <div className="mt-auto border-t border-[#ebe3d9] p-3">
                         {renderMainImageRadio(`existing-${index}`)}
 
-                        <span className="mt-1 block text-[11px] text-[#75695f]">
+                        <span className="mt-1 block text-[12px] text-[#75695f]">
                           Existing image
                         </span>
                       </div>
@@ -495,7 +495,7 @@ function CreateProductmedia() {
                   Newly Selected Images
                 </h6>
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="stat-grid grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   {images.map((image, index) => (
                     <div key={`${image.name}-${index}`} className={previewCard}>
                       <img

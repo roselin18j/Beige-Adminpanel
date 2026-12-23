@@ -172,7 +172,7 @@ function EditProductMedia() {
   return (
     <div className="container-fluid py-3">
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <h4 className="mb-0">Edit Product Media</h4>
+        <h1 className="mb-0">Edit Product Media</h1>
 
         <button
           type="button"
@@ -189,8 +189,8 @@ function EditProductMedia() {
           <form onSubmit={handleSubmit}>
             {/* PRODUCT NAME */}
             <div className="mb-3">
-              <label className="form-label">Product Name</label>
-              <input
+              <label htmlFor="editproductmedia-product-name" className="form-label">Product Name</label>
+              <input id="editproductmedia-product-name"
                 type="text"
                 className="form-control"
                 value={productName}
@@ -251,11 +251,11 @@ function EditProductMedia() {
 
             {/* UPLOAD NEW IMAGES */}
             <div className="mb-3">
-              <label className="form-label fw-semibold">
+              <label htmlFor="editproductmedia-add-more-images" className="form-label fw-semibold">
                 Add More Images
               </label>
 
-              <input
+              <input id="editproductmedia-add-more-images"
                 type="file"
                 className="form-control"
                 accept="image/*"
@@ -323,11 +323,11 @@ function EditProductMedia() {
 
             {/* VIDEO URL */}
             <div className="mb-4">
-              <label className="form-label fw-semibold">
+              <label htmlFor="editproductmedia-product-video-url" className="form-label fw-semibold">
                 Product Video URL
               </label>
 
-              <input
+              <input id="editproductmedia-product-video-url"
                 type="text"
                 className="form-control"
                 placeholder="Enter product video URL"

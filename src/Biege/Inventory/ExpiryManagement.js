@@ -201,7 +201,7 @@ function ExpiryManagement() {
     () => [
       {
         name: "Product",
-        minWidth: "160px",
+        minWidth: "150px",
         selector: (row) => row.productName || "-",
         sortable: true,
         cell: (row) => (
@@ -216,24 +216,24 @@ function ExpiryManagement() {
         ),
       },
       {
-        name: "Batch Number",
+        name: "Batch",
+        minWidth: "95px",
         selector: (row) => row.batchNumber,
-        minWidth: "130px",
         sortable: true,
       },
       {
         name: "Warehouse",
+        minWidth: "150px",
         selector: (row) => row.warehouseName,
-        minWidth: "130px",
       },
       {
-        name: "Manufacturing Date",
-        minWidth: "145px",
+        name: "Made On",
+        minWidth: "110px",
         cell: (row) => formatDate(row.manufacturingDate),
       },
       {
         name: "Expiry Date",
-        minWidth: "130px",
+        minWidth: "110px",
         sortable: true,
         cell: (row) => (
           <span style={{ fontWeight: "600" }}>
@@ -242,9 +242,9 @@ function ExpiryManagement() {
         ),
       },
       {
-        name: "Remaining Qty",
+        name: "Qty Left",
+        minWidth: "90px",
         selector: (row) => row.remainingQuantity,
-        minWidth: "115px",
         center: true,
         cell: (row) => (
           <span style={{ fontWeight: "600" }}>
@@ -253,8 +253,8 @@ function ExpiryManagement() {
         ),
       },
       {
-        name: "Days Remaining",
-        minWidth: "125px",
+        name: "Days Left",
+        minWidth: "95px",
         center: true,
         cell: (row) => {
           if (row.expiryStatus === "EXPIRED") {
@@ -274,7 +274,7 @@ function ExpiryManagement() {
       },
       {
         name: "Status",
-        minWidth: "140px",
+        minWidth: "110px",
         center: true,
         cell: (row) => (
           <span
@@ -282,7 +282,7 @@ function ExpiryManagement() {
               ...getStatusStyle(row.expiryStatus),
               padding: "6px 10px",
               borderRadius: "5px",
-              fontSize: "11px",
+              fontSize: "12px",
               fontWeight: "600",
               whiteSpace: "nowrap",
             }}
@@ -293,7 +293,7 @@ function ExpiryManagement() {
       },
       {
         name: "Action",
-        minWidth: "160px",
+        minWidth: "130px",
         center: true,
         cell: (row) => (
           <button
@@ -371,13 +371,12 @@ function ExpiryManagement() {
         style={{ marginBottom: "20px", gap: "10px" }}
       >
         <div>
-          <h4 style={{ marginBottom: "5px", fontWeight: "600" }}>
-            Expiry Management
-          </h4>
+          <h1 className="mb-1">Expiry Management</h1>
           <p style={{ color: "#777", marginBottom: 0 }}>
             Monitor product batch expiry and manage expired stock
           </p>
         </div>
+        <div className="d-flex flex-wrap gap-2">
         <button
           type="button"
           className="btn btn-secondary"
@@ -388,19 +387,13 @@ function ExpiryManagement() {
         </button>
         <button
           type="button"
+          className="btn btn-primary"
           onClick={handleRefresh}
-          style={{
-            backgroundColor: "#6f533b",
-            color: "#fff",
-            border: "none",
-            borderRadius: "5px",
-            padding: "9px 15px",
-            cursor: "pointer",
-          }}
         >
           <i className="fa fa-refresh me-2"></i>
           Refresh
         </button>
+        </div>
       </div>
 
       {/* SUMMARY CARDS */}
@@ -455,8 +448,8 @@ function ExpiryManagement() {
         <div className="card-body">
           <div className="row align-items-end">
             <div className="col-md-5 mb-3">
-              <label className="form-label">Search</label>
-              <input
+              <label htmlFor="expirymanagement-search" className="form-label">Search</label>
+              <input id="expirymanagement-search"
                 type="text"
                 className="form-control"
                 placeholder="Search product, SKU, batch or warehouse..."
@@ -469,8 +462,8 @@ function ExpiryManagement() {
             </div>
 
             <div className="col-md-4 mb-3">
-              <label className="form-label">Expiry Status</label>
-              <select
+              <label htmlFor="expirymanagement-expiry-status" className="form-label">Expiry Status</label>
+              <select id="expirymanagement-expiry-status"
                 className="form-select"
                 value={status}
                 onChange={(e) => {

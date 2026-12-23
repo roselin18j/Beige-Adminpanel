@@ -65,7 +65,7 @@ const renderStatus = (value) => {
 
     return (
         <span
-            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold tracking-wide ${statusColors[key] || "bg-[#ebe3d9] text-[#75695f]"
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[12px] font-bold tracking-wide ${statusColors[key] || "bg-[#ebe3d9] text-[#75695f]"
                 }`}
         >
             <span className="h-1.5 w-1.5 rounded-full bg-current" />
@@ -232,7 +232,7 @@ const StarRating = ({ rating = 0 }) => {
     );
 
     return (
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 whitespace-nowrap">
             <div className="flex gap-0.5 text-[#d69a36]">
                 {[1, 2, 3, 4, 5].map((star) => (
                     <FaStar
@@ -390,14 +390,14 @@ const FilterCard = ({
         <div className="mb-4 rounded-2xl border border-[#ebe3d9] bg-white p-6 shadow-[0_4px_18px_rgba(60,45,32,0.04)]">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
                 <div className="w-full max-w-[400px]">
-                    <label className={labelCls}>
+                    <label htmlFor="reviewsmanagement-search-reviews" className={labelCls}>
                         Search Reviews
                     </label>
 
                     <div className="relative">
                         <FaSearch className="absolute left-3 top-3.5 text-[#a3958a]" />
 
-                        <input
+                        <input id="reviewsmanagement-search-reviews"
                             type="text"
                             className={`${inputCls} pl-9`}
                             placeholder="Search product, customer or review..."
@@ -422,11 +422,11 @@ const FilterCard = ({
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
                 <div>
-                    <label className={labelCls}>
+                    <label htmlFor="reviewsmanagement-review-status" className={labelCls}>
                         Review Status
                     </label>
 
-                    <select
+                    <select id="reviewsmanagement-review-status"
                         className={inputCls}
                         value={values.status}
                         onChange={(event) =>
@@ -441,11 +441,11 @@ const FilterCard = ({
                 </div>
 
                 <div>
-                    <label className={labelCls}>
+                    <label htmlFor="reviewsmanagement-star-rating" className={labelCls}>
                         Star Rating
                     </label>
 
-                    <select
+                    <select id="reviewsmanagement-star-rating"
                         className={inputCls}
                         value={values.rating}
                         onChange={(event) =>
@@ -462,11 +462,11 @@ const FilterCard = ({
                 </div>
 
                 <div>
-                    <label className={labelCls}>
+                    <label htmlFor="reviewsmanagement-from-date" className={labelCls}>
                         From Date
                     </label>
 
-                    <input
+                    <input id="reviewsmanagement-from-date"
                         type="date"
                         className={inputCls}
                         value={values.startDate}
@@ -478,11 +478,11 @@ const FilterCard = ({
                 </div>
 
                 <div>
-                    <label className={labelCls}>
+                    <label htmlFor="reviewsmanagement-to-date" className={labelCls}>
                         To Date
                     </label>
 
-                    <input
+                    <input id="reviewsmanagement-to-date"
                         type="date"
                         className={inputCls}
                         value={values.endDate}
@@ -580,6 +580,13 @@ const ReviewsManagement = () => {
         [debouncedFilters, activeTab]
     );
 
+    // A new filter or tab starts from page 1 again.
+    const [paging, setPaging] = useState({ query, page: 1 });
+    const [pageSize, setPageSize] = useState(10);
+    const [total, setTotal] = useState(0);
+    const [summary, setSummary] = useState({});
+    const page = paging.query === query ? paging.page : 1;
+
     // ================= FETCH REVIEWS =================
 
     const fetchReviews = useCallback(async () => {
@@ -587,13 +594,15 @@ const ReviewsManagement = () => {
 
         try {
             const response = await makeApiRequest({
-                url: `reviews${query}`,
+                url: `reviews${query ? `${query}&` : "?"}page=${page}&limit=${pageSize}`,
                 method: "GET",
             });
 
             const payload = getPayload(response);
 
             setReviews(getArray(payload));
+            setTotal(response?.pagination?.total ?? 0);
+            setSummary(response?.summary || {});
         } catch (error) {
             console.error("Reviews fetch error:", error);
 
@@ -605,7 +614,7 @@ const ReviewsManagement = () => {
         } finally {
             setLoading(false);
         }
-    }, [query]);
+    }, [query, page, pageSize]);
 
     useEffect(() => {
         fetchReviews();
@@ -799,34 +808,29 @@ const ReviewsManagement = () => {
     const columns = [
         {
             name: "Product",
+            minWidth: "140px",
             selector: (row) => getProductName(row),
-            sortable: true,
-            minWidth: "190px",
             cell: (row) => (
                 <div>
                     <p className="font-bold text-[#6f533b]">
                         {getProductName(row)}
                     </p>
 
-                    <p className="mt-1 text-[11px] text-[#75695f]">
-                        {row.productId?.pagelink || ""}
-                    </p>
                 </div>
             ),
         },
 
         {
             name: "Customer",
+            minWidth: "185px",
             selector: (row) => getCustomerName(row),
-            sortable: true,
-            minWidth: "170px",
             cell: (row) => (
                 <div>
                     <p className="font-semibold text-[#2f2822]">
                         {getCustomerName(row)}
                     </p>
 
-                    <p className="mt-1 text-[11px] text-[#75695f]">
+                    <p className="mt-1 text-[12px] text-[#75695f]">
                         {getCustomerEmail(row)}
                     </p>
                 </div>
@@ -835,9 +839,8 @@ const ReviewsManagement = () => {
 
         {
             name: "Rating",
+            minWidth: "125px",
             selector: (row) => Number(row.rating || 0),
-            sortable: true,
-            minWidth: "120px",
             cell: (row) => (
                 <StarRating rating={row.rating} />
             ),
@@ -845,45 +848,31 @@ const ReviewsManagement = () => {
 
         {
             name: "Review",
+            minWidth: "165px",
             selector: (row) => row.reviewText || row.comment || "",
-            sortable: true,
-            minWidth: "220px",
             cell: (row) => (
                 <p
                     className="max-w-[220px] truncate text-xs text-[#5a432f]"
                     title={row.reviewText || row.comment || ""}
                 >
                     {row.reviewText || row.comment || "No review text"}
+                    {getPhotos(row).length > 0 && <span className="mt-1 flex items-center gap-1 text-[#6f533b]"><FaImage /> {getPhotos(row).length}</span>}
                 </p>
             ),
         },
 
-        {
-            name: "Photos",
-            minWidth: "90px",
-            cell: (row) => {
-                const photos = getPhotos(row);
-
-                return (
-                    <div className="flex items-center gap-1.5 text-xs text-[#6f533b]">
-                        <FaImage />
-                        {photos.length}
-                    </div>
-                );
-            },
-        },
 
         {
             name: "Purchase",
-            minWidth: "135px",
+            minWidth: "110px",
             cell: (row) =>
                 row.isVerifiedPurchase ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#e1f6ea] px-2.5 py-1 text-[10px] font-bold text-[#1f9d62]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#e1f6ea] px-2.5 py-1 text-[12px] font-bold text-[#1f9d62]">
                         <FaCheckCircle />
                         Verified
                     </span>
                 ) : (
-                    <span className="rounded-full bg-[#ebe3d9] px-2.5 py-1 text-[10px] font-bold text-[#75695f]">
+                    <span className="rounded-full bg-[#ebe3d9] px-2.5 py-1 text-[12px] font-bold text-[#75695f]">
                         Unverified
                     </span>
                 ),
@@ -891,45 +880,37 @@ const ReviewsManagement = () => {
 
         {
             name: "Status",
+            minWidth: "130px",
             selector: (row) => row.status || "PENDING",
-            sortable: true,
-            minWidth: "125px",
-            cell: (row) => renderStatus(row.status),
+            cell: (row) => (
+                <div className="flex flex-col items-start gap-1 py-1">
+                    {renderStatus(row.status)}
+                    {row.isFlagged && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#fdeaea] px-2.5 py-1 text-[12px] font-bold text-[#d64550]">
+                            <FaFlag /> Flagged
+                        </span>
+                    )}
+                </div>
+            ),
         },
 
-        {
-            name: "Moderation",
-            minWidth: "120px",
-            cell: (row) =>
-                row.isFlagged ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#fdeaea] px-2.5 py-1 text-[10px] font-bold text-[#d64550]">
-                        <FaFlag />
-                        Flagged
-                    </span>
-                ) : (
-                    <span className="text-xs text-[#75695f]">
-                        Clear
-                    </span>
-                ),
-        },
 
         {
             name: "Date",
+            minWidth: "100px",
             selector: (row) => row.createdAt || "",
-            sortable: true,
-            minWidth: "155px",
             cell: (row) => (
                 <span className="text-xs text-[#75695f]">
-                    {dateTime(row.createdAt)}
+                    {dateTime(row.createdAt).split(",")[0]}
                 </span>
             ),
         },
 
         {
             name: "Actions",
-            minWidth: "250px",
+            minWidth: "155px",
             cell: (row) => (
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex gap-1.5">
                     <button
                         type="button"
                         onClick={() => openDetails(row)}
@@ -991,7 +972,13 @@ const ReviewsManagement = () => {
             </div>
         ),
         pagination: true,
-        paginationPerPage: 10,
+        paginationServer: true,
+        paginationTotalRows: total,
+        paginationPerPage: pageSize,
+        paginationDefaultPage: page,
+        paginationResetDefaultPage: page === 1,
+        onChangePage: (next) => setPaging({ query, page: next }),
+        onChangeRowsPerPage: (size) => { setPageSize(size); setPaging({ query, page: 1 }); },
         paginationRowsPerPageOptions: [10, 20, 50],
         highlightOnHover: true,
         responsive: true,
@@ -1003,34 +990,28 @@ const ReviewsManagement = () => {
     const summaryCards = [
         {
             title: "Total Reviews",
-            value: reviews.length,
+            value: summary.totalReviews ?? 0,
             icon: FaStar,
             color: "bg-[#f0e5d3] text-[#6f533b]",
             tab: "all",
         },
         {
             title: "Pending Reviews",
-            value: reviews.filter(
-                (item) => normalize(item.status) === "PENDING"
-            ).length,
+            value: summary.pending ?? 0,
             icon: FaEye,
             color: "bg-[#fff3d6] text-[#b7791f]",
             tab: "pending",
         },
         {
             title: "Approved Reviews",
-            value: reviews.filter(
-                (item) => normalize(item.status) === "APPROVED"
-            ).length,
+            value: summary.approved ?? 0,
             icon: FaCheckCircle,
             color: "bg-[#e1f6ea] text-[#1f9d62]",
             tab: "approved",
         },
         {
             title: "Flagged Reviews",
-            value: reviews.filter(
-                (item) => item.isFlagged
-            ).length,
+            value: summary.flagged ?? 0,
             icon: FaFlag,
             color: "bg-[#fdeaea] text-[#d64550]",
             tab: "flagged",
@@ -1088,7 +1069,7 @@ const ReviewsManagement = () => {
 
             {/* SUMMARY CARDS */}
 
-            <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="mb-5 stat-grid grid grid-cols-2 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 {summaryCards.map((card) => {
                     const Icon = card.icon;
 
@@ -1158,7 +1139,7 @@ const ReviewsManagement = () => {
             <TableCard
                 title={FILTER_CONFIG[activeTab].label}
                 description="Customer product reviews, ratings, purchase verification and moderation status."
-                count={reviews.length}
+                count={total}
             >
                 <DataTable
                     {...tableProps}
@@ -1237,12 +1218,12 @@ const ReviewsManagement = () => {
 
                                 <div className="mt-3">
                                     {selectedReview.isVerifiedPurchase ? (
-                                        <span className="rounded-full bg-[#e1f6ea] px-3 py-1 text-[11px] font-bold text-[#1f9d62]">
+                                        <span className="rounded-full bg-[#e1f6ea] px-3 py-1 text-[12px] font-bold text-[#1f9d62]">
                                             <FaCheckCircle className="mr-1 inline" />
                                             Verified Purchase
                                         </span>
                                     ) : (
-                                        <span className="rounded-full bg-[#ebe3d9] px-3 py-1 text-[11px] font-bold text-[#75695f]">
+                                        <span className="rounded-full bg-[#ebe3d9] px-3 py-1 text-[12px] font-bold text-[#75695f]">
                                             Unverified Purchase
                                         </span>
                                     )}
@@ -1343,12 +1324,12 @@ const ReviewsManagement = () => {
 
                                     <div className="mt-2">
                                         {selectedReview.isFlagged ? (
-                                            <span className="rounded-full bg-[#fdeaea] px-3 py-1 text-[11px] font-bold text-[#d64550]">
+                                            <span className="rounded-full bg-[#fdeaea] px-3 py-1 text-[12px] font-bold text-[#d64550]">
                                                 <FaFlag className="mr-1 inline" />
                                                 Flagged
                                             </span>
                                         ) : (
-                                            <span className="rounded-full bg-[#e1f6ea] px-3 py-1 text-[11px] font-bold text-[#1f9d62]">
+                                            <span className="rounded-full bg-[#e1f6ea] px-3 py-1 text-[12px] font-bold text-[#1f9d62]">
                                                 Clear
                                             </span>
                                         )}
@@ -1411,7 +1392,7 @@ const ReviewsManagement = () => {
                                     {selectedReview.adminReply.message}
                                 </p>
 
-                                <p className="mt-2 text-[11px] text-[#75695f]">
+                                <p className="mt-2 text-[12px] text-[#75695f]">
                                     {dateTime(selectedReview.adminReply.repliedAt)}
                                 </p>
                             </div>
@@ -1488,11 +1469,11 @@ const ReviewsManagement = () => {
                         </div>
 
                         <div>
-                            <label className={labelCls}>
+                            <label htmlFor="reviewsmanagement-public-reply" className={labelCls}>
                                 Public Reply *
                             </label>
 
-                            <textarea
+                            <textarea id="reviewsmanagement-public-reply"
                                 className={inputCls}
                                 rows={5}
                                 placeholder="Write your reply to the customer..."
@@ -1565,11 +1546,11 @@ const ReviewsManagement = () => {
                         </div>
 
                         <div>
-                            <label className={labelCls}>
+                            <label htmlFor="reviewsmanagement-rejection-reason" className={labelCls}>
                                 Rejection Reason *
                             </label>
 
-                            <textarea
+                            <textarea id="reviewsmanagement-rejection-reason"
                                 className={inputCls}
                                 rows={4}
                                 placeholder="Enter the reason for rejecting this review..."

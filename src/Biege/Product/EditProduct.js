@@ -276,7 +276,7 @@ function EditProduct() {
       {/* Header */}
       <div className="d-flex justify-content-between align-items-center mb-4">
         <div>
-          <h4 className="fw-bold mb-1">Edit Product</h4>
+          <h1 className="mb-0">Edit Product</h1>
           <p className="text-muted mb-0">Update your product information</p>
         </div>
 
@@ -297,10 +297,10 @@ function EditProduct() {
             <div className="row g-4">
               {/* Product Name */}
               <div className="col-md-6">
-                <label className="form-label fw-semibold">
+                <label htmlFor="editproduct-product-name" className="form-label fw-semibold">
                   Product Name <span className="text-danger">*</span>
                 </label>
-                <input
+                <input id="editproduct-product-name"
                   type="text"
                   name="name"
                   className={inputClass("name")}
@@ -313,10 +313,10 @@ function EditProduct() {
 
               {/* SKU */}
               <div className="col-md-6">
-                <label className="form-label fw-semibold">
+                <label htmlFor="editproduct-sku" className="form-label fw-semibold">
                   SKU <span className="text-danger">*</span>
                 </label>
-                <input
+                <input id="editproduct-sku"
                   type="text"
                   name="sku"
                   className={inputClass("sku")}
@@ -329,8 +329,8 @@ function EditProduct() {
 
               {/* Product Image */}
               <div className="col-md-12">
-                <label className="form-label fw-semibold">Product Image</label>
-                <input
+                <label htmlFor="editproduct-product-image" className="form-label fw-semibold">Product Image</label>
+                <input id="editproduct-product-image"
                   type="file"
                   name="image"
                   accept="image/png,image/jpeg,image/jpg,image/webp"
@@ -362,10 +362,10 @@ function EditProduct() {
 
               {/* Category */}
               <div className="col-md-6">
-                <label className="form-label fw-semibold">
+                <label htmlFor="editproduct-category" className="form-label fw-semibold">
                   Category <span className="text-danger">*</span>
                 </label>
-                <select
+                <select id="editproduct-category"
                   name="category"
                   className={inputClass("category", "form-select")}
                   value={formData.category}
@@ -390,10 +390,10 @@ function EditProduct() {
 
               {/* Product Type */}
               <div className="col-md-6">
-                <label className="form-label fw-semibold">
+                <label htmlFor="editproduct-product-type" className="form-label fw-semibold">
                   Product Type <span className="text-danger">*</span>
                 </label>
-                <select
+                <select id="editproduct-product-type"
                   name="type"
                   className={inputClass("type", "form-select")}
                   value={formData.type}
@@ -408,10 +408,10 @@ function EditProduct() {
 
               {/* Price */}
               <div className="col-md-6">
-                <label className="form-label fw-semibold">
+                <label htmlFor="editproduct-price" className="form-label fw-semibold">
                   Price (₹) <span className="text-danger">*</span>
                 </label>
-                <input
+                <input id="editproduct-price"
                   type="number"
                   name="price"
                   min="0"
@@ -426,10 +426,10 @@ function EditProduct() {
 
               {/* Stock */}
               <div className="col-md-6">
-                <label className="form-label fw-semibold">
+                <label htmlFor="editproduct-stock" className="form-label fw-semibold">
                   Stock <span className="text-danger">*</span>
                 </label>
-                <input
+                <input id="editproduct-stock"
                   type="number"
                   name="stock"
                   min="0"
@@ -444,10 +444,10 @@ function EditProduct() {
 
               {/* Status */}
               <div className="col-md-6">
-                <label className="form-label fw-semibold">
+                <label htmlFor="editproduct-status" className="form-label fw-semibold">
                   Status <span className="text-danger">*</span>
                 </label>
-                <select
+                <select id="editproduct-status"
                   name="status"
                   className={inputClass("status", "form-select")}
                   value={formData.status}

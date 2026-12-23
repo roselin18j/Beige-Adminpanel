@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 const productTabs = [
@@ -57,6 +57,14 @@ function ProductStepNavigation({ position = "top", activeStep }) {
     ? activeStep
     : detectedIndex;
 
+  // On small screens the step bar scrolls: bring the current step into view.
+  const stepsRef = useRef(null);
+  useEffect(() => {
+    const bar = stepsRef.current;
+    const step = bar?.children[activeIndex];
+    if (step) bar.scrollLeft = step.offsetLeft - (bar.clientWidth - step.offsetWidth) / 2;
+  }, [activeIndex]);
+
   const navigateToStep = (index) => {
     if (index < 0 || index >= productTabs.length) return;
 
@@ -88,7 +96,8 @@ function ProductStepNavigation({ position = "top", activeStep }) {
   if (position === "top") {
     return (
       <div
-        className="d-flex flex-nowrap align-items-center border-bottom"
+        ref={stepsRef}
+        className="d-flex flex-nowrap align-items-center border-bottom position-relative"
         style={{
           padding: "0 12px",
           overflowX: "auto",
@@ -101,6 +110,7 @@ function ProductStepNavigation({ position = "top", activeStep }) {
             key={tab.id}
             type="button"
             disabled={isStepDisabled(index)}
+            aria-current={activeIndex === index ? "step" : undefined}
             onClick={() => navigateToStep(index)}
             style={{
               flex: "1 0 auto",

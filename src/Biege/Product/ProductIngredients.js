@@ -25,10 +25,10 @@ function ProductIngredients() {
     try {
       setLoading(true);
 
-      const productResponse = await makeApiRequest({
-        url: "getproduct",
-        method: "GET",
-      });
+      const [productResponse, ingredientResponse] = await Promise.all([
+        makeApiRequest({ url: "getproduct?limit=10000", method: "GET" }),
+        makeApiRequest({ url: "getproduct-ingredients", method: "GET" }),
+      ]);
 
       if (
         !productResponse?.status ||
@@ -39,50 +39,20 @@ function ProductIngredients() {
         return;
       }
 
-      const products = productResponse.data;
+      const byProduct = new Map((ingredientResponse?.data || []).map((item) => [String(item.productId), item]));
 
-      const ingredientResults = await Promise.all(
-        products.map(async (product) => {
-          try {
-            const response = await makeApiRequest({
-              url: `getproduct-ingredients/${product._id}`,
-              method: "GET",
-            });
-
-            if (!response?.status || !response.data) {
-              return null;
-            }
-
-            const ingredient = Array.isArray(response.data)
-              ? response.data[0]
-              : response.data;
-
-            if (!ingredient) {
-              return null;
-            }
-
-            return {
-              ...ingredient,
-              productId: {
-                _id: product._id,
-                name:
-                  product.name ||
-                  product.productname ||
-                  product.productName ||
-                  "N/A",
-                type:
-                  product.type ||
-                  product.productType ||
-                  "N/A",
-              },
-            };
-          } catch (error) {
-            return null;
-          }
-        })
+      setIngredients(
+        productResponse.data
+          .filter((product) => byProduct.has(String(product._id)))
+          .map((product) => ({
+            ...byProduct.get(String(product._id)),
+            productId: {
+              _id: product._id,
+              name: product.name || product.productname || "N/A",
+              type: product.type || product.productType || "N/A",
+            },
+          }))
       );
-
-      setIngredients(ingredientResults.filter(Boolean));
     } catch (error) {
       console.error("Get ingredients error:", error);
 
@@ -136,7 +106,7 @@ function ProductIngredients() {
   const columns = [
     {
       name: "S.No",
-      width: "80px",
+      width: "60px",
       center: true,
       cell: (row, index) => index + 1,
     },
@@ -195,7 +165,7 @@ function ProductIngredients() {
     },
     {
       name: "Actions",
-      width: "190px",
+      width: "150px",
       center: true,
       cell: (row) => {
         const productId = row.productId?._id;
@@ -213,8 +183,8 @@ function ProductIngredients() {
                 height: "34px",
                 border: "none",
                 borderRadius: "5px",
-                backgroundColor: "#0dcaf0",
-                color: "#fff",
+                backgroundColor: "#f3ebe0",
+                color: "#5a432f",
               }}
             >
               <FontAwesomeIcon icon={faEye} />
@@ -247,8 +217,8 @@ function ProductIngredients() {
                 height: "34px",
                 border: "none",
                 borderRadius: "5px",
-                backgroundColor: "#dc3545",
-                color: "#fff",
+                backgroundColor: "#fdeaea",
+                color: "#b3333f",
               }}
             >
               <FontAwesomeIcon icon={faTrash} />
@@ -265,7 +235,7 @@ function ProductIngredients() {
   return (
     <div className="container-fluid mt-3">
       <div className="d-flex justify-content-between align-items-center mb-3">
-        <h4>Product Ingredients</h4>
+        <h1 className="mb-0">Product Ingredients</h1>
 
         <button
           type="button"

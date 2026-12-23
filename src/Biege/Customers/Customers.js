@@ -538,7 +538,7 @@ const Customers = () => {
     () => [
       {
         name: "CUSTOMER",
-        minWidth: "210px",
+        minWidth: "240px",
         selector: (row) => getCustomerName(row),
         cell: (row) => (
           <div className="flex items-center gap-3 py-2">
@@ -551,25 +551,15 @@ const Customers = () => {
                 {getCustomerName(row)}
               </p>
               <p className="text-xs text-[#75695f]">
-                {row?.customerId || row?._id || "-"}
+                {row?.email || row?.customerId || "-"}
               </p>
             </div>
           </div>
         ),
       },
       {
-        name: "EMAIL",
-        minWidth: "190px",
-        selector: (row) => row?.email || "-",
-        cell: (row) => (
-          <span className="text-sm text-[#2f2822]">
-            {row?.email || "-"}
-          </span>
-        ),
-      },
-      {
         name: "PHONE",
-        minWidth: "130px",
+        minWidth: "120px",
         selector: (row) => row?.mobile || row?.phone || "-",
         cell: (row) => (
           <span className="text-sm text-[#2f2822]">
@@ -579,7 +569,7 @@ const Customers = () => {
       },
       {
         name: "SIGN-UP DATE",
-        minWidth: "125px",
+        minWidth: "115px",
         selector: (row) => row?.createdAt || "",
         cell: (row) => (
           <span className="text-sm text-[#2f2822]">
@@ -589,7 +579,7 @@ const Customers = () => {
       },
       {
         name: "ORDERS",
-        width: "95px",
+        width: "85px",
         selector: (row) =>
           row?.ordersCount ?? row?.totalOrders ?? row?.orderCount ?? 0,
         cell: (row) => (
@@ -600,7 +590,7 @@ const Customers = () => {
       },
       {
         name: "TOTAL SPEND",
-        minWidth: "130px",
+        minWidth: "115px",
         selector: (row) => row?.totalSpend ?? row?.totalAmount ?? 0,
         cell: (row) => (
           <span className="font-semibold text-[#6f533b]">
@@ -610,7 +600,7 @@ const Customers = () => {
       },
       {
         name: "LAST ORDER",
-        minWidth: "120px",
+        minWidth: "115px",
         selector: (row) => row?.lastOrderDate || "",
         cell: (row) => (
           <span className="text-sm text-[#2f2822]">
@@ -620,7 +610,7 @@ const Customers = () => {
       },
       {
         name: "AI SCANS",
-        width: "100px",
+        width: "85px",
         selector: (row) => row?.aiScansCount ?? row?.aiScanCount ?? 0,
         cell: (row) => (
           <span className="rounded-lg bg-[#f0e5d3] px-3 py-1 font-semibold text-[#6f533b]">
@@ -630,7 +620,7 @@ const Customers = () => {
       },
       {
         name: "STATUS",
-        width: "115px",
+        width: "110px",
         cell: (row) => (
           <StatusBadge
             status={
@@ -674,7 +664,7 @@ const Customers = () => {
     headCells: {
       style: {
         color: theme.headText,
-        fontSize: "11px",
+        fontSize: "12px",
         fontWeight: "700",
         letterSpacing: "0.5px",
       },
@@ -709,7 +699,7 @@ const Customers = () => {
 
   const renderOverview = () => (
     <div className="space-y-5">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="stat-grid grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <SummaryCard
           title="Total Orders"
           value={
@@ -1112,9 +1102,9 @@ const Customers = () => {
           onSubmit={handleAddNote}
           className="rounded-xl border border-[#ebe3d9] bg-[#fffdf9] p-4"
         >
-          <label className={labelCls}>Add Support Note</label>
+          <label htmlFor="customers-add-support-note" className={labelCls}>Add Support Note</label>
 
-          <textarea
+          <textarea id="customers-add-support-note"
             rows={3}
             className={inputCls}
             placeholder="Enter internal customer note..."
@@ -1228,7 +1218,7 @@ const Customers = () => {
 
       {/* SUMMARY CARDS */}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="stat-grid grid grid-cols-2 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryCard
           title="Total Customers"
           value={summary?.totalCustomers ?? totalRows}
@@ -1259,9 +1249,9 @@ const Customers = () => {
       <div className="rounded-xl border border-[#ebe3d9] bg-white p-4 shadow-sm">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           <div className="md:col-span-2">
-            <label className={labelCls}>Search Customers</label>
+            <label htmlFor="customers-search-customers" className={labelCls}>Search Customers</label>
 
-            <input
+            <input id="customers-search-customers"
               type="text"
               className={inputCls}
               placeholder="Search name, email, phone..."
@@ -1274,9 +1264,9 @@ const Customers = () => {
           </div>
 
           <div>
-            <label className={labelCls}>Customer Status</label>
+            <label htmlFor="customers-customer-status" className={labelCls}>Customer Status</label>
 
-            <select
+            <select id="customers-customer-status"
               className={inputCls}
               value={status}
               onChange={(e) => {

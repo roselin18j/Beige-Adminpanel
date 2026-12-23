@@ -22,7 +22,7 @@ function ProductPageLayout({ children, activeStep }) {
         />
 
         {/* MIDDLE: Page Content */}
-        <div className="p-3 p-md-4">
+        <div className="product-step p-3 p-md-4">
           {children}
         </div>
 

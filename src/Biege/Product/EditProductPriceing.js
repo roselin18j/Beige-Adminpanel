@@ -26,7 +26,7 @@ function EditProductPriceing() {
   const getAllProducts = async () => {
     try {
       const response = await makeApiRequest({
-        url: "/admin/getproduct",
+        url: "/admin/getproduct?limit=10000",
         method: "GET",
       });
 
@@ -206,7 +206,7 @@ function EditProductPriceing() {
     <div className="container-fluid py-3">
       {/* Header */}
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <h4 className="mb-0">Edit Product Pricing</h4>
+        <h1 className="mb-0">Edit Product Pricing</h1>
 
         <button
           type="button"
@@ -233,11 +233,11 @@ function EditProductPriceing() {
 
                 {/* Product */}
                 <div className="col-md-6 mb-3">
-                  <label className="form-label">
+                  <label htmlFor="editproductpriceing-product" className="form-label">
                     Product
                   </label>
 
-                  <select
+                  <select id="editproductpriceing-product"
                     className="form-select"
                     value={formData.productId}
                     disabled
@@ -269,11 +269,11 @@ function EditProductPriceing() {
 
                 {/* MRP */}
                 <div className="col-md-6 mb-3">
-                  <label className="form-label">
+                  <label htmlFor="editproductpriceing-mrp" className="form-label">
                     MRP (₹) <span className="text-danger">*</span>
                   </label>
 
-                  <input
+                  <input id="editproductpriceing-mrp"
                     type="number"
                     className="form-control"
                     name="mrp"
@@ -288,11 +288,11 @@ function EditProductPriceing() {
 
                 {/* Selling Price */}
                 <div className="col-md-6 mb-3">
-                  <label className="form-label">
+                  <label htmlFor="editproductpriceing-selling-price" className="form-label">
                     Selling Price (₹) <span className="text-danger">*</span>
                   </label>
 
-                  <input
+                  <input id="editproductpriceing-selling-price"
                     type="number"
                     className="form-control"
                     name="sellingPrice"
@@ -307,11 +307,11 @@ function EditProductPriceing() {
 
                 {/* GST */}
                 <div className="col-md-6 mb-3">
-                  <label className="form-label">
+                  <label htmlFor="editproductpriceing-gst-rate" className="form-label">
                     GST Rate (%) <span className="text-danger">*</span>
                   </label>
 
-                  <input
+                  <input id="editproductpriceing-gst-rate"
                     type="number"
                     className="form-control"
                     name="gstRate"
@@ -327,11 +327,11 @@ function EditProductPriceing() {
 
                 {/* HSN Code */}
                 <div className="col-md-6 mb-3">
-                  <label className="form-label">
+                  <label htmlFor="editproductpriceing-hsn-code" className="form-label">
                     HSN Code <span className="text-danger">*</span>
                   </label>
 
-                  <input
+                  <input id="editproductpriceing-hsn-code"
                     type="text"
                     className="form-control"
                     name="hsnCode"
@@ -344,11 +344,11 @@ function EditProductPriceing() {
 
                 {/* Cost Price */}
                 <div className="col-md-6 mb-3">
-                  <label className="form-label">
+                  <label htmlFor="editproductpriceing-cost-price" className="form-label">
                     Cost Price (₹) <span className="text-danger">*</span>
                   </label>
 
-                  <input
+                  <input id="editproductpriceing-cost-price"
                     type="number"
                     className="form-control"
                     name="costPrice"
@@ -367,7 +367,7 @@ function EditProductPriceing() {
               <div className="d-flex gap-2 mt-3">
                 <button
                   type="submit"
-                  className="btn btn-success"
+                  className="btn btn-primary"
                   disabled={submitting || loading}
                 >
                   {submitting ? "Updating..." : "Update Pricing"}

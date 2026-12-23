@@ -921,7 +921,7 @@ const OrdersList = () => {
   if (selectedOrder && selectedOrder._id === orderId) {
     return (
       <div className="min-h-screen bg-[#faf7f3] p-4 text-[#2f2822] md:p-7">
-        <div className="mx-auto max-w-7xl">
+        <div>
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
               <button
@@ -1110,10 +1110,10 @@ const OrdersList = () => {
                         ))}
                     </> : <>
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-gray-700">
+                      <label htmlFor="orderslist-courier-name" className="mb-1 block text-sm font-medium text-gray-700">
                         Courier Name
                       </label>
-                      <input
+                      <input id="orderslist-courier-name"
                         type="text"
                         value={courierName}
                         onChange={(event) =>
@@ -1125,10 +1125,10 @@ const OrdersList = () => {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-gray-700">
+                      <label htmlFor="orderslist-tracking-number-awb" className="mb-1 block text-sm font-medium text-gray-700">
                         Tracking Number / AWB
                       </label>
-                      <input
+                      <input id="orderslist-tracking-number-awb"
                         type="text"
                         value={trackingNumber}
                         onChange={(event) =>
@@ -1140,10 +1140,10 @@ const OrdersList = () => {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-sm font-medium text-gray-700">
+                      <label htmlFor="orderslist-tracking-url" className="mb-1 block text-sm font-medium text-gray-700">
                         Tracking URL
                       </label>
-                      <input
+                      <input id="orderslist-tracking-url"
                         type="url"
                         value={trackingUrl}
                         onChange={(event) =>
@@ -1522,11 +1522,11 @@ const OrdersList = () => {
               <div className="mt-5">
                 <SectionCard title="Internal Notes">
                   <form onSubmit={handleAddNote} className="mb-5">
-                    <label className="mb-2 block text-sm font-medium text-gray-700">
+                    <label htmlFor="orderslist-add-note" className="mb-2 block text-sm font-medium text-gray-700">
                       Add Note
                     </label>
 
-                    <textarea
+                    <textarea id="orderslist-add-note"
                       rows={3}
                       value={note}
                       onChange={(event) => setNote(event.target.value)}
@@ -1585,13 +1585,11 @@ const OrdersList = () => {
 
   return (
     <div className="min-h-screen bg-[#faf7f3] p-4 text-[#2f2822] md:p-7">
-      <div className="mx-auto max-w-7xl">
+      <div>
         {/* PAGE HEADER */}
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-xl font-bold text-[#6f533b] sm:text-2xl">
-              Orders Management
-            </h2>
+            <h1 className="mb-1">Orders Management</h1>
             <p className="mt-1 text-sm text-gray-500">
               Manage and track customer orders
             </p>
@@ -1620,7 +1618,7 @@ const OrdersList = () => {
         </div>
 
         {/* SUMMARY */}
-        <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mb-5 stat-grid grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {summaryCards.map((card) => (
             <div
               key={card.title}
@@ -1656,7 +1654,7 @@ const OrdersList = () => {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="relative">
               <FaSearch className="absolute left-3 top-3.5 text-gray-400" />
-              <input
+              <input aria-label="Search order, customer"
                 type="text"
                 value={search}
                 onChange={(event) => {
@@ -1668,7 +1666,7 @@ const OrdersList = () => {
               />
             </div>
 
-            <select
+            <select aria-label="All Order Status"
               value={status}
               onChange={(event) => {
                 setStatus(event.target.value);
@@ -1688,7 +1686,7 @@ const OrdersList = () => {
               <option value="RTO">Returned to origin (RTO)</option>
             </select>
 
-            <select
+            <select aria-label="All Payment Status"
               value={paymentStatus}
               onChange={(event) => {
                 setPaymentStatus(event.target.value);
@@ -1717,7 +1715,7 @@ const OrdersList = () => {
               {Object.entries(purchaseSources).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
             </select>
 
-            <select
+            <select aria-label="All Payment Methods"
               value={paymentMethod}
               onChange={(event) => {
                 setPaymentMethod(event.target.value);
@@ -1735,10 +1733,10 @@ const OrdersList = () => {
             </select>
 
             <div>
-              <label className="mb-1 block text-xs text-gray-500">
+              <label htmlFor="orderslist-start-date" className="mb-1 block text-xs text-gray-500">
                 Start Date
               </label>
-              <input
+              <input id="orderslist-start-date"
                 type="date"
                 value={startDate}
                 onChange={(event) => {
@@ -1750,10 +1748,10 @@ const OrdersList = () => {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs text-gray-500">
+              <label htmlFor="orderslist-end-date" className="mb-1 block text-xs text-gray-500">
                 End Date
               </label>
-              <input
+              <input id="orderslist-end-date"
                 type="date"
                 value={endDate}
                 min={startDate || undefined}

@@ -1,3 +1,4 @@
+import { readableLabel } from "./Biege/labels";
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { makeApiRequest } from "./AxiosServices/apiCall";
@@ -217,7 +218,7 @@ export default function Dashboard() {
           )}
           <div className="mb-5 grid gap-4 lg:grid-cols-2">
             <Trend title="Paid revenue by day" rows={charts.revenue} format={rupees} dates />
-            <Trend title="Orders by status" rows={charts.orders} />
+            <Trend title="Orders by status" rows={charts.orders.map((row) => ({ ...row, label: readableLabel(row.label) }))} />
             <Trend title="Top products by units sold" rows={charts.products} />
             <Trend title="AI scans by day" rows={charts.scans} dates />
           </div>

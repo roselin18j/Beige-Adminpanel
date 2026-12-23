@@ -375,7 +375,7 @@ function SideBar() {
           <Route
             path="/product-basics"
             element={
-              <ProductPageLayout activeStep={0}>
+              <ProductPageLayout activeStep={1}>
                 <ProductBasics />
               </ProductPageLayout>
             }

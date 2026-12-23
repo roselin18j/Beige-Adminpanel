@@ -3,6 +3,12 @@ import { Navigate, useSearchParams } from "react-router-dom";
 // One sidebar page holding several submodules, switched by tabs.
 // The active tab lives in ?tab= so it survives reloads and can be linked to.
 // Tabs the admin cannot open are passed as hidden and never rendered.
+// On small screens the tab bar scrolls: bring the open tab into view.
+const showTab = (tab) => {
+  const bar = tab?.parentElement;
+  if (bar) bar.scrollLeft = tab.offsetLeft - bar.offsetLeft - (bar.clientWidth - tab.offsetWidth) / 2;
+};
+
 export default function ModuleTabsPage({ title, description, tabs, loading }) {
   const [params, setParams] = useSearchParams();
   const visible = tabs.filter((tab) => !tab.hidden);
@@ -31,7 +37,7 @@ export default function ModuleTabsPage({ title, description, tabs, loading }) {
         {visible.map(({ key, label }) => {
           const selected = key === active.key;
           return (
-            <button key={key} type="button" role="tab" aria-selected={selected} onClick={() => select(key)}
+            <button key={key} type="button" role="tab" ref={selected ? showTab : undefined} aria-selected={selected} onClick={() => select(key)}
               className={`inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-[10px] border-0 px-[18px] py-[9px] text-[13px] font-semibold transition ${selected
                 ? "bg-[#6f533b] text-white shadow-[0_6px_14px_rgba(111,83,59,0.2)]"
                 : "bg-transparent text-[#5a432f] hover:bg-[#fff9ef]"}`}>

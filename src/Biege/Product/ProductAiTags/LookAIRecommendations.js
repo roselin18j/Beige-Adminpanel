@@ -178,11 +178,11 @@ const LookAIRecommendations = ({ productId }) => {
             {/* PRODUCT ROLE */}
             <div className="row">
               <div className="col-md-4 mb-3">
-                <label className="form-label fw-semibold">
+                <label htmlFor="lookairecommendations-product-role" className="form-label fw-semibold">
                   Product Role
                 </label>
 
-                <input
+                <input id="lookairecommendations-product-role"
                   type="text"
                   className="form-control"
                   placeholder="Example: LIPSTICK"
@@ -195,11 +195,11 @@ const LookAIRecommendations = ({ productId }) => {
 
               {/* FINISH */}
               <div className="col-md-4 mb-3">
-                <label className="form-label fw-semibold">
+                <label htmlFor="lookairecommendations-finish" className="form-label fw-semibold">
                   Finish
                 </label>
 
-                <select
+                <select id="lookairecommendations-finish"
                   className="form-select"
                   value={finish}
                   onChange={(event) =>
@@ -218,11 +218,11 @@ const LookAIRecommendations = ({ productId }) => {
 
               {/* COVERAGE */}
               <div className="col-md-4 mb-3">
-                <label className="form-label fw-semibold">
+                <label htmlFor="lookairecommendations-coverage" className="form-label fw-semibold">
                   Coverage
                 </label>
 
-                <select
+                <select id="lookairecommendations-coverage"
                   className="form-select"
                   value={coverage}
                   onChange={(event) =>

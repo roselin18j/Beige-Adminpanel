@@ -257,7 +257,7 @@ function ViewWarehouse() {
   const columns = [
     {
       name: "S.No",
-      width: "70px",
+      width: "60px",
       cell: (row, index) => (
         <span className="font-semibold text-[#75695f]">
           {(page - 1) * limit + index + 1}
@@ -280,24 +280,25 @@ function ViewWarehouse() {
     },
     {
       name: "Code",
+      minWidth: "125px",
       selector: (row) => row.code,
       sortable: true,
       cell: (row) => (
-        <span className="rounded-md bg-[#faf6f0] px-2.5 py-1 font-mono text-xs text-[#6f533b]">
+        <span className="whitespace-nowrap rounded-md bg-[#faf6f0] px-2.5 py-1 font-mono text-xs text-[#6f533b]">
           {row.code}
         </span>
       ),
     },
     {
       name: "Contact Person",
-      minWidth: "150px",
+      minWidth: "130px",
       selector: (row) => row.contactPerson || "-",
       sortable: true,
     },
     {
       name: "Phone",
       selector: (row) => row.phone || "-",
-      minWidth: "140px",
+      minWidth: "115px",
     },
     {
       name: "Status",
@@ -305,7 +306,7 @@ function ViewWarehouse() {
       width: "130px",
       cell: (row) => (
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold tracking-wide ${
+          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-bold tracking-wide ${
             row.status === "ACTIVE"
               ? "bg-[#e1f6ea] text-[#1f9d62]"
               : "bg-[#fdeaea] text-[#d64550]"
@@ -332,7 +333,7 @@ function ViewWarehouse() {
     },
     {
       name: "Actions",
-      width: "240px",
+      width: "205px",
       center: true,
       cell: (row) => (
         <div className="flex gap-2 py-1">
@@ -444,8 +445,8 @@ function ViewWarehouse() {
           <form onSubmit={handleSubmit} className="px-7 pb-8 pt-6">
             <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
               <div className="md:col-span-6">
-                <label className={labelCls}>Warehouse Name *</label>
-                <input
+                <label htmlFor="viewwarehouse-warehouse-name" className={labelCls}>Warehouse Name *</label>
+                <input id="viewwarehouse-warehouse-name"
                   type="text"
                   className={inputCls}
                   name="name"
@@ -457,8 +458,8 @@ function ViewWarehouse() {
               </div>
 
               <div className="md:col-span-6">
-                <label className={labelCls}>Warehouse Code *</label>
-                <input
+                <label htmlFor="viewwarehouse-warehouse-code" className={labelCls}>Warehouse Code *</label>
+                <input id="viewwarehouse-warehouse-code"
                   type="text"
                   className={inputCls}
                   name="code"
@@ -470,8 +471,8 @@ function ViewWarehouse() {
               </div>
 
               <div className="md:col-span-6">
-                <label className={labelCls}>Address</label>
-                <textarea
+                <label htmlFor="viewwarehouse-address" className={labelCls}>Address</label>
+                <textarea id="viewwarehouse-address"
                   className={inputCls}
                   name="address"
                   placeholder="Enter warehouse address"
@@ -482,8 +483,8 @@ function ViewWarehouse() {
               </div>
 
               <div className="md:col-span-3">
-                <label className={labelCls}>Contact Person</label>
-                <input
+                <label htmlFor="viewwarehouse-contact-person" className={labelCls}>Contact Person</label>
+                <input id="viewwarehouse-contact-person"
                   type="text"
                   className={inputCls}
                   name="contactPerson"
@@ -494,8 +495,8 @@ function ViewWarehouse() {
               </div>
 
               <div className="md:col-span-3">
-                <label className={labelCls}>Phone</label>
-                <input
+                <label htmlFor="viewwarehouse-phone" className={labelCls}>Phone</label>
+                <input id="viewwarehouse-phone"
                   type="text"
                   className={inputCls}
                   name="phone"
@@ -506,8 +507,8 @@ function ViewWarehouse() {
               </div>
 
               <div className="md:col-span-6">
-                <label className={labelCls}>Status</label>
-                <select
+                <label htmlFor="viewwarehouse-status" className={labelCls}>Status</label>
+                <select id="viewwarehouse-status"
                   className={inputCls}
                   name="status"
                   value={formData.status}

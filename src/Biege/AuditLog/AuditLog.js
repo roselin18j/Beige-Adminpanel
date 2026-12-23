@@ -207,9 +207,16 @@ const AuditLog = () => {
   const [showDetails, setShowDetails] = useState(false);
 
 
+  const [todayCount, setTodayCount] = useState(0);
+
   const fetchAuditLogs = useCallback(async () => {
     try {
       setLoading(true);
+
+      const today = new Date().toISOString().slice(0, 10);
+      makeApiRequest({ url: `audit-logs?page=1&limit=1&fromDate=${today}&toDate=${today}`, method: "GET" })
+        .then((response) => setTodayCount(unwrapResponse(response).totalRows || 0))
+        .catch(() => setTodayCount(0));
 
       const query = new URLSearchParams({
         page: String(currentPage),
@@ -379,7 +386,7 @@ const AuditLog = () => {
     () => [
       {
         name: "S.No",
-        width: "75px",
+        width: "60px",
         cell: (row, index) => (
           <span className="font-semibold text-[#6f533b]">
             {(currentPage - 1) * perPage + index + 1}
@@ -389,7 +396,7 @@ const AuditLog = () => {
 
       {
         name: "DATE & TIME",
-        minWidth: "175px",
+        minWidth: "135px",
         selector: (row) => row.createdAt,
         sortable: true,
         cell: (row) => (
@@ -403,7 +410,7 @@ const AuditLog = () => {
 
       {
         name: "USER",
-        minWidth: "180px",
+        minWidth: "230px",
         cell: (row) => (
           <div className="flex items-center gap-2">
             <div className="w-9 h-9 rounded-full bg-[#f0e5d3] flex items-center justify-center text-[#6f533b]">
@@ -431,7 +438,7 @@ const AuditLog = () => {
 
       {
         name: "MODULE",
-        minWidth: "130px",
+        minWidth: "115px",
         selector: (row) => row.module,
         sortable: true,
         cell: (row) => (
@@ -459,7 +466,7 @@ const AuditLog = () => {
 
       {
         name: "DESCRIPTION",
-        minWidth: "220px",
+        minWidth: "190px",
         selector: (row) => row.description,
         cell: (row) => (
           <span
@@ -473,7 +480,7 @@ const AuditLog = () => {
 
       {
         name: "IP ADDRESS",
-        minWidth: "140px",
+        minWidth: "100px",
         selector: (row) => row.ipAddress,
         cell: (row) => (
           <span className="text-[#75695f] text-xs">
@@ -483,7 +490,7 @@ const AuditLog = () => {
       },
 
       {
-        name: "ACTION",
+        name: "DETAILS",
         width: "100px",
         center: true,
         cell: (row) => (
@@ -503,14 +510,6 @@ const AuditLog = () => {
 
   // ================= STATISTICS =================
 
-  const todayCount = logs.filter((item) => {
-    if (!item.createdAt) return false;
-
-    return (
-      new Date(item.createdAt).toDateString() ===
-      new Date().toDateString()
-    );
-  }).length;
 
   // ================= UI =================
 
@@ -528,9 +527,7 @@ const AuditLog = () => {
             </div>
 
             <div>
-              <h2 className="text-xl md:text-2xl font-bold text-[#5a432f]">
-                Audit Log
-              </h2>
+              <h1 className="mb-1">Audit Log</h1>
 
               <p className="text-sm text-[#75695f]">
                 Monitor and track all admin activities
@@ -559,7 +556,7 @@ const AuditLog = () => {
 
       {/* ================= STAT CARDS ================= */}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+      <div className="stat-grid grid grid-cols-2 gap-3 mb-5">
 
         <div className="bg-white rounded-xl border border-[#ebe3d9] p-5 shadow-sm">
           <div className="flex items-center justify-between">
@@ -611,19 +608,19 @@ const AuditLog = () => {
           </h3>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
 
           {/* Search */}
 
-          <div className="xl:col-span-2">
-            <label className="block text-sm font-semibold text-[#5a432f] mb-2">
+          <div>
+            <label htmlFor="auditlog-search" className="block text-sm font-semibold text-[#5a432f] mb-2">
               Search
             </label>
 
             <div className="relative">
               <FaSearch className="absolute left-3 top-3.5 text-[#75695f]" />
 
-              <input
+              <input id="auditlog-search"
                 type="text"
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
@@ -639,11 +636,11 @@ const AuditLog = () => {
           {/* User */}
 
           <div>
-            <label className="block text-sm font-semibold text-[#5a432f] mb-2">
+            <label htmlFor="auditlog-user" className="block text-sm font-semibold text-[#5a432f] mb-2">
               User
             </label>
 
-            <input
+            <input id="auditlog-user"
               type="text"
               name="user"
               value={filters.user}
@@ -656,11 +653,11 @@ const AuditLog = () => {
           {/* Module */}
 
           <div>
-            <label className="block text-sm font-semibold text-[#5a432f] mb-2">
+            <label htmlFor="auditlog-module" className="block text-sm font-semibold text-[#5a432f] mb-2">
               Module
             </label>
 
-            <select
+            <select id="auditlog-module"
               name="module"
               value={filters.module}
               onChange={handleFilterChange}
@@ -679,11 +676,11 @@ const AuditLog = () => {
           {/* Action */}
 
           <div>
-            <label className="block text-sm font-semibold text-[#5a432f] mb-2">
+            <label htmlFor="auditlog-action" className="block text-sm font-semibold text-[#5a432f] mb-2">
               Action
             </label>
 
-            <select
+            <select id="auditlog-action"
               name="action"
               value={filters.action}
               onChange={handleFilterChange}
@@ -702,11 +699,11 @@ const AuditLog = () => {
           {/* From Date */}
 
           <div>
-            <label className="block text-sm font-semibold text-[#5a432f] mb-2">
+            <label htmlFor="auditlog-from-date" className="block text-sm font-semibold text-[#5a432f] mb-2">
               From Date
             </label>
 
-            <input
+            <input id="auditlog-from-date"
               type="date"
               name="fromDate"
               value={filters.fromDate}
@@ -718,11 +715,11 @@ const AuditLog = () => {
           {/* To Date */}
 
           <div>
-            <label className="block text-sm font-semibold text-[#5a432f] mb-2">
+            <label htmlFor="auditlog-to-date" className="block text-sm font-semibold text-[#5a432f] mb-2">
               To Date
             </label>
 
-            <input
+            <input id="auditlog-to-date"
               type="date"
               name="toDate"
               value={filters.toDate}

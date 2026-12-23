@@ -47,7 +47,7 @@ function CreateProductIngredients() {
   const getProducts = async () => {
     try {
       const response = await makeApiRequest({
-        url: "getproduct",
+        url: "getproduct?limit=10000",
         method: "GET",
       });
 
@@ -370,11 +370,11 @@ function CreateProductIngredients() {
   return (
     <div className="container-fluid mt-3">
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <h4>
+        <h1 className="mb-0">
           {isEditWizard
             ? "Update Product Ingredients"
             : "Create Product Ingredients"}
-        </h4>
+        </h1>
 
         <button
           type="button"
@@ -402,12 +402,12 @@ function CreateProductIngredients() {
               </div>
 
               <div className="card-body">
-                <label className="form-label fw-bold">
+                <label htmlFor="createproductingredients-select-product" className="form-label fw-bold">
                   Select Product{" "}
                   <span className="text-danger">*</span>
                 </label>
 
-                <select
+                <select id="createproductingredients-select-product"
                   name="productId"
                   className="form-select"
                   value={formData.productId}
@@ -444,13 +444,13 @@ function CreateProductIngredients() {
 
             <div className="card-body">
               {formData.ingredientList.map((ingredient, index) => (
-                <div className="row align-items-center mb-3" key={index}>
+                <div className="row align-items-end mb-3" key={index}>
                   <div className="col-md-10">
                     <label className="form-label">
                       Ingredient {index + 1}
                     </label>
 
-                    <input
+                    <input aria-label="Enter ingredient name"
                       type="text"
                       className="form-control"
                       placeholder="Enter ingredient name"
@@ -461,10 +461,10 @@ function CreateProductIngredients() {
                     />
                   </div>
 
-                  <div className="col-md-2 mt-4">
+                  <div className="col-md-2 d-flex align-items-end">
                     <button
                       type="button"
-                      className="btn btn-danger"
+                      className="btn btn-outline-danger" title="Remove" aria-label="Remove"
                       disabled={formData.ingredientList.length === 1}
                       onClick={() => removeIngredient(index)}
                     >
@@ -493,13 +493,13 @@ function CreateProductIngredients() {
 
             <div className="card-body">
               {formData.keyActives.map((active, index) => (
-                <div className="row align-items-center mb-3" key={index}>
+                <div className="row align-items-end mb-3" key={index}>
                   <div className="col-md-6">
                     <label className="form-label">
                       Active Ingredient {index + 1}
                     </label>
 
-                    <input
+                    <input aria-label="Enter active ingredient"
                       type="text"
                       className="form-control"
                       placeholder="Enter active ingredient"
@@ -513,7 +513,7 @@ function CreateProductIngredients() {
                   <div className="col-md-4">
                     <label className="form-label">Percentage (%)</label>
 
-                    <input
+                    <input aria-label="Percentage (%)"
                       type="number"
                       className="form-control"
                       placeholder="0 - 100"
@@ -531,10 +531,10 @@ function CreateProductIngredients() {
                     />
                   </div>
 
-                  <div className="col-md-2 mt-4">
+                  <div className="col-md-2 d-flex align-items-end">
                     <button
                       type="button"
-                      className="btn btn-danger"
+                      className="btn btn-outline-danger" title="Remove" aria-label="Remove"
                       disabled={formData.keyActives.length === 1}
                       onClick={() => removeActive(index)}
                     >

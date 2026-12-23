@@ -356,7 +356,7 @@ export default function ScanLogs({ canEdit, canManage, canExport, recordAccess =
             <td><button className="btn btn-link p-0" onClick={() => selectScan(scan._id)} aria-label={"View scan " + scan._id}>
               {scan._id.slice(-8)}</button></td>
             <td>{scan.mode === "skin" ? "SkinAI" : "LookAI"}</td>
-            <td>{date.format(new Date(scan.createdAt))}</td>
+            <td className="text-nowrap">{date.format(new Date(scan.createdAt))}</td>
             <td>{scan.userId || "Anonymous"}</td>
             <td>{scan.mode === "skin" ? (scan.summary?.topConcerns || []).map((key) => key.replaceAll("_", " ")).join(", ") || "—" : scan.recipeSlug || "—"}</td>
             <td>{scan.captureQuality == null ? "—" : scan.captureQuality.toFixed(2)}</td>

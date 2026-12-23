@@ -22,10 +22,10 @@ function ProductMedia() {
     try {
       setLoading(true);
 
-      const productResult = await makeApiRequest({
-        url: "getproduct",
-        method: "GET",
-      });
+      const [productResult, mediaResult] = await Promise.all([
+        makeApiRequest({ url: "getproduct?limit=10000", method: "GET" }),
+        makeApiRequest({ url: "getproduct-media-list", method: "GET" }),
+      ]);
 
       if (!productResult?.status || !Array.isArray(productResult.data)) {
         setMediaList([]);
@@ -33,42 +33,18 @@ function ProductMedia() {
         return;
       }
 
-      const products = productResult.data;
+      const mediaByProduct = new Map((mediaResult?.data || []).map((media) => [String(media.productId), media]));
 
-      const mediaResults = await Promise.all(
-        products.map(async (product) => {
-          try {
-            const result = await makeApiRequest({
-              url: `getproduct-media/${product._id}`,
-              method: "GET",
-            });
-
-            if (!result?.status || !result.data) {
-              return null;
-            }
-
-            const media = result.data;
-
-            return {
-              ...media,
-              productId: product._id,
-              productDetails: {
-                _id: product._id,
-                name:
-                  product.name ||
-                  product.productname ||
-                  product.productName ||
-                  "-",
-              },
-            };
-          } catch (error) {
-            // A product without media is excluded from the list.
-            return null;
-          }
-        })
+      // A product without media is left out of the list.
+      setMediaList(
+        productResult.data
+          .filter((product) => mediaByProduct.has(String(product._id)))
+          .map((product) => ({
+            ...mediaByProduct.get(String(product._id)),
+            productId: product._id,
+            productDetails: { _id: product._id, name: product.name || product.productname || "-" },
+          }))
       );
-
-      setMediaList(mediaResults.filter(Boolean));
     } catch (error) {
       console.log("Get product media error:", error);
 
@@ -214,8 +190,8 @@ function ProductMedia() {
                 height: "34px",
                 border: "none",
                 borderRadius: "4px",
-                backgroundColor: "#0dcaf0",
-                color: "#ffffff",
+                backgroundColor: "#f3ebe0",
+                color: "#5a432f",
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -235,8 +211,8 @@ function ProductMedia() {
                 height: "34px",
                 border: "none",
                 borderRadius: "4px",
-                backgroundColor: "#dc3545",
-                color: "#ffffff",
+                backgroundColor: "#fdeaea",
+                color: "#b3333f",
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -258,7 +234,7 @@ function ProductMedia() {
   return (
     <div className="container-fluid py-3">
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <h4 className="mb-0">Product Media</h4>
+        <h1 className="mb-0">Product Media</h1>
 
         <button
           type="button"

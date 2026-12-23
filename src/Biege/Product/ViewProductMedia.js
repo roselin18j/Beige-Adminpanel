@@ -94,7 +94,7 @@ function ViewProductMedia() {
     <div className="container-fluid py-3">
       {/* HEADER */}
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <h4 className="mb-0">View Product Media</h4>
+        <h1 className="mb-0">View Product Media</h1>
 
         <div className="d-flex gap-2">
           <button

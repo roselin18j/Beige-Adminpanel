@@ -17,14 +17,14 @@ export default function NotificationTemplates({
         <h2 className="text-[13px] font-semibold text-[#5a432f]">
           Notification Templates
         </h2>
-        <span className="text-[10px] text-[#75695f]">
+        <span className="text-[12px] text-[#75695f]">
           {totalCount} templates
         </span>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[950px] text-left">
           <thead className="bg-[#faf8f5]">
-            <tr className="text-[10px] uppercase tracking-wide text-[#6f533b]">
+            <tr className="text-[12px] uppercase tracking-wide text-[#6f533b]">
               <th className="px-4 py-3">Template</th>
               <th className="px-4 py-3">Event</th>
               <th className="px-4 py-3">Channel</th>
@@ -42,17 +42,14 @@ export default function NotificationTemplates({
                     <div className="text-[12px] font-medium text-[#2f2822]">
                       {item.name}
                     </div>
-                    <div className="mt-1 text-[10px] text-[#75695f]">
-                      ID: {item.id}
-                    </div>
                   </td>
                   <td className="px-4 py-3">
-                    <span className="rounded-md bg-[#f0e5d3] px-2 py-1 text-[10px] font-medium text-[#6f533b]">
+                    <span className="rounded-md bg-[#f0e5d3] px-2 py-1 text-[12px] font-medium text-[#6f533b]">
                       {eventLabels[item.event]}
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    <div className="flex items-center gap-2 text-[11px]">
+                    <div className="flex items-center gap-2 text-[12px]">
                       {ChannelIcon && (
                         <ChannelIcon size={15} className="text-[#6f533b]" />
                       )}
@@ -60,7 +57,7 @@ export default function NotificationTemplates({
                     </div>
                   </td>
                   <td className="max-w-[200px] px-4 py-3">
-                    <p className="truncate text-[11px] text-[#75695f]">
+                    <p className="truncate text-[12px] text-[#75695f]">
                       {item.subject || item.providerTemplateName || "—"}
                     </p>
                   </td>
@@ -69,7 +66,7 @@ export default function NotificationTemplates({
                       type="button"
                       disabled={disabled}
                       onClick={() => onToggle(item.id)}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-medium ${item.active ? "border-green-200 bg-green-50 text-green-700" : "border-gray-200 bg-gray-50 text-gray-500"}`}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] font-medium ${item.active ? "border-green-200 bg-green-50 text-green-700" : "border-gray-200 bg-gray-50 text-gray-500"}`}
                     >
                       <Power size={11} />
                       {item.active ? "Active" : "Inactive"}

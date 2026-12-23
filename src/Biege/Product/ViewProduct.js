@@ -590,14 +590,14 @@ function ViewProduct() {
     () => [
       {
         name: "S.NO",
-        width: "75px",
+        width: "60px",
         cell: (row, index) => (
           <span className="font-semibold text-[#2f2822]">{index + 1}</span>
         ),
       },
       {
         name: "IMAGE",
-        width: "100px",
+        width: "80px",
         cell: (row) => (
           <div className="py-2">
             {row.image ? (
@@ -621,18 +621,18 @@ function ViewProduct() {
       },
       {
         name: "PRODUCT NAME",
+        minWidth: "150px",
         selector: (row) => row.name,
         sortable: true,
-        minWidth: "180px",
         cell: (row) => (
           <span className="font-semibold text-[#2f2822]">{row.name}</span>
         ),
       },
       {
         name: "SKU",
+        minWidth: "118px",
         selector: (row) => row.sku,
         sortable: true,
-        minWidth: "120px",
         cell: (row) => (
           <span className="rounded border border-[#e0d3c5] bg-[#f9f6f1] px-2 py-0.5 font-mono text-xs text-[#000]">
             {row.sku}
@@ -641,18 +641,19 @@ function ViewProduct() {
       },
       {
         name: "CATEGORY",
+        minWidth: "100px",
         selector: (row) => getCategoryName(row.category),
         sortable: true,
-        minWidth: "150px",
         cell: (row) => <span>{getCategoryLabel(row.category)}</span>,
       },
       {
         name: "TYPE",
+        minWidth: "100px",
         selector: (row) => row.type,
         sortable: true,
         cell: (row) => (
           <span
-            className={`rounded-full px-3 py-1.5 text-[11px] font-bold ${
+            className={`rounded-full px-3 py-1.5 text-[12px] font-bold ${
               typeBadge[row.type] || "bg-[#f3ebe0] text-[#75695f]"
             }`}
           >
@@ -662,6 +663,7 @@ function ViewProduct() {
       },
       {
         name: "PRICE",
+        minWidth: "85px",
         selector: (row) => row.price,
         sortable: true,
         cell: (row) => (
@@ -672,6 +674,7 @@ function ViewProduct() {
       },
       {
         name: "STOCK",
+        width: "75px",
         selector: (row) => row.stock,
         sortable: true,
         cell: (row) => (
@@ -686,11 +689,12 @@ function ViewProduct() {
       },
       {
         name: "STATUS",
+        minWidth: "110px",
         selector: (row) => row.status,
         sortable: true,
         cell: (row) => (
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold tracking-wide ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-bold tracking-wide ${
               statusBadge[row.status] || "bg-[#f3ebe0] text-[#2f2822]"
             }`}
           >
@@ -742,7 +746,7 @@ function ViewProduct() {
     },
     headCells: {
       style: {
-        fontSize: "11px",
+        fontSize: "12px",
         fontWeight: "700",
         letterSpacing: "0.08em",
         color: "#000",
@@ -858,7 +862,7 @@ function ViewProduct() {
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <input
+            <input aria-label="Search name / SKU"
               type="text"
               className={`${fieldClass} w-full sm:w-[230px]`}
               placeholder="Search name / SKU..."
@@ -866,7 +870,7 @@ function ViewProduct() {
               onChange={(e) => setSearch(e.target.value)}
             />
 
-            <select
+            <select aria-label="All Status"
               className={`${fieldClass} w-[145px]`}
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
@@ -877,7 +881,7 @@ function ViewProduct() {
               <option value="ARCHIVED">Archived</option>
             </select>
 
-            <select
+            <select aria-label="All Types"
               className={`${fieldClass} w-[145px]`}
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
@@ -887,7 +891,7 @@ function ViewProduct() {
               <option value="BEAUTY">Beauty</option>
             </select>
 
-            <select
+            <select aria-label="All Categories"
               className={`${fieldClass} w-[180px]`}
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
@@ -928,7 +932,7 @@ function ViewProduct() {
             Archive
           </button>
 
-          <select
+          <select aria-label="Select Category"
             className={`${fieldClass} w-[200px] !py-[7px] text-xs`}
             value={bulkCategoryId}
             onChange={(e) => setBulkCategoryId(e.target.value)}
@@ -1141,7 +1145,7 @@ function ViewProduct() {
                           ].map((heading) => (
                             <th
                               key={heading}
-                              className="px-3 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-[#000]"
+                              className="px-3 py-2.5 text-left text-[12px] font-bold uppercase tracking-wider text-[#000]"
                             >
                               {heading}
                             </th>

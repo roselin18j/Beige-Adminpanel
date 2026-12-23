@@ -66,7 +66,7 @@ const renderStatus = (value) => {
   const key = String(value || "").toUpperCase();
   return (
     <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold tracking-wide ${
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[12px] font-bold tracking-wide ${
         statusColors[key] || "bg-[#ebe3d9] text-[#75695f]"
       }`}
     >
@@ -307,8 +307,9 @@ const FilterCard = ({ config, values, onChange, onClear }) => {
     <div className="mb-4 rounded-2xl border border-[#ebe3d9] bg-white p-6 shadow-[0_4px_18px_rgba(60,45,32,0.04)]">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div className="w-full max-w-[400px]">
-          <label className={labelCls}>{config.searchLabel}</label>
+          <label htmlFor="payment-search" className={labelCls}>{config.searchLabel}</label>
           <input
+            id="payment-search"
             type="text"
             className={inputCls}
             placeholder={config.searchPlaceholder}
@@ -331,8 +332,9 @@ const FilterCard = ({ config, values, onChange, onClear }) => {
       <div className={`grid grid-cols-1 gap-4 ${GRID_COLS[fieldCount]}`}>
         {config.statusOptions && (
           <div>
-            <label className={labelCls}>{config.statusLabel}</label>
+            <label htmlFor="payment-status" className={labelCls}>{config.statusLabel}</label>
             <select
+              id="payment-status"
               className={inputCls}
               value={values.status}
               onChange={(event) => onChange("status", event.target.value)}
@@ -349,8 +351,8 @@ const FilterCard = ({ config, values, onChange, onClear }) => {
 
         {config.methodOptions && (
           <div>
-            <label className={labelCls}>Payment Method</label>
-            <select
+            <label htmlFor="paymentmanagement-payment-method" className={labelCls}>Payment Method</label>
+            <select id="paymentmanagement-payment-method"
               className={inputCls}
               value={values.method}
               onChange={(event) => onChange("method", event.target.value)}
@@ -366,8 +368,8 @@ const FilterCard = ({ config, values, onChange, onClear }) => {
         )}
 
         <div>
-          <label className={labelCls}>From Date</label>
-          <input
+          <label htmlFor="paymentmanagement-from-date" className={labelCls}>From Date</label>
+          <input id="paymentmanagement-from-date"
             type="date"
             className={inputCls}
             value={values.startDate}
@@ -377,8 +379,8 @@ const FilterCard = ({ config, values, onChange, onClear }) => {
         </div>
 
         <div>
-          <label className={labelCls}>To Date</label>
-          <input
+          <label htmlFor="paymentmanagement-to-date" className={labelCls}>To Date</label>
+          <input id="paymentmanagement-to-date"
             type="date"
             className={inputCls}
             value={values.endDate}
@@ -494,11 +496,14 @@ const PaymentManagement = () => {
 
   useEffect(() => { fetchTab("transactions", queries.transactions); }, [fetchTab, queries.transactions]);
   useEffect(() => { fetchTab("refunds", queries.refunds); }, [fetchTab, queries.refunds]);
-  useEffect(() => { fetchTab("settlements", queries.settlements); }, [fetchTab, queries.settlements]);
+  // Settlements come from Razorpay: ask only when that tab is open.
+  useEffect(() => { if (activeTab === "settlements") fetchTab("settlements", queries.settlements); }, [activeTab, fetchTab, queries.settlements]);
   useEffect(() => { fetchTab("failed", queries.failed); }, [fetchTab, queries.failed]);
 
   const refreshAll = () => {
-    Object.keys(FILTER_CONFIG).forEach((tab) => fetchTab(tab, queries[tab]));
+    Object.keys(FILTER_CONFIG)
+      .filter((tab) => tab !== "settlements" || activeTab === "settlements")
+      .forEach((tab) => fetchTab(tab, queries[tab]));
   };
 
   const anyLoading = Object.values(loadingTabs).some(Boolean);
@@ -960,7 +965,7 @@ const PaymentManagement = () => {
       </div>
 
 
-      <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-5 stat-grid grid grid-cols-2 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {summaryCards.map((card) => {
           const Icon = card.icon;
           return (
@@ -974,7 +979,7 @@ const PaymentManagement = () => {
                   <p className="text-xs font-semibold text-[#75695f]">{card.title}</p>
                   <h3 className="mt-2 text-2xl font-bold text-[#2f2822]">{card.value}</h3>
                   {card.hint && (
-                    <p className="mt-1 text-[11px] text-[#75695f]">{card.hint}</p>
+                    <p className="mt-1 text-[12px] text-[#75695f]">{card.hint}</p>
                   )}
                 </div>
 
@@ -1007,7 +1012,7 @@ const PaymentManagement = () => {
               <Icon size={13} />
               {label}
               <span
-                className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                className={`rounded-full px-2 py-0.5 text-[12px] font-bold ${
                   active ? "bg-white/25 text-white" : "bg-[#f0e5d3] text-[#6f533b]"
                 }`}
               >

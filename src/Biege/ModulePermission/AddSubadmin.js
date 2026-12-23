@@ -1,4 +1,5 @@
 
+import { readableLabel } from "../labels";
 import React, { useEffect, useState } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
@@ -225,9 +226,7 @@ function AddSubadmin() {
       {/* Header */}
       <div className="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
         <div>
-          <h2 className="subadmin-title mb-1">
-            Add Sub Admin
-          </h2>
+          <h1 className="mb-1">Add Sub Admin</h1>
 
           <p className="text-secondary mb-0">
             Create an admin account and assign module permissions.
@@ -379,12 +378,13 @@ function AddSubadmin() {
 
                           return (
                             <tr key={module}>
-                              <td>{module}</td>
+                              <td>{readableLabel(module)}</td>
 
                               <td className="text-center">
                                 <input
                                   type="checkbox"
                                   className="form-check-input"
+                                  aria-label={`${readableLabel(module)} view permission`}
                                   checked={permission?.view || false}
                                   onChange={(e) =>
                                     handlePermissionChange(
@@ -400,6 +400,7 @@ function AddSubadmin() {
                                 <input
                                   type="checkbox"
                                   className="form-check-input"
+                                  aria-label={`${readableLabel(module)} edit permission`}
                                   checked={permission?.edit || false}
                                   onChange={(e) =>
                                     handlePermissionChange(
@@ -415,7 +416,7 @@ function AddSubadmin() {
                                       <input
                                         type="checkbox"
                                         className="form-check-input"
-                                        aria-label={`${module} ${action} permission`}
+                                        aria-label={`${readableLabel(module)} ${action} permission`}
                                         checked={permission?.[action] === true}
                                         disabled={loading}
                                         onChange={(event) => handlePermissionChange(module, action, event.target.checked)}

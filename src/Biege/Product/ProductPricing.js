@@ -115,7 +115,7 @@ function ProductPricing() {
   const getAllProducts = async () => {
     try {
       const result = await makeApiRequest({
-        url: "getproduct",
+        url: "getproduct?limit=10000",
         method: "GET",
       });
 
@@ -495,8 +495,8 @@ function ProductPricing() {
               height: "32px",
               border: "none",
               borderRadius: "4px",
-              backgroundColor: "#dc3545",
-              color: "#ffffff",
+              backgroundColor: "#fdeaea",
+              color: "#b3333f",
               cursor: "pointer",
             }}
           >
@@ -516,9 +516,9 @@ function ProductPricing() {
       {/* HEADER */}
 
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <h4 className="mb-0">
+        <h1 className="mb-0">
           Product Pricing
-        </h4>
+        </h1>
 
         {!showForm && (
           <button
@@ -568,12 +568,12 @@ function ProductPricing() {
 
                 {!isWizard && !isEditWizard && (
                   <div className="col-md-6 mb-3">
-                    <label className="form-label">
+                    <label htmlFor="productpricing-product" className="form-label">
                       Product{" "}
                       <span className="text-danger">*</span>
                     </label>
 
-                    <select
+                    <select id="productpricing-product"
                       className="form-select"
                       name="product"
                       value={formData.product}
@@ -599,12 +599,12 @@ function ProductPricing() {
                 {/* MRP */}
 
                 <div className="col-md-6 mb-3">
-                  <label className="form-label">
+                  <label htmlFor="productpricing-mrp" className="form-label">
                     MRP{" "}
                     <span className="text-danger">*</span>
                   </label>
 
-                  <input
+                  <input id="productpricing-mrp"
                     type="number"
                     className="form-control"
                     name="mrp"
@@ -620,12 +620,12 @@ function ProductPricing() {
                 {/* SELLING PRICE */}
 
                 <div className="col-md-6 mb-3">
-                  <label className="form-label">
+                  <label htmlFor="productpricing-selling-price" className="form-label">
                     Selling Price{" "}
                     <span className="text-danger">*</span>
                   </label>
 
-                  <input
+                  <input id="productpricing-selling-price"
                     type="number"
                     className="form-control"
                     name="sellingPrice"
@@ -641,12 +641,12 @@ function ProductPricing() {
                 {/* GST */}
 
                 <div className="col-md-6 mb-3">
-                  <label className="form-label">
+                  <label htmlFor="productpricing-gst-rate" className="form-label">
                     GST Rate (%){" "}
                     <span className="text-danger">*</span>
                   </label>
 
-                  <input
+                  <input id="productpricing-gst-rate"
                     type="number"
                     className="form-control"
                     name="gstRate"
@@ -663,12 +663,12 @@ function ProductPricing() {
                 {/* HSN CODE */}
 
                 <div className="col-md-6 mb-3">
-                  <label className="form-label">
+                  <label htmlFor="productpricing-hsn-code" className="form-label">
                     HSN Code{" "}
                     <span className="text-danger">*</span>
                   </label>
 
-                  <input
+                  <input id="productpricing-hsn-code"
                     type="text"
                     className="form-control"
                     name="hsnCode"
@@ -682,12 +682,12 @@ function ProductPricing() {
                 {/* COST PRICE */}
 
                 <div className="col-md-6 mb-3">
-                  <label className="form-label">
+                  <label htmlFor="productpricing-cost-price" className="form-label">
                     Cost Price{" "}
                     <span className="text-danger">*</span>
                   </label>
 
-                  <input
+                  <input id="productpricing-cost-price"
                     type="number"
                     className="form-control"
                     name="costPrice"
@@ -706,7 +706,7 @@ function ProductPricing() {
               <div className="d-flex gap-2 mt-3">
                 <button
                   type="submit"
-                  className="btn btn-success"
+                  className="btn btn-primary"
                   disabled={submitting}
                 >
                   {submitting

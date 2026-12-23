@@ -646,7 +646,7 @@ export default function NotificationManagement() {
 
       {/* STATISTICS */}
 
-      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-6 stat-grid grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           title="Total Templates"
           value={stats.total}
@@ -694,7 +694,7 @@ export default function NotificationManagement() {
           <FileText size={15} />
           Templates
 
-          <span className="rounded-full bg-[#f0e5d3] px-2 py-0.5 text-[10px]">
+          <span className="rounded-full bg-[#f0e5d3] px-2 py-0.5 text-[12px]">
             {templateTotal}
           </span>
         </button>
@@ -714,7 +714,7 @@ export default function NotificationManagement() {
           <Activity size={15} />
           Delivery Logs
 
-          <span className="rounded-full bg-[#f0e5d3] px-2 py-0.5 text-[10px]">
+          <span className="rounded-full bg-[#f0e5d3] px-2 py-0.5 text-[12px]">
             {logsTotal}
           </span>
         </button>
@@ -731,6 +731,7 @@ export default function NotificationManagement() {
             />
 
             <input
+              aria-label="Search"
               placeholder={
                 activeTab === "templates"
                   ? "Search templates..."
@@ -747,6 +748,7 @@ export default function NotificationManagement() {
           </div>
 
           <select
+            aria-label="Event"
             value={eventFilter}
             onChange={(e) => {
               setEventFilter(e.target.value);
@@ -765,6 +767,7 @@ export default function NotificationManagement() {
           </select>
 
           <select
+            aria-label="Channel"
             value={channelFilter}
             onChange={(e) => {
               setChannelFilter(e.target.value);
@@ -813,7 +816,7 @@ export default function NotificationManagement() {
             <button
               type="button"
               onClick={resetFilters}
-              className="text-[11px] text-[#6f533b] underline"
+              className="text-[12px] text-[#6f533b] underline"
             >
               Clear filters
             </button>

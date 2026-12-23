@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useId, useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import { makeApiRequest } from "../../AxiosServices/apiCall";
 
@@ -190,15 +190,18 @@ function FormField({
   step,
   helpText,
 }) {
+  const fieldId = useId();
+
   return (
     <div className="min-w-0">
-      <label className={labelClass}>
+      <label htmlFor={fieldId} className={labelClass}>
         {label}
         {required && <span className="ml-1 text-red-500">*</span>}
       </label>
 
       {type === "select" ? (
         <select
+          id={fieldId}
           name={name}
           value={value ?? ""}
           onChange={(e) => onChange(e.target.value)}
@@ -213,6 +216,7 @@ function FormField({
         </select>
       ) : (
         <input
+          id={fieldId}
           name={name}
           type={type}
           value={value ?? ""}
@@ -228,7 +232,7 @@ function FormField({
       )}
 
       {helpText && (
-        <p className="mt-1.5 text-[11px] text-[#75695f]">{helpText}</p>
+        <p className="mt-1.5 text-[12px] text-[#75695f]">{helpText}</p>
       )}
     </div>
   );
@@ -308,7 +312,7 @@ function StatusBadge({ status }) {
 
   return (
     <span
-      className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold ${
+      className={`inline-flex rounded-full px-2.5 py-1 text-[12px] font-bold ${
         success
           ? "bg-[#e3f2e8] text-[#2f6b46]"
           : status === "FAILED"
@@ -776,7 +780,7 @@ function Settings() {
               ) : (
                 <div className="text-center text-[#987b61]">
                   <i className="fa fa-image mb-2 text-2xl"></i>
-                  <p className="text-[10px]">No Logo</p>
+                  <p className="text-[12px]">No Logo</p>
                 </div>
               )}
             </div>

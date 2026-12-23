@@ -25,7 +25,7 @@ export default function SendTestModal({
             <h2 className="text-[15px] font-semibold">
               Send Test Notification
             </h2>
-            <p className="mt-1 text-[10px] text-white/70">{template.name}</p>
+            <p className="mt-1 text-[12px] text-white/70">{template.name}</p>
           </div>
           <button
             type="button"
@@ -37,10 +37,10 @@ export default function SendTestModal({
         </div>
         <form onSubmit={onSubmit} className="space-y-4 p-5">
           <div className="rounded-md bg-[#f0e5d3] p-3">
-            <p className="text-[11px] font-medium text-[#5a432f]">
+            <p className="text-[12px] font-medium text-[#5a432f]">
               Channel: {channelLabels[template.channel]}
             </p>
-            <p className="mt-1 text-[10px] text-[#75695f]">
+            <p className="mt-1 text-[12px] text-[#75695f]">
               Event: {eventLabels[template.event]}
             </p>
           </div>

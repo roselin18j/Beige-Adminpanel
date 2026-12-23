@@ -75,54 +75,54 @@ function ProductVariants() {
   const columns = [
     {
       name: "S.No",
-      width: "75px",
+      width: "60px",
       cell: (row, index) => index + 1,
     },
     {
       name: "Product",
+      minWidth: "165px",
       selector: (row) => row.product?.name || "-",
       sortable: true,
-      minWidth: "180px",
     },
     {
       name: "Variant Type",
+      width: "110px",
       selector: (row) => row.variantType || "-",
       sortable: true,
-      width: "140px",
     },
     {
       name: "Variant Name",
+      minWidth: "110px",
       selector: (row) => row.variantName || "-",
       sortable: true,
-      minWidth: "150px",
     },
     {
       name: "SKU",
+      minWidth: "135px",
       selector: (row) => row.sku || "-",
       sortable: true,
-      minWidth: "130px",
     },
     {
       name: "Price",
+      width: "95px",
       selector: (row) => row.price ?? 0,
       sortable: true,
-      width: "110px",
       cell: (row) => `₹${Number(row.price || 0).toFixed(2)}`,
     },
     {
       name: "Stock",
+      width: "80px",
       selector: (row) => row.stock ?? 0,
       sortable: true,
-      width: "100px",
     },
     {
       name: "Barcode",
+      minWidth: "125px",
       selector: (row) => row.barcode || "-",
-      minWidth: "140px",
     },
     {
       name: "Actions",
-      width: "180px",
+      width: "150px",
       center: true,
       cell: (row) => (
         <div
@@ -147,8 +147,8 @@ function ProductVariants() {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              backgroundColor: "#0dcaf0",
-              color: "#fff",
+              backgroundColor: "#f3ebe0",
+              color: "#5a432f",
               border: "none",
               borderRadius: "5px",
               cursor: "pointer",
@@ -191,8 +191,8 @@ function ProductVariants() {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              backgroundColor: "#dc3545",
-              color: "#fff",
+              backgroundColor: "#fdeaea",
+              color: "#b3333f",
               border: "none",
               borderRadius: "5px",
               cursor: "pointer",
@@ -213,7 +213,7 @@ function ProductVariants() {
   return (
     <div className="container-fluid py-3">
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <h4 className="mb-0">Product Variants</h4>
+        <h1 className="mb-0">Product Variants</h1>
 
         <button
           type="button"

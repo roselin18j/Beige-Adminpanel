@@ -40,7 +40,7 @@ function EditProductIngredients() {
   const getProducts = async () => {
     try {
       const response = await makeApiRequest({
-        url: "getproduct",
+        url: "getproduct?limit=10000",
         method: "GET",
       });
 
@@ -246,7 +246,7 @@ function EditProductIngredients() {
   return (
     <div className="container-fluid mt-3">
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <h4>Edit Product Ingredients</h4>
+        <h1 className="mb-0">Edit Product Ingredients</h1>
 
         <button
           type="button"
@@ -266,9 +266,9 @@ function EditProductIngredients() {
           </div>
 
           <div className="card-body">
-            <label className="form-label fw-bold">Product</label>
+            <label htmlFor="editproductingredients-product" className="form-label fw-bold">Product</label>
 
-            <select
+            <select id="editproductingredients-product"
               className="form-select"
               value={formData.productId}
               disabled
@@ -301,13 +301,13 @@ function EditProductIngredients() {
 
           <div className="card-body">
             {formData.ingredientList.map((ingredient, index) => (
-              <div className="row align-items-center mb-3" key={index}>
+              <div className="row align-items-end mb-3" key={index}>
                 <div className="col-md-10">
                   <label className="form-label">
                     Ingredient {index + 1}
                   </label>
 
-                  <input
+                  <input aria-label="Enter ingredient name"
                     type="text"
                     className="form-control"
                     placeholder="Enter ingredient name"
@@ -318,10 +318,10 @@ function EditProductIngredients() {
                   />
                 </div>
 
-                <div className="col-md-2 mt-4">
+                <div className="col-md-2 d-flex align-items-end">
                   <button
                     type="button"
-                    className="btn btn-danger"
+                    className="btn btn-outline-danger" title="Remove" aria-label="Remove"
                     disabled={formData.ingredientList.length === 1}
                     onClick={() => removeIngredient(index)}
                   >
@@ -350,13 +350,13 @@ function EditProductIngredients() {
 
           <div className="card-body">
             {formData.keyActives.map((active, index) => (
-              <div className="row align-items-center mb-3" key={index}>
+              <div className="row align-items-end mb-3" key={index}>
                 <div className="col-md-6">
                   <label className="form-label">
                     Active Ingredient {index + 1}
                   </label>
 
-                  <input
+                  <input aria-label="Enter active ingredient"
                     type="text"
                     className="form-control"
                     placeholder="Enter active ingredient"
@@ -370,7 +370,7 @@ function EditProductIngredients() {
                 <div className="col-md-4">
                   <label className="form-label">Percentage (%)</label>
 
-                  <input
+                  <input aria-label="Percentage (%)"
                     type="number"
                     className="form-control"
                     placeholder="0 - 100"
@@ -384,10 +384,10 @@ function EditProductIngredients() {
                   />
                 </div>
 
-                <div className="col-md-2 mt-4">
+                <div className="col-md-2 d-flex align-items-end">
                   <button
                     type="button"
-                    className="btn btn-danger"
+                    className="btn btn-outline-danger" title="Remove" aria-label="Remove"
                     disabled={formData.keyActives.length === 1}
                     onClick={() => removeActive(index)}
                   >

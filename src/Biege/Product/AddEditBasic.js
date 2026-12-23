@@ -97,7 +97,7 @@ function AddEditBasic() {
   const getProducts = async (basics = null) => {
     try {
       const response = await makeApiRequest({
-        url: "getproduct",
+        url: "getproduct?limit=10000",
         method: "GET",
       });
 
@@ -489,11 +489,11 @@ function AddEditBasic() {
   return (
     <div className="container-fluid">
       <div className="d-flex justify-content-between align-items-center mb-3">
-        <h4>
+        <h1 className="mb-0">
           {isEdit
             ? "Edit Product Basic Details"
             : "Add Product Basic Details"}
-        </h4>
+        </h1>
 
         <button
           type="button"
@@ -519,14 +519,14 @@ function AddEditBasic() {
 
               {!isWizard && (
                 <div className="col-md-6 mb-3">
-                  <label className="form-label">
+                  <label htmlFor="addeditbasic-select-product" className="form-label">
                     Select Product
                     {!isEdit && (
                       <span className="text-danger"> *</span>
                     )}
                   </label>
 
-                  <select
+                  <select id="addeditbasic-select-product"
                     name="productId"
                     className={`form-select ${!isEdit && errors.productId
                       ? "is-invalid"
@@ -574,8 +574,8 @@ function AddEditBasic() {
                   </div>
 
                   <div className="col-md-6 mb-3">
-                    <label className="form-label">Product Name</label>
-                    <input
+                    <label htmlFor="addeditbasic-product-name" className="form-label">Product Name</label>
+                    <input id="addeditbasic-product-name"
                       type="text"
                       className="form-control"
                       value={selectedProduct.name || ""}
@@ -584,8 +584,8 @@ function AddEditBasic() {
                   </div>
 
                   <div className="col-md-6 mb-3">
-                    <label className="form-label">Product Type</label>
-                    <input
+                    <label htmlFor="addeditbasic-product-type" className="form-label">Product Type</label>
+                    <input id="addeditbasic-product-type"
                       type="text"
                       className="form-control"
                       value={selectedProduct.type || ""}
@@ -594,8 +594,8 @@ function AddEditBasic() {
                   </div>
 
                   <div className="col-md-6 mb-3">
-                    <label className="form-label">Category</label>
-                    <input
+                    <label htmlFor="addeditbasic-category" className="form-label">Category</label>
+                    <input id="addeditbasic-category"
                       type="text"
                       className="form-control"
                       value={selectedProduct.category || ""}
@@ -604,8 +604,8 @@ function AddEditBasic() {
                   </div>
 
                   <div className="col-md-6 mb-3">
-                    <label className="form-label">Price</label>
-                    <input
+                    <label htmlFor="addeditbasic-price" className="form-label">Price</label>
+                    <input id="addeditbasic-price"
                       type="text"
                       className="form-control"
                       value={selectedProduct.price ?? ""}
@@ -614,8 +614,8 @@ function AddEditBasic() {
                   </div>
 
                   <div className="col-md-6 mb-3">
-                    <label className="form-label">Stock</label>
-                    <input
+                    <label htmlFor="addeditbasic-stock" className="form-label">Stock</label>
+                    <input id="addeditbasic-stock"
                       type="text"
                       className="form-control"
                       value={selectedProduct.stock ?? ""}
@@ -624,8 +624,8 @@ function AddEditBasic() {
                   </div>
 
                   <div className="col-md-6 mb-3">
-                    <label className="form-label">Status</label>
-                    <input
+                    <label htmlFor="addeditbasic-status" className="form-label">Status</label>
+                    <input id="addeditbasic-status"
                       type="text"
                       className="form-control"
                       value={selectedProduct.status || ""}
@@ -644,11 +644,11 @@ function AddEditBasic() {
               {/* SLUG */}
 
               <div className="col-md-6 mb-3">
-                <label className="form-label">
+                <label htmlFor="addeditbasic-slug" className="form-label">
                   Slug <span className="text-danger">*</span>
                 </label>
 
-                <input
+                <input id="addeditbasic-slug"
                   type="text"
                   name="slug"
                   className={`form-control ${errors.slug ? "is-invalid" : ""
@@ -673,11 +673,11 @@ function AddEditBasic() {
               {/* BRAND LINE */}
 
               <div className="col-md-6 mb-3">
-                <label className="form-label">
+                <label htmlFor="addeditbasic-brand-line" className="form-label">
                   Brand Line <span className="text-danger">*</span>
                 </label>
 
-                <input
+                <input id="addeditbasic-brand-line"
                   type="text"
                   name="brandLine"
                   className={`form-control ${errors.brandLine ? "is-invalid" : ""
@@ -698,11 +698,11 @@ function AddEditBasic() {
               {/* COLLECTIONS */}
 
               <div className="col-md-6 mb-3">
-                <label className="form-label">
+                <label htmlFor="addeditbasic-collections" className="form-label">
                   Collections <span className="text-danger">*</span>
                 </label>
 
-                <input
+                <input id="addeditbasic-collections"
                   type="text"
                   name="collections"
                   className={`form-control ${errors.collections ? "is-invalid" : ""
@@ -727,11 +727,11 @@ function AddEditBasic() {
               {/* SHORT DESCRIPTION */}
 
               <div className="col-md-12 mb-3">
-                <label className="form-label">
+                <label htmlFor="addeditbasic-short-description" className="form-label">
                   Short Description <span className="text-danger">*</span>
                 </label>
 
-                <textarea
+                <textarea id="addeditbasic-short-description"
                   name="shortDescription"
                   className={`form-control ${errors.shortDescription ? "is-invalid" : ""
                     }`}
@@ -752,11 +752,11 @@ function AddEditBasic() {
               {/* LONG DESCRIPTION */}
 
               <div className="col-md-12 mb-3">
-                <label className="form-label">
+                <label htmlFor="addeditbasic-long-description" className="form-label">
                   Long Description <span className="text-danger">*</span>
                 </label>
 
-                <textarea
+                <textarea id="addeditbasic-long-description"
                   name="longDescription"
                   className={`form-control ${errors.longDescription ? "is-invalid" : ""
                     }`}
@@ -777,11 +777,11 @@ function AddEditBasic() {
               {/* HOW TO USE */}
 
               <div className="col-md-12 mb-3">
-                <label className="form-label">
+                <label htmlFor="addeditbasic-how-to-use" className="form-label">
                   How To Use <span className="text-danger">*</span>
                 </label>
 
-                <textarea
+                <textarea id="addeditbasic-how-to-use"
                   name="howToUse"
                   className={`form-control ${errors.howToUse ? "is-invalid" : ""
                     }`}

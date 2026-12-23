@@ -161,11 +161,11 @@ function StockAdjustmentModal({
             <div className="modal-body">
               {!inventory && (
                 <div className="mb-3">
-                  <label className="form-label">
+                  <label htmlFor="stockadjustmentmodal-select-inventory" className="form-label">
                     Select Inventory *
                   </label>
 
-                  <select
+                  <select id="stockadjustmentmodal-select-inventory"
                     className="form-select"
                     value={selectedInventoryId}
                     onChange={(e) => {
@@ -218,11 +218,11 @@ function StockAdjustmentModal({
 
                   <div className="row g-3">
                     <div className="col-md-6">
-                      <label className="form-label">
+                      <label htmlFor="stockadjustmentmodal-adjustment-type" className="form-label">
                         Adjustment Type *
                       </label>
 
-                      <select
+                      <select id="stockadjustmentmodal-adjustment-type"
                         className="form-select"
                         value={formData.movementType}
                         onChange={handleMovementChange}
@@ -236,9 +236,9 @@ function StockAdjustmentModal({
                     </div>
 
                     <div className="col-md-6">
-                      <label className="form-label">Reason *</label>
+                      <label htmlFor="stockadjustmentmodal-reason" className="form-label">Reason *</label>
 
-                      <select
+                      <select id="stockadjustmentmodal-reason"
                         className="form-select"
                         name="reason"
                         value={formData.reason}
@@ -295,11 +295,11 @@ function StockAdjustmentModal({
                         Number(activeInventory.onHand))) && (
                         <>
                           <div className="col-md-6">
-                            <label className="form-label">
+                            <label htmlFor="stockadjustmentmodal-batch-number" className="form-label">
                               Batch Number *
                             </label>
 
-                            <input
+                            <input id="stockadjustmentmodal-batch-number"
                               type="text"
                               className="form-control"
                               name="batchNumber"
@@ -310,11 +310,11 @@ function StockAdjustmentModal({
                           </div>
 
                           <div className="col-md-6">
-                            <label className="form-label">
+                            <label htmlFor="stockadjustmentmodal-manufacturing-date" className="form-label">
                               Manufacturing Date
                             </label>
 
-                            <input
+                            <input id="stockadjustmentmodal-manufacturing-date"
                               type="date"
                               className="form-control"
                               name="manufacturingDate"
@@ -324,11 +324,11 @@ function StockAdjustmentModal({
                           </div>
 
                           <div className="col-md-6">
-                            <label className="form-label">
+                            <label htmlFor="stockadjustmentmodal-expiry-date" className="form-label">
                               Expiry Date *
                             </label>
 
-                            <input
+                            <input id="stockadjustmentmodal-expiry-date"
                               type="date"
                               className="form-control"
                               name="expiryDate"
@@ -341,9 +341,9 @@ function StockAdjustmentModal({
                       )}
 
                     <div className="col-md-12">
-                      <label className="form-label">Notes</label>
+                      <label htmlFor="stockadjustmentmodal-notes" className="form-label">Notes</label>
 
-                      <textarea
+                      <textarea id="stockadjustmentmodal-notes"
                         className="form-control"
                         rows="3"
                         name="notes"

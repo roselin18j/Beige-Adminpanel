@@ -580,7 +580,7 @@ function CreateProductVariant() {
   const getProducts = async () => {
     try {
       const result = await makeApiRequest({
-        url: "getproduct",
+        url: "getproduct?limit=10000",
         method: "GET",
       });
 
@@ -1014,11 +1014,11 @@ function CreateProductVariant() {
 
               {!isWizard && !isEditWizard && (
                 <div className="flex flex-col gap-[7px]">
-                  <label className={labelClass}>
+                  <label htmlFor="createproductvariant-product" className={labelClass}>
                     Product <span className="text-red-600">*</span>
                   </label>
 
-                  <select
+                  <select id="createproductvariant-product"
                     name="productId"
                     className={fieldClass}
                     value={formData.productId}
@@ -1039,11 +1039,11 @@ function CreateProductVariant() {
               {/* VARIANT TYPE */}
 
               <div className="flex flex-col gap-[7px]">
-                <label className={labelClass}>
+                <label htmlFor="createproductvariant-variant-type" className={labelClass}>
                   Variant Type <span className="text-red-600">*</span>
                 </label>
 
-                <select
+                <select id="createproductvariant-variant-type"
                   name="variantType"
                   className={fieldClass}
                   value={formData.variantType}
@@ -1060,11 +1060,11 @@ function CreateProductVariant() {
               {/* VARIANT NAME */}
 
               <div className="flex flex-col gap-[7px]">
-                <label className={labelClass}>
+                <label htmlFor="createproductvariant-variant-name" className={labelClass}>
                   Variant Name <span className="text-red-600">*</span>
                 </label>
 
-                <input
+                <input id="createproductvariant-variant-name"
                   type="text"
                   name="variantName"
                   className={fieldClass}
@@ -1078,11 +1078,11 @@ function CreateProductVariant() {
               {/* SKU */}
 
               <div className="flex flex-col gap-[7px]">
-                <label className={labelClass}>
+                <label htmlFor="createproductvariant-sku" className={labelClass}>
                   SKU <span className="text-red-600">*</span>
                 </label>
 
-                <input
+                <input id="createproductvariant-sku"
                   type="text"
                   name="sku"
                   className={fieldClass}
@@ -1096,11 +1096,11 @@ function CreateProductVariant() {
               {/* PRICE */}
 
               <div className="flex flex-col gap-[7px]">
-                <label className={labelClass}>
+                <label htmlFor="createproductvariant-price" className={labelClass}>
                   Price <span className="text-red-600">*</span>
                 </label>
 
-                <input
+                <input id="createproductvariant-price"
                   type="number"
                   name="price"
                   className={fieldClass}
@@ -1116,9 +1116,9 @@ function CreateProductVariant() {
               {/* STOCK */}
 
               <div className="flex flex-col gap-[7px]">
-                <label className={labelClass}>Stock</label>
+                <label htmlFor="createproductvariant-stock" className={labelClass}>Stock</label>
 
-                <input
+                <input id="createproductvariant-stock"
                   type="number"
                   name="stock"
                   className={fieldClass}
@@ -1132,9 +1132,9 @@ function CreateProductVariant() {
               {/* BARCODE */}
 
               <div className="flex flex-col gap-[7px]">
-                <label className={labelClass}>Barcode</label>
+                <label htmlFor="createproductvariant-barcode" className={labelClass}>Barcode</label>
 
-                <input
+                <input id="createproductvariant-barcode"
                   type="text"
                   name="barcode"
                   className={fieldClass}
@@ -1158,12 +1158,12 @@ function CreateProductVariant() {
                     {/* HEX */}
 
                     <div className="flex flex-col gap-2">
-                      <label className={labelClass}>
+                      <label htmlFor="createproductvariant-hex-color" className={labelClass}>
                         HEX Color *
                       </label>
 
                       <div className="flex items-center gap-3">
-                        <input
+                        <input id="createproductvariant-hex-color"
                           type="color"
                           name="hex"
                           value={formData.shadeProfile.hex}
@@ -1171,7 +1171,7 @@ function CreateProductVariant() {
                           className="h-11 w-16 cursor-pointer rounded border"
                         />
 
-                        <input
+                        <input aria-label="#C9A080"
                           type="text"
                           name="hex"
                           value={formData.shadeProfile.hex}
@@ -1185,11 +1185,11 @@ function CreateProductVariant() {
                     {/* UNDERTONE */}
 
                     <div className="flex flex-col gap-[7px]">
-                      <label className={labelClass}>
+                      <label htmlFor="createproductvariant-undertone" className={labelClass}>
                         Undertone *
                       </label>
 
-                      <select
+                      <select id="createproductvariant-undertone"
                         name="undertone"
                         value={formData.shadeProfile.undertone}
                         onChange={handleShadeChange}
@@ -1205,11 +1205,11 @@ function CreateProductVariant() {
                     {/* COLOR FAMILY */}
 
                     <div className="flex flex-col gap-[7px]">
-                      <label className={labelClass}>
+                      <label htmlFor="createproductvariant-color-family" className={labelClass}>
                         Color Family
                       </label>
 
-                      <input
+                      <input id="createproductvariant-color-family"
                         type="text"
                         name="colorFamily"
                         value={formData.shadeProfile.colorFamily}
@@ -1222,11 +1222,11 @@ function CreateProductVariant() {
                     {/* DEPTH */}
 
                     <div className="flex flex-col gap-[7px]">
-                      <label className={labelClass}>
+                      <label htmlFor="createproductvariant-depth-1-10" className={labelClass}>
                         Depth (1 - 10) *
                       </label>
 
-                      <input
+                      <input id="createproductvariant-depth-1-10"
                         type="number"
                         min="1"
                         max="10"
@@ -1241,11 +1241,11 @@ function CreateProductVariant() {
                     {/* FINISH */}
 
                     <div className="flex flex-col gap-[7px]">
-                      <label className={labelClass}>
+                      <label htmlFor="createproductvariant-finish" className={labelClass}>
                         Finish *
                       </label>
 
-                      <select
+                      <select id="createproductvariant-finish"
                         name="finish"
                         value={formData.shadeProfile.finish}
                         onChange={handleShadeChange}
@@ -1262,11 +1262,11 @@ function CreateProductVariant() {
                     {/* SWATCH URL */}
 
                     <div className="flex flex-col gap-[7px]">
-                      <label className={labelClass}>
+                      <label htmlFor="createproductvariant-swatch-image-url" className={labelClass}>
                         Swatch Image URL
                       </label>
 
-                      <input
+                      <input id="createproductvariant-swatch-image-url"
                         type="url"
                         name="swatchUrl"
                         value={formData.shadeProfile.swatchUrl}
@@ -1279,9 +1279,9 @@ function CreateProductVariant() {
                     {/* LAB L */}
 
                     <div className="flex flex-col gap-[7px]">
-                      <label className={labelClass}>LAB - L *</label>
+                      <label htmlFor="createproductvariant-lab-l" className={labelClass}>LAB - L *</label>
 
-                      <input
+                      <input id="createproductvariant-lab-l"
                         type="number"
                         step="0.01"
                         name="l"
@@ -1296,9 +1296,9 @@ function CreateProductVariant() {
                     {/* LAB A */}
 
                     <div className="flex flex-col gap-[7px]">
-                      <label className={labelClass}>LAB - A *</label>
+                      <label htmlFor="createproductvariant-lab-a" className={labelClass}>LAB - A *</label>
 
-                      <input
+                      <input id="createproductvariant-lab-a"
                         type="number"
                         step="0.01"
                         name="a"
@@ -1311,9 +1311,9 @@ function CreateProductVariant() {
                     {/* LAB B */}
 
                     <div className="flex flex-col gap-[7px]">
-                      <label className={labelClass}>LAB - B *</label>
+                      <label htmlFor="createproductvariant-lab-b" className={labelClass}>LAB - B *</label>
 
-                      <input
+                      <input id="createproductvariant-lab-b"
                         type="number"
                         step="0.01"
                         name="b"

@@ -74,7 +74,7 @@ const statusColors = {
 
 const renderStatus = (value) => (
   <span
-    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold tracking-wide ${statusColors[value] || "bg-[#ebe3d9] text-[#75695f]"
+    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[12px] font-bold tracking-wide ${statusColors[value] || "bg-[#ebe3d9] text-[#75695f]"
       }`}
   >
     <span className="h-1.5 w-1.5 rounded-full bg-current" />
@@ -248,6 +248,7 @@ function ViewReturns() {
   // PAGINATION
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
+  const [summary, setSummary] = useState({ total: 0, byStatus: {} });
   const [totalRecords, setTotalRecords] = useState(0);
 
   // DETAILS
@@ -265,13 +266,6 @@ function ViewReturns() {
   const [pickupValues, setPickupValues] = useState(initialPickupValues);
   const [receiveValues, setReceiveValues] = useState(initialReceiveValues);
   const [refundValues, setRefundValues] = useState(initialRefundValues);
-
-
-  console.log('selectedReturn---------', selectedReturn)
-
-
-
-
 
   const getReturns = useCallback(async () => {
     try {
@@ -300,12 +294,11 @@ function ViewReturns() {
         method: "GET",
       });
 
-      console.log("get-returns", response);
-
       const payload = getPayload(response);
 
       if (response?.status && Array.isArray(payload.returns)) {
         setReturns(payload.returns);
+        if (payload.summary) setSummary(payload.summary);
 
         setTotalRecords(
           payload.pagination?.total ??
@@ -916,43 +909,23 @@ function ViewReturns() {
   const columns = useMemo(
     () => [
       {
-        name: "S.No",
-        width: "70px",
-        center: true,
-        cell: (row, index) => (
-          <span className="font-semibold text-[#75695f]">
-            {(page - 1) * limit + index + 1}
-          </span>
-        ),
-      },
-      {
         name: "Return ID",
-        minWidth: "155px",
+        minWidth: "160px",
         selector: (row) => row.returnId || row._id || "N/A",
         cell: (row) => (
           <div>
             <div className="font-bold text-[#6f533b]">
               {row.returnId || "N/A"}
             </div>
-            <div className="text-[10px] text-[#75695f]">
-              {row._id || ""}
+            <div className="text-[12px] text-[#75695f]">
+              Order {getOrderId(row.orderId || row.order)}
             </div>
           </div>
         ),
       },
       {
-        name: "Order ID",
-        minWidth: "145px",
-        selector: (row) => getOrderId(row.orderId || row.order),
-        cell: (row) => (
-          <span className="rounded-md bg-[#f0e5d3] px-2.5 py-1 font-mono text-xs text-[#6f533b]">
-            {getOrderId(row.orderId || row.order)}
-          </span>
-        ),
-      },
-      {
         name: "Customer",
-        minWidth: "170px",
+        minWidth: "190px",
         selector: (row) =>
           getCustomerName(row.userid || row.customer),
         cell: (row) => (
@@ -960,7 +933,7 @@ function ViewReturns() {
             <div className="font-bold text-[#2f2822]">
               {getCustomerName(row.userid || row.customer)}
             </div>
-            <div className="text-[11px] text-[#75695f]">
+            <div className="text-[12px] text-[#75695f]">
               {row.userid?.email || row.customer?.email || ""}
             </div>
           </div>
@@ -968,7 +941,7 @@ function ViewReturns() {
       },
       {
         name: "Product",
-        minWidth: "180px",
+        minWidth: "140px",
         selector: (row) =>
           row.productName ||
           row.productId?.productname ||
@@ -984,7 +957,7 @@ function ViewReturns() {
                 row.items?.[0]?.productName ||
                 "N/A"}
             </div>
-            <div className="text-[11px] text-[#75695f]">
+            <div className="text-[12px] text-[#75695f]">
               Qty: {row.quantity ?? row.items?.[0]?.quantity ?? 1}
             </div>
           </div>
@@ -992,7 +965,7 @@ function ViewReturns() {
       },
       {
         name: "Amount",
-        width: "120px",
+        width: "95px",
         selector: (row) => getReturnAmount(row),
         sortable: true,
         cell: (row) => (
@@ -1003,7 +976,7 @@ function ViewReturns() {
       },
       {
         name: "Reason",
-        minWidth: "160px",
+        minWidth: "110px",
         selector: (row) => row.reason || "N/A",
         cell: (row) => (
           <span className="text-xs text-[#5a432f]">
@@ -1013,7 +986,7 @@ function ViewReturns() {
       },
       {
         name: "Date",
-        minWidth: "135px",
+        minWidth: "95px",
         selector: (row) => row.createdAt || "",
         sortable: true,
         cell: (row) => (
@@ -1026,13 +999,13 @@ function ViewReturns() {
       },
       {
         name: "Status",
-        minWidth: "165px",
+        minWidth: "140px",
         selector: (row) => row.status || "",
         cell: (row) => renderStatus(row.status),
       },
       {
         name: "Action",
-        minWidth: "330px",
+        minWidth: "180px",
         center: true,
         cell: (row) => (
           <div className="flex flex-wrap items-center justify-center gap-2 py-2">
@@ -1163,29 +1136,29 @@ function ViewReturns() {
 
       {/* SUMMARY CARDS */}
 
-      <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-5 stat-grid grid grid-cols-2 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[
           {
             title: "Total Returns",
-            value: totalRecords,
+            value: summary.total,
             icon: "fa fa-undo",
             color: "bg-[#f0e5d3] text-[#6f533b]",
           },
           {
             title: "Requested",
-            value: returns.filter((r) => r.status === "REQUESTED").length,
+            value: summary.byStatus.REQUESTED || 0,
             icon: "fa fa-clock-o",
             color: "bg-[#fff3d6] text-[#b7791f]",
           },
           {
             title: "Approved",
-            value: returns.filter((r) => r.status === "APPROVED").length,
+            value: summary.byStatus.APPROVED || 0,
             icon: "fa fa-check-circle",
             color: "bg-[#f3ebe0] text-[#6f533b]",
           },
           {
             title: "Refunded",
-            value: returns.filter((r) => r.status === "REFUNDED").length,
+            value: summary.byStatus.REFUNDED || 0,
             icon: "fa fa-money",
             color: "bg-[#e1f6ea] text-[#1f9d62]",
           },
@@ -1219,9 +1192,9 @@ function ViewReturns() {
       <div className="mb-4 rounded-2xl border border-[#ebe3d9] bg-white p-6 shadow-[0_4px_18px_rgba(60,45,32,0.04)]">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div className="w-full max-w-[400px]">
-            <label className={labelCls}>Search Returns</label>
+            <label htmlFor="viewreturns-search-returns" className={labelCls}>Search Returns</label>
 
-            <input
+            <input id="viewreturns-search-returns"
               type="text"
               className={inputCls}
               placeholder="Search return ID, order ID or customer"
@@ -1242,9 +1215,9 @@ function ViewReturns() {
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <div>
-            <label className={labelCls}>Return Status</label>
+            <label htmlFor="viewreturns-return-status" className={labelCls}>Return Status</label>
 
-            <select
+            <select id="viewreturns-return-status"
               className={inputCls}
               value={status}
               onChange={(e) => handleStatusChange(e.target.value)}
@@ -1260,9 +1233,9 @@ function ViewReturns() {
           </div>
 
           <div>
-            <label className={labelCls}>From Date</label>
+            <label htmlFor="viewreturns-from-date" className={labelCls}>From Date</label>
 
-            <input
+            <input id="viewreturns-from-date"
               type="date"
               className={inputCls}
               value={startDate}
@@ -1274,9 +1247,9 @@ function ViewReturns() {
           </div>
 
           <div>
-            <label className={labelCls}>To Date</label>
+            <label htmlFor="viewreturns-to-date" className={labelCls}>To Date</label>
 
-            <input
+            <input id="viewreturns-to-date"
               type="date"
               className={inputCls}
               value={endDate}
@@ -1847,11 +1820,11 @@ function ViewReturns() {
               </p>
             </div>
 
-            <label className={labelCls}>
+            <label htmlFor="viewreturns-rejection-reason" className={labelCls}>
               Rejection Reason *
             </label>
 
-            <textarea
+            <textarea id="viewreturns-rejection-reason"
               className={inputCls}
               rows="4"
               placeholder="Enter reason for rejecting this return..."
@@ -1910,9 +1883,9 @@ function ViewReturns() {
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
-                <label className={labelCls}>Courier Name *</label>
+                <label htmlFor="viewreturns-courier-name" className={labelCls}>Courier Name *</label>
 
-                <select
+                <select id="viewreturns-courier-name"
                   className={inputCls}
                   value={pickupValues.courierName}
                   onChange={(e) =>
@@ -1933,9 +1906,9 @@ function ViewReturns() {
               </div>
 
               <div>
-                <label className={labelCls}>Pickup Date *</label>
+                <label htmlFor="viewreturns-pickup-date" className={labelCls}>Pickup Date *</label>
 
-                <input
+                <input id="viewreturns-pickup-date"
                   type="date"
                   className={inputCls}
                   min={new Date().toISOString().slice(0, 10)}
@@ -1951,9 +1924,9 @@ function ViewReturns() {
               </div>
 
               <div>
-                <label className={labelCls}>Tracking Number</label>
+                <label htmlFor="viewreturns-tracking-number" className={labelCls}>Tracking Number</label>
 
-                <input
+                <input id="viewreturns-tracking-number"
                   type="text"
                   className={inputCls}
                   placeholder="Enter AWB / pickup tracking number"
@@ -1968,9 +1941,9 @@ function ViewReturns() {
               </div>
 
               <div>
-                <label className={labelCls}>Tracking URL</label>
+                <label htmlFor="viewreturns-tracking-url" className={labelCls}>Tracking URL</label>
 
-                <input
+                <input id="viewreturns-tracking-url"
                   type="url"
                   className={inputCls}
                   placeholder="https://..."
@@ -1985,9 +1958,9 @@ function ViewReturns() {
               </div>
 
               <div className="md:col-span-2">
-                <label className={labelCls}>Pickup Notes</label>
+                <label htmlFor="viewreturns-pickup-notes" className={labelCls}>Pickup Notes</label>
 
-                <textarea
+                <textarea id="viewreturns-pickup-notes"
                   className={inputCls}
                   rows="3"
                   placeholder="Additional pickup instructions"
@@ -2103,11 +2076,11 @@ function ViewReturns() {
 
             <div className="space-y-4">
               <div>
-                <label className={labelCls}>
+                <label htmlFor="viewreturns-product-condition" className={labelCls}>
                   Product Condition *
                 </label>
 
-                <select
+                <select id="viewreturns-product-condition"
                   className={inputCls}
                   value={receiveValues.condition}
                   onChange={(e) =>
@@ -2130,9 +2103,9 @@ function ViewReturns() {
               </div>
 
               <div>
-                <label className={labelCls}>Inspection Notes</label>
+                <label htmlFor="viewreturns-inspection-notes" className={labelCls}>Inspection Notes</label>
 
-                <textarea
+                <textarea id="viewreturns-inspection-notes"
                   className={inputCls}
                   rows="3"
                   placeholder="Describe the returned product condition..."
@@ -2172,11 +2145,11 @@ function ViewReturns() {
 
                 {receiveValues.restock && (
                   <div className="mt-4">
-                    <label className={labelCls}>
+                    <label htmlFor="viewreturns-restock-warehouse" className={labelCls}>
                       Restock Warehouse *
                     </label>
 
-                    <select
+                    <select id="viewreturns-restock-warehouse"
                       className={inputCls}
                       value={receiveValues.warehouseId}
                       onChange={(e) =>
@@ -2266,11 +2239,11 @@ function ViewReturns() {
 
             <div className="space-y-4">
               <div>
-                <label className={labelCls}>
+                <label htmlFor="viewreturns-refund-type" className={labelCls}>
                   Refund Type *
                 </label>
 
-                <select
+                <select id="viewreturns-refund-type"
                   className={inputCls}
                   value={refundValues.refundType}
                   onChange={(e) => {
@@ -2292,11 +2265,11 @@ function ViewReturns() {
               </div>
 
               <div>
-                <label className={labelCls}>
+                <label htmlFor="viewreturns-refund-amount" className={labelCls}>
                   Refund Amount (₹) *
                 </label>
 
-                <input
+                <input id="viewreturns-refund-amount"
                   type="number"
                   className={inputCls}
                   min="0.01"
@@ -2319,11 +2292,11 @@ function ViewReturns() {
               </div>
 
               <div>
-                <label className={labelCls}>
+                <label htmlFor="viewreturns-refund-method" className={labelCls}>
                   Refund Method *
                 </label>
 
-                <select
+                <select id="viewreturns-refund-method"
                   className={inputCls}
                   value={refundValues.refundMethod}
                   onChange={(e) =>
@@ -2344,11 +2317,11 @@ function ViewReturns() {
               </div>
 
               <div>
-                <label className={labelCls}>
+                <label htmlFor="viewreturns-refund-reason" className={labelCls}>
                   Refund Reason *
                 </label>
 
-                <textarea
+                <textarea id="viewreturns-refund-reason"
                   className={inputCls}
                   rows="3"
                   placeholder="Enter refund reason..."

@@ -78,7 +78,7 @@ const renderStatus = (value) => {
 
     return (
         <span
-            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold tracking-wide ${statusColors[key] || "bg-[#ebe3d9] text-[#75695f]"
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[12px] font-bold tracking-wide ${statusColors[key] || "bg-[#ebe3d9] text-[#75695f]"
                 }`}
         >
             <span className="h-1.5 w-1.5 rounded-full bg-current" />
@@ -420,7 +420,7 @@ const TableCard = ({
 );
 
 const SummaryCards = ({ cards }) => (
-    <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="mb-5 stat-grid grid grid-cols-2 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((card) => {
             const Icon = card.icon;
 
@@ -456,12 +456,12 @@ const SearchBar = ({ value, onChange, placeholder, onRefresh, loading, children 
     <div className="mb-4 rounded-2xl border border-[#ebe3d9] bg-white p-6 shadow-[0_4px_18px_rgba(60,45,32,0.04)]">
         <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="w-full max-w-[400px]">
-                <label className={labelCls}>Search</label>
+                <label htmlFor="marketmanagement-search" className={labelCls}>Search</label>
 
                 <div className="relative">
                     <FaSearch className="absolute left-3 top-3.5 text-[#a3958a]" />
 
-                    <input
+                    <input id="marketmanagement-search"
                         type="text"
                         className={`${inputCls} pl-9`}
                         placeholder={placeholder}
@@ -544,7 +544,7 @@ const MultiPicker = ({
                 </span>
             </label>
 
-            <input
+            <input aria-label="Filter"
                 type="text"
                 className={`${inputCls} mb-2`}
                 placeholder="Filter..."
@@ -907,7 +907,7 @@ const CouponsTab = () => {
             name: "Code",
             selector: (row) => row.code || "",
             sortable: true,
-            minWidth: "160px",
+            minWidth: "130px",
             cell: (row) => (
                 <div>
                     <p className="font-bold tracking-wide text-[#6f533b]">
@@ -915,7 +915,7 @@ const CouponsTab = () => {
                     </p>
 
                     {row.firstOrderOnly && (
-                        <p className="mt-1 text-[11px] text-[#b7791f]">
+                        <p className="mt-1 text-[12px] text-[#b7791f]">
                             First order only
                         </p>
                     )}
@@ -926,18 +926,18 @@ const CouponsTab = () => {
             name: "Type",
             selector: (row) => row.type,
             sortable: true,
-            minWidth: "140px",
+            minWidth: "125px",
             cell: (row) => COUPON_TYPES[row.type] || row.type,
         },
         {
             name: "Discount",
-            minWidth: "150px",
+            minWidth: "120px",
             cell: (row) => (
                 <div>
                     <p className="font-semibold">{formatCouponValue(row)}</p>
 
                     {row.type === "PERCENTAGE" && row.maxDiscount ? (
-                        <p className="mt-1 text-[11px] text-[#75695f]">
+                        <p className="mt-1 text-[12px] text-[#75695f]">
                             Max {money(row.maxDiscount)}
                         </p>
                     ) : null}
@@ -948,12 +948,12 @@ const CouponsTab = () => {
             name: "Min Order",
             selector: (row) => Number(row.minOrderValue || 0),
             sortable: true,
-            minWidth: "115px",
+            minWidth: "105px",
             cell: (row) => (row.minOrderValue ? money(row.minOrderValue) : "—"),
         },
         {
             name: "Validity",
-            minWidth: "185px",
+            minWidth: "175px",
             cell: (row) => (
                 <span className="text-xs text-[#75695f]">
                     {dateOnly(row.validFrom)} – {dateOnly(row.validTo)}
@@ -964,7 +964,7 @@ const CouponsTab = () => {
             name: "Usage",
             selector: (row) => Number(row.usedCount || 0),
             sortable: true,
-            minWidth: "130px",
+            minWidth: "120px",
             cell: (row) => (
                 <div>
                     <p className="font-semibold">
@@ -973,7 +973,7 @@ const CouponsTab = () => {
                     </p>
 
                     {row.perCustomerLimit ? (
-                        <p className="mt-1 text-[11px] text-[#75695f]">
+                        <p className="mt-1 text-[12px] text-[#75695f]">
                             {row.perCustomerLimit} per customer
                         </p>
                     ) : null}
@@ -984,14 +984,14 @@ const CouponsTab = () => {
             name: "Status",
             selector: (row) => getCouponStatus(row),
             sortable: true,
-            minWidth: "130px",
+            minWidth: "120px",
             cell: (row) => renderStatus(getCouponStatus(row)),
         },
         {
             name: "Actions",
-            minWidth: "280px",
+            minWidth: "245px",
             cell: (row) => (
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex gap-1.5">
                     <button
                         type="button"
                         onClick={() => openUsage(row)}
@@ -1047,7 +1047,7 @@ const CouponsTab = () => {
             cell: (row) => (
                 <div>
                     <p className="font-semibold">{getCustomerName(row)}</p>
-                    <p className="mt-1 text-[11px] text-[#75695f]">
+                    <p className="mt-1 text-[12px] text-[#75695f]">
                         {getCustomerEmail(row)}
                     </p>
                 </div>
@@ -1117,9 +1117,9 @@ const CouponsTab = () => {
                 loading={loading}
             >
                 <div>
-                    <label className={labelCls}>Status</label>
+                    <label htmlFor="marketmanagement-status" className={labelCls}>Status</label>
 
-                    <select
+                    <select id="marketmanagement-status"
                         className={inputCls}
                         value={statusFilter}
                         onChange={(event) => setStatusFilter(event.target.value)}
@@ -1191,9 +1191,9 @@ const CouponsTab = () => {
                     >
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                             <div>
-                                <label className={labelCls}>Coupon Code *</label>
+                                <label htmlFor="marketmanagement-coupon-code" className={labelCls}>Coupon Code *</label>
 
-                                <input
+                                <input id="marketmanagement-coupon-code"
                                     type="text"
                                     className={`${inputCls} uppercase`}
                                     placeholder="e.g. WELCOME10"
@@ -1206,9 +1206,9 @@ const CouponsTab = () => {
                             </div>
 
                             <div>
-                                <label className={labelCls}>Coupon Type *</label>
+                                <label htmlFor="marketmanagement-coupon-type" className={labelCls}>Coupon Type *</label>
 
-                                <select
+                                <select id="marketmanagement-coupon-type"
                                     className={inputCls}
                                     value={form.type}
                                     onChange={(event) => setField("type", event.target.value)}
@@ -1242,9 +1242,9 @@ const CouponsTab = () => {
 
                             {form.type === "PERCENTAGE" && (
                                 <div>
-                                    <label className={labelCls}>Max Discount (₹)</label>
+                                    <label htmlFor="marketmanagement-max-discount" className={labelCls}>Max Discount (₹)</label>
 
-                                    <input
+                                    <input id="marketmanagement-max-discount"
                                         type="number"
                                         min="0"
                                         className={inputCls}
@@ -1260,9 +1260,9 @@ const CouponsTab = () => {
                             {form.type === "BUY_X_GET_Y" && (
                                 <>
                                     <div>
-                                        <label className={labelCls}>Buy Quantity (X) *</label>
+                                        <label htmlFor="marketmanagement-buy-quantity-x" className={labelCls}>Buy Quantity (X) *</label>
 
-                                        <input
+                                        <input id="marketmanagement-buy-quantity-x"
                                             type="number"
                                             min="1"
                                             className={inputCls}
@@ -1274,9 +1274,9 @@ const CouponsTab = () => {
                                     </div>
 
                                     <div>
-                                        <label className={labelCls}>Get Free Quantity (Y) *</label>
+                                        <label htmlFor="marketmanagement-get-free-quantity-y" className={labelCls}>Get Free Quantity (Y) *</label>
 
-                                        <input
+                                        <input id="marketmanagement-get-free-quantity-y"
                                             type="number"
                                             min="1"
                                             className={inputCls}
@@ -1290,9 +1290,9 @@ const CouponsTab = () => {
                             )}
 
                             <div>
-                                <label className={labelCls}>Minimum Order Value (₹)</label>
+                                <label htmlFor="marketmanagement-minimum-order-value" className={labelCls}>Minimum Order Value (₹)</label>
 
-                                <input
+                                <input id="marketmanagement-minimum-order-value"
                                     type="number"
                                     min="0"
                                     className={inputCls}
@@ -1305,9 +1305,9 @@ const CouponsTab = () => {
                             </div>
 
                             <div>
-                                <label className={labelCls}>Valid From *</label>
+                                <label htmlFor="marketmanagement-valid-from" className={labelCls}>Valid From *</label>
 
-                                <input
+                                <input id="marketmanagement-valid-from"
                                     type="date"
                                     className={inputCls}
                                     value={form.validFrom}
@@ -1319,9 +1319,9 @@ const CouponsTab = () => {
                             </div>
 
                             <div>
-                                <label className={labelCls}>Valid To *</label>
+                                <label htmlFor="marketmanagement-valid-to" className={labelCls}>Valid To *</label>
 
-                                <input
+                                <input id="marketmanagement-valid-to"
                                     type="date"
                                     className={inputCls}
                                     value={form.validTo}
@@ -1333,9 +1333,9 @@ const CouponsTab = () => {
                             </div>
 
                             <div>
-                                <label className={labelCls}>Total Usage Limit</label>
+                                <label htmlFor="marketmanagement-total-usage-limit" className={labelCls}>Total Usage Limit</label>
 
-                                <input
+                                <input id="marketmanagement-total-usage-limit"
                                     type="number"
                                     min="0"
                                     className={inputCls}
@@ -1348,9 +1348,9 @@ const CouponsTab = () => {
                             </div>
 
                             <div>
-                                <label className={labelCls}>Per-Customer Limit</label>
+                                <label htmlFor="marketmanagement-per-customer-limit" className={labelCls}>Per-Customer Limit</label>
 
-                                <input
+                                <input id="marketmanagement-per-customer-limit"
                                     type="number"
                                     min="0"
                                     className={inputCls}
@@ -1720,7 +1720,7 @@ const OffersTab = () => {
                 <div>
                     <p className="font-bold text-[#6f533b]">{row.name}</p>
 
-                    <p className="mt-1 max-w-[220px] truncate text-[11px] text-[#75695f]">
+                    <p className="mt-1 max-w-[220px] truncate text-[12px] text-[#75695f]">
                         {row.description || "No description"}
                     </p>
                 </div>
@@ -1745,7 +1745,7 @@ const OffersTab = () => {
                 row.offerType === "BUNDLE" ? (
                     <div>
                         <p className="font-semibold">{money(row.bundlePrice)}</p>
-                        <p className="mt-1 text-[11px] text-[#75695f]">
+                        <p className="mt-1 text-[12px] text-[#75695f]">
                             {(row.bundleProducts || []).length} products
                         </p>
                     </div>
@@ -1758,7 +1758,7 @@ const OffersTab = () => {
                         </p>
 
                         {row.minItems ? (
-                            <p className="mt-1 text-[11px] text-[#75695f]">
+                            <p className="mt-1 text-[12px] text-[#75695f]">
                                 Min {row.minItems} items
                             </p>
                         ) : null}
@@ -1888,9 +1888,9 @@ const OffersTab = () => {
                     >
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                             <div>
-                                <label className={labelCls}>Offer Name *</label>
+                                <label htmlFor="marketmanagement-offer-name" className={labelCls}>Offer Name *</label>
 
-                                <input
+                                <input id="marketmanagement-offer-name"
                                     type="text"
                                     className={inputCls}
                                     placeholder="e.g. Complete SkinAI routine — 10% off"
@@ -1901,9 +1901,9 @@ const OffersTab = () => {
                             </div>
 
                             <div>
-                                <label className={labelCls}>Offer Type *</label>
+                                <label htmlFor="marketmanagement-offer-type" className={labelCls}>Offer Type *</label>
 
-                                <select
+                                <select id="marketmanagement-offer-type"
                                     className={inputCls}
                                     value={form.offerType}
                                     onChange={(event) => setField("offerType", event.target.value)}
@@ -1917,9 +1917,9 @@ const OffersTab = () => {
                             </div>
 
                             <div className="md:col-span-2">
-                                <label className={labelCls}>Description</label>
+                                <label htmlFor="marketmanagement-description" className={labelCls}>Description</label>
 
-                                <textarea
+                                <textarea id="marketmanagement-description"
                                     className={inputCls}
                                     rows={2}
                                     placeholder="Shown to customers where the offer applies"
@@ -1933,9 +1933,9 @@ const OffersTab = () => {
                             {!isBundle && (
                                 <>
                                     <div>
-                                        <label className={labelCls}>Applies To *</label>
+                                        <label htmlFor="marketmanagement-applies-to" className={labelCls}>Applies To *</label>
 
-                                        <select
+                                        <select id="marketmanagement-applies-to"
                                             className={inputCls}
                                             value={form.target}
                                             onChange={(event) =>
@@ -1953,9 +1953,9 @@ const OffersTab = () => {
                                     </div>
 
                                     <div>
-                                        <label className={labelCls}>Minimum Items in Cart</label>
+                                        <label htmlFor="marketmanagement-minimum-items-in-cart" className={labelCls}>Minimum Items in Cart</label>
 
-                                        <input
+                                        <input id="marketmanagement-minimum-items-in-cart"
                                             type="number"
                                             min="0"
                                             className={inputCls}
@@ -1968,9 +1968,9 @@ const OffersTab = () => {
                                     </div>
 
                                     <div>
-                                        <label className={labelCls}>Discount Type *</label>
+                                        <label htmlFor="marketmanagement-discount-type" className={labelCls}>Discount Type *</label>
 
-                                        <select
+                                        <select id="marketmanagement-discount-type"
                                             className={inputCls}
                                             value={form.discountType}
                                             onChange={(event) =>
@@ -2005,9 +2005,9 @@ const OffersTab = () => {
 
                             {isBundle && (
                                 <div>
-                                    <label className={labelCls}>Bundle Price (₹) *</label>
+                                    <label htmlFor="marketmanagement-bundle-price" className={labelCls}>Bundle Price (₹) *</label>
 
-                                    <input
+                                    <input id="marketmanagement-bundle-price"
                                         type="number"
                                         min="0"
                                         className={inputCls}
@@ -2020,9 +2020,9 @@ const OffersTab = () => {
                             )}
 
                             <div>
-                                <label className={labelCls}>Valid From *</label>
+                                <label htmlFor="marketmanagement-valid-from-2" className={labelCls}>Valid From *</label>
 
-                                <input
+                                <input id="marketmanagement-valid-from-2"
                                     type="date"
                                     className={inputCls}
                                     value={form.validFrom}
@@ -2034,9 +2034,9 @@ const OffersTab = () => {
                             </div>
 
                             <div>
-                                <label className={labelCls}>Valid To *</label>
+                                <label htmlFor="marketmanagement-valid-to-2" className={labelCls}>Valid To *</label>
 
-                                <input
+                                <input id="marketmanagement-valid-to-2"
                                     type="date"
                                     className={inputCls}
                                     value={form.validTo}
@@ -2235,7 +2235,7 @@ const AbandonedCartsTab = () => {
                         {getCustomerName(row)}
                     </p>
 
-                    <p className="mt-1 text-[11px] text-[#75695f]">
+                    <p className="mt-1 text-[12px] text-[#75695f]">
                         {getCustomerEmail(row)}
                     </p>
                 </div>
@@ -2256,7 +2256,7 @@ const AbandonedCartsTab = () => {
                         </p>
 
                         {items.length > 2 && (
-                            <p className="mt-1 text-[11px] text-[#75695f]">
+                            <p className="mt-1 text-[12px] text-[#75695f]">
                                 +{items.length - 2} more
                             </p>
                         )}
@@ -2296,7 +2296,7 @@ const AbandonedCartsTab = () => {
                     <p className="font-semibold">{row.reminderCount || 0} sent</p>
 
                     {row.lastReminderAt && (
-                        <p className="mt-1 text-[11px] text-[#75695f]">
+                        <p className="mt-1 text-[12px] text-[#75695f]">
                             {dateTime(row.lastReminderAt)}
                         </p>
                     )}
@@ -2380,12 +2380,12 @@ const AbandonedCartsTab = () => {
             <div className="mb-4 rounded-2xl border border-[#ebe3d9] bg-white p-6 shadow-[0_4px_18px_rgba(60,45,32,0.04)]">
                 <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
                     <div className="w-full max-w-[400px]">
-                        <label className={labelCls}>Search Carts</label>
+                        <label htmlFor="marketmanagement-search-carts" className={labelCls}>Search Carts</label>
 
                         <div className="relative">
                             <FaSearch className="absolute left-3 top-3.5 text-[#a3958a]" />
 
-                            <input
+                            <input id="marketmanagement-search-carts"
                                 type="text"
                                 className={`${inputCls} pl-9`}
                                 placeholder="Search customer name or email..."
@@ -2424,9 +2424,9 @@ const AbandonedCartsTab = () => {
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                     <div>
-                        <label className={labelCls}>Status</label>
+                        <label htmlFor="marketmanagement-status-2" className={labelCls}>Status</label>
 
-                        <select
+                        <select id="marketmanagement-status-2"
                             className={inputCls}
                             value={filters.status}
                             onChange={(event) => updateFilter("status", event.target.value)}
@@ -2439,9 +2439,9 @@ const AbandonedCartsTab = () => {
                     </div>
 
                     <div>
-                        <label className={labelCls}>From Date</label>
+                        <label htmlFor="marketmanagement-from-date" className={labelCls}>From Date</label>
 
-                        <input
+                        <input id="marketmanagement-from-date"
                             type="date"
                             className={inputCls}
                             value={filters.startDate}
@@ -2453,9 +2453,9 @@ const AbandonedCartsTab = () => {
                     </div>
 
                     <div>
-                        <label className={labelCls}>To Date</label>
+                        <label htmlFor="marketmanagement-to-date" className={labelCls}>To Date</label>
 
-                        <input
+                        <input id="marketmanagement-to-date"
                             type="date"
                             className={inputCls}
                             value={filters.endDate}
@@ -2663,9 +2663,9 @@ const AbandonedCartsTab = () => {
                         </div>
 
                         <div>
-                            <label className={labelCls}>Custom Message</label>
+                            <label htmlFor="marketmanagement-custom-message" className={labelCls}>Custom Message</label>
 
-                            <textarea
+                            <textarea id="marketmanagement-custom-message"
                                 className={inputCls}
                                 rows={4}
                                 placeholder="Leave empty to use the default reminder template"
@@ -2820,7 +2820,7 @@ const ReferralTab = () => {
                         {row.referrer?.username || row.referrer?.name || "N/A"}
                     </p>
 
-                    <p className="mt-1 text-[11px] text-[#75695f]">
+                    <p className="mt-1 text-[12px] text-[#75695f]">
                         {row.referrer?.email || ""}
                     </p>
                 </div>
@@ -2837,7 +2837,7 @@ const ReferralTab = () => {
                         {row.referee?.username || row.referee?.name || "N/A"}
                     </p>
 
-                    <p className="mt-1 text-[11px] text-[#75695f]">
+                    <p className="mt-1 text-[12px] text-[#75695f]">
                         {row.referee?.email || ""}
                     </p>
                 </div>
@@ -2910,9 +2910,9 @@ const ReferralTab = () => {
                         {rewardField("referee", "New Customer")}
 
                         <div>
-                            <label className={labelCls}>Minimum Order Value (₹)</label>
+                            <label htmlFor="marketmanagement-minimum-order-value-2" className={labelCls}>Minimum Order Value (₹)</label>
 
-                            <input
+                            <input id="marketmanagement-minimum-order-value-2"
                                 type="number"
                                 min="0"
                                 className={inputCls}
@@ -2925,9 +2925,9 @@ const ReferralTab = () => {
                         </div>
 
                         <div>
-                            <label className={labelCls}>Max Referrals per Customer</label>
+                            <label htmlFor="marketmanagement-max-referrals-per-customer" className={labelCls}>Max Referrals per Customer</label>
 
-                            <input
+                            <input id="marketmanagement-max-referrals-per-customer"
                                 type="number"
                                 min="0"
                                 className={inputCls}

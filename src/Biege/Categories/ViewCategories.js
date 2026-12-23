@@ -97,7 +97,7 @@ const fieldBad =
   "border-red-600 bg-red-50 focus:border-red-600 focus:ring-red-200";
 
 const thClass =
-  "whitespace-nowrap px-4 py-3.5 text-left text-[11px] font-bold uppercase tracking-widest text-[#6f533b]";
+  "whitespace-nowrap px-4 py-3.5 text-left text-[12px] font-bold uppercase tracking-widest text-[#6f533b]";
 
 const tdClass = "border-b border-[#ebe3d9] px-4 py-3.5 align-middle text-[13px]";
 
@@ -492,7 +492,7 @@ function ViewCategories() {
       </div>
 
       {/* STATS */}
-      <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-5 stat-grid grid grid-cols-2 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {statCards.map((card) => (
           <div
             key={card.label}
@@ -517,7 +517,7 @@ function ViewCategories() {
 
       {/* TOOLBAR */}
       <div className="mb-3.5 flex flex-wrap items-center gap-2.5">
-        <input
+        <input aria-label="Search by name or slug"
           type="text"
           placeholder="Search by name or slug..."
           value={search}
@@ -526,6 +526,7 @@ function ViewCategories() {
         />
 
         <select
+          aria-label="Status"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           className="rounded-md border border-[#e0d3c5] bg-white px-3 py-2.5 text-[13px] text-[#2f2822] outline-none focus:border-[#6f533b]  focus:ring-[#6f533b]/30"
@@ -604,7 +605,7 @@ function ViewCategories() {
                               type="button"
                               onClick={() => toggleCollapse(category._id)}
                               aria-label={isCollapsed ? "Expand" : "Collapse"}
-                              className={`h-6 w-6 shrink-0 rounded-[5px] border border-[#e0d3c5] bg-white text-[11px] leading-none text-[#5a432f] transition hover:bg-[#e0d3c5] ${
+                              className={`h-6 w-6 shrink-0 rounded-[5px] border border-[#e0d3c5] bg-white text-[12px] leading-none text-[#5a432f] transition hover:bg-[#e0d3c5] ${
                                 isCollapsed ? "-rotate-90" : ""
                               }`}
                             >
@@ -614,7 +615,7 @@ function ViewCategories() {
                             <span className="inline-block w-6 shrink-0" />
                           )}
 
-                          <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#ebe3d9] bg-[#faf6f0] text-[10px] font-bold text-[#75695f]">
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#ebe3d9] bg-[#faf6f0] text-[12px] font-bold text-[#75695f]">
                             {category.image ? (
                               <img
                                 src={category.image}
@@ -630,7 +631,7 @@ function ViewCategories() {
                             <div className="text-sm font-semibold text-[#2f2822]">
                               {category.name || "-"}
                               {hasChildren && (
-                                <span className="ml-2 text-[11px] font-medium text-[#75695f]">
+                                <span className="ml-2 text-[12px] font-medium text-[#75695f]">
                                   {category.children.length} sub
                                 </span>
                               )}
@@ -656,7 +657,7 @@ function ViewCategories() {
 
                       <td className={tdClass}>
                         <span
-                          className={`inline-block rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                          className={`inline-block rounded-full px-2.5 py-1 text-[12px] font-semibold ${
                             parentName
                               ? "bg-[#f0e5d3] text-[#6f533b]"
                               : "bg-[#6f533b] text-[#fff]"
@@ -672,7 +673,7 @@ function ViewCategories() {
 
                       <td className={tdClass}>
                         <span
-                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold tracking-wide ${
+                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-bold tracking-wide ${
                             status === "ACTIVE"
                               ? "bg-[#e3f2e8] text-[#2f6b46]"
                               : "bg-[#fdecea] text-[#b42318]"
@@ -743,10 +744,10 @@ function ViewCategories() {
               <div className="grid grid-cols-1 gap-x-5 gap-y-[18px] sm:grid-cols-2">
                 {/* NAME */}
                 <div className="flex min-w-0 flex-col gap-[7px]">
-                  <label className="text-xs font-semibold text-[#5a432f]">
+                  <label htmlFor="viewcategories-category-name" className="text-xs font-semibold text-[#5a432f]">
                     Category name <span className="text-red-600">*</span>
                   </label>
-                  <input
+                  <input id="viewcategories-category-name"
                     type="text"
                     name="name"
                     value={formData.name}
@@ -763,10 +764,10 @@ function ViewCategories() {
 
                 {/* SLUG */}
                 <div className="flex min-w-0 flex-col gap-[7px]">
-                  <label className="text-xs font-semibold text-[#5a432f]">
+                  <label htmlFor="viewcategories-slug" className="text-xs font-semibold text-[#5a432f]">
                     Slug <span className="text-red-600">*</span>
                   </label>
-                  <input
+                  <input id="viewcategories-slug"
                     type="text"
                     name="slug"
                     value={formData.slug}
@@ -779,7 +780,7 @@ function ViewCategories() {
                       {errors.slug}
                     </span>
                   ) : (
-                    <span className="text-[11px] text-[#75695f]">
+                    <span className="text-[12px] text-[#75695f]">
                       Auto-filled from the name. Lowercase, numbers, hyphens.
                     </span>
                   )}
@@ -787,10 +788,10 @@ function ViewCategories() {
 
                 {/* PARENT */}
                 <div className="flex min-w-0 flex-col gap-[7px]">
-                  <label className="text-xs font-semibold text-[#5a432f]">
+                  <label htmlFor="viewcategories-parent-category" className="text-xs font-semibold text-[#5a432f]">
                     Parent category
                   </label>
-                  <select
+                  <select id="viewcategories-parent-category"
                     name="parentCategory"
                     value={formData.parentCategory}
                     onChange={handleChange}
@@ -815,10 +816,10 @@ function ViewCategories() {
 
                 {/* DISPLAY ORDER */}
                 <div className="flex min-w-0 flex-col gap-[7px]">
-                  <label className="text-xs font-semibold text-[#5a432f]">
+                  <label htmlFor="viewcategories-display-order" className="text-xs font-semibold text-[#5a432f]">
                     Display order <span className="text-red-600">*</span>
                   </label>
-                  <input
+                  <input id="viewcategories-display-order"
                     type="number"
                     name="displayOrder"
                     value={formData.displayOrder}
@@ -834,10 +835,10 @@ function ViewCategories() {
 
                 {/* STATUS */}
                 <div className="flex min-w-0 flex-col gap-[7px]">
-                  <label className="text-xs font-semibold text-[#5a432f]">
+                  <label htmlFor="viewcategories-status" className="text-xs font-semibold text-[#5a432f]">
                     Status <span className="text-red-600">*</span>
                   </label>
-                  <select
+                  <select id="viewcategories-status"
                     name="status"
                     value={formData.status}
                     onChange={handleChange}
@@ -855,10 +856,10 @@ function ViewCategories() {
 
                 {/* IMAGE */}
                 <div className="flex min-w-0 flex-col gap-[7px]">
-                  <label className="text-xs font-semibold text-[#5a432f]">
+                  <label htmlFor="viewcategories-category-image" className="text-xs font-semibold text-[#5a432f]">
                     Category image
                   </label>
-                  <input
+                  <input id="viewcategories-category-image"
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     onChange={handleImageChange}
@@ -880,10 +881,10 @@ function ViewCategories() {
 
                 {/* DESCRIPTION */}
                 <div className="flex min-w-0 flex-col gap-[7px] sm:col-span-2">
-                  <label className="text-xs font-semibold text-[#5a432f]">
+                  <label htmlFor="viewcategories-description" className="text-xs font-semibold text-[#5a432f]">
                     Description
                   </label>
-                  <textarea
+                  <textarea id="viewcategories-description"
                     name="description"
                     value={formData.description}
                     onChange={handleChange}

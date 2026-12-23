@@ -54,7 +54,7 @@ export const dateTime = (value) => {
 export const statusBadge = (value) => {
     const status = String(value || "DRAFT").toUpperCase();
     const cls = status === "PUBLISHED" || status === "ACTIVE" ? "bg-[#e1f6ea] text-[#1f9d62]" : status === "SCHEDULED" ? "bg-[#f3ebe0] text-[#6f533b]" : "bg-[#fff3d6] text-[#b7791f]";
-    return <span className={`inline-flex rounded-full px-3 py-1 text-[11px] font-bold ${cls}`}>{status}</span>;
+    return <span className={`inline-flex rounded-full px-3 py-1 text-[12px] font-bold ${cls}`}>{status}</span>;
 };
 
 export function CmsModal({ title, onClose, children, footer, size = "max-w-2xl" }) {

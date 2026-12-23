@@ -66,7 +66,7 @@ function ViewProductVariant() {
   return (
     <div className="container-fluid mt-3">
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <h4>View Product Variant</h4>
+        <h1 className="mb-0">View Product Variant</h1>
 
         <div className="d-flex gap-2">
           <button

@@ -65,7 +65,7 @@ const ProductAiTags = () => {
   const fetchProducts = async () => {
     try {
       const response = await makeApiRequest({
-        url: "getproduct",
+        url: "getproduct?limit=10000",
         method: "GET",
       });
 
@@ -536,7 +536,7 @@ const ProductAiTags = () => {
   return (
     <div className="container-fluid">
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <h4 className="mb-0">Product AI Tags</h4>
+        <h1 className="mb-0">Product AI Tags</h1>
 
         {!showForm && !isWizard && (
           <button type="button" className="btn btn-primary" onClick={handleAdd}>
@@ -580,12 +580,12 @@ const ProductAiTags = () => {
           <div className="card-body">
             <div className="row align-items-end">
               <div className="col-md-5 mb-3">
-                <label className="form-label fw-semibold">
+                <label htmlFor="productaitags-select-skin-care-product" className="form-label fw-semibold">
                   Select Skin Care Product{" "}
                   <span className="text-danger">*</span>
                 </label>
 
-                <select
+                <select id="productaitags-select-skin-care-product"
                   className="form-select"
                   value={recommendationProductId}
                   onChange={(event) => {
@@ -640,11 +640,11 @@ const ProductAiTags = () => {
               <div className="row">
                 {/* PRODUCT DROPDOWN */}
                 <div className="col-md-6 mb-3">
-                  <label className="form-label">
+                  <label htmlFor="productaitags-product" className="form-label">
                     Product <span className="text-danger">*</span>
                   </label>
 
-                  <select
+                  <select id="productaitags-product"
                     className="form-select"
                     value={form.productId}
                     disabled={isWizard || editing}
@@ -664,9 +664,9 @@ const ProductAiTags = () => {
                 </div>
 
                 <div className="col-md-6 mb-3">
-                  <label className="form-label">Price Band</label>
+                  <label htmlFor="productaitags-price-band" className="form-label">Price Band</label>
 
-                  <select
+                  <select id="productaitags-price-band"
                     className="form-select"
                     value={form.priceBand}
                     onChange={(event) =>
@@ -766,9 +766,9 @@ const ProductAiTags = () => {
 
                   <div className="row">
                     <div className="col-md-6 mb-3">
-                      <label className="form-label">Routine Step</label>
+                      <label htmlFor="productaitags-routine-step" className="form-label">Routine Step</label>
 
-                      <select
+                      <select id="productaitags-routine-step"
                         className="form-select"
                         value={form.routineStep}
                         onChange={(event) =>
@@ -786,9 +786,9 @@ const ProductAiTags = () => {
                     </div>
 
                     <div className="col-md-6 mb-3">
-                      <label className="form-label">Time of Use</label>
+                      <label htmlFor="productaitags-time-of-use" className="form-label">Time of Use</label>
 
-                      <select
+                      <select id="productaitags-time-of-use"
                         className="form-select"
                         value={form.timeOfUse}
                         onChange={(event) =>
@@ -845,9 +845,9 @@ const ProductAiTags = () => {
 
                   <div className="row">
                     <div className="col-md-4 mb-3">
-                      <label className="form-label">Product Role</label>
+                      <label htmlFor="productaitags-product-role" className="form-label">Product Role</label>
 
-                      <select
+                      <select id="productaitags-product-role"
                         className="form-select"
                         value={form.beauty.productRole}
                         onChange={(event) =>
@@ -865,9 +865,9 @@ const ProductAiTags = () => {
                     </div>
 
                     <div className="col-md-4 mb-3">
-                      <label className="form-label">Finish</label>
+                      <label htmlFor="productaitags-finish" className="form-label">Finish</label>
 
-                      <select
+                      <select id="productaitags-finish"
                         className="form-select"
                         value={form.beauty.finish}
                         onChange={(event) =>
@@ -885,9 +885,9 @@ const ProductAiTags = () => {
                     </div>
 
                     <div className="col-md-4 mb-3">
-                      <label className="form-label">Coverage</label>
+                      <label htmlFor="productaitags-coverage" className="form-label">Coverage</label>
 
-                      <select
+                      <select id="productaitags-coverage"
                         className="form-select"
                         value={form.beauty.coverage}
                         onChange={(event) =>
@@ -1075,9 +1075,9 @@ const ProductAiTags = () => {
                               justifyContent: "center",
                               padding: "6px 13px",
                               minWidth: "58px",
-                              backgroundColor: "#0dcaf0",
-                              color: "#ffffff",
-                              border: "1px solid #0dcaf0",
+                              backgroundColor: "#f3ebe0",
+                              color: "#5a432f",
+                              border: "1px solid #e2d5c4",
                               borderRadius: "5px",
                               fontSize: "13px",
                               fontWeight: "600",
@@ -1117,9 +1117,9 @@ const ProductAiTags = () => {
                               justifyContent: "center",
                               padding: "6px 13px",
                               minWidth: "65px",
-                              backgroundColor: "#dc3545",
-                              color: "#ffffff",
-                              border: "1px solid #dc3545",
+                              backgroundColor: "#fdeaea",
+                              color: "#b3333f",
+                              border: "1px solid #f3cfd2",
                               borderRadius: "5px",
                               fontSize: "13px",
                               fontWeight: "600",

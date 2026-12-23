@@ -53,7 +53,7 @@ const statusColors = {
 // STATUS BADGE
 const renderStatus = (value) => (
   <span
-    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold tracking-wide ${statusColors[value] || "bg-[#ebe3d9] text-[#75695f]"
+    className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[12px] font-bold tracking-wide ${statusColors[value] || "bg-[#ebe3d9] text-[#75695f]"
       }`}
   >
     <span className="h-1.5 w-1.5 rounded-full bg-current" />
@@ -313,7 +313,7 @@ function ViewInventory() {
   const getProducts = async () => {
     try {
       const response = await makeApiRequest({
-        url: "getproduct",
+        url: "getproduct?limit=10000",
         method: "GET",
       });
 
@@ -669,7 +669,7 @@ function ViewInventory() {
     () => [
       {
         name: "S.No",
-        width: "70px",
+        width: "60px",
         center: true,
         cell: (row, index) => (
           <span className="font-semibold text-[#75695f]">
@@ -679,7 +679,7 @@ function ViewInventory() {
       },
       {
         name: "Product",
-        minWidth: "230px",
+        minWidth: "200px",
         selector: (row) => row.productId?.name || "N/A",
         cell: (row) => (
           <div className="flex items-center gap-3 py-2">
@@ -699,39 +699,23 @@ function ViewInventory() {
               <div className="font-bold text-[#2f2822]">
                 {row.productId?.name || "N/A"}
               </div>
-              <div className="text-[11px] text-[#75695f]">
-                {row.productId?.type || ""}
+              <div className="text-[12px] text-[#75695f]">
+                {[row.variantId?.variantName, row.sku || row.variantId?.sku].filter(Boolean).join(" · ")}
               </div>
             </div>
           </div>
         ),
       },
       {
-        name: "SKU",
-        minWidth: "150px",
-        selector: (row) => row.sku || row.variantId?.sku || "N/A",
-        sortable: true,
-        cell: (row) => (
-          <span className="rounded-md bg-[#f0e5d3] px-2.5 py-1 font-mono text-xs text-[#6f533b]">
-            {row.sku || row.variantId?.sku || "N/A"}
-          </span>
-        ),
-      },
-      {
-        name: "Variant",
-        minWidth: "120px",
-        selector: (row) => row.variantId?.variantName || "N/A",
-      },
-      {
         name: "Warehouse",
-        minWidth: "150px",
+        minWidth: "145px",
         selector: (row) => row.warehouseId?.name || "N/A",
         cell: (row) => (
           <div>
             <div className="font-bold text-[#2f2822]">
               {row.warehouseId?.name || "N/A"}
             </div>
-            <div className="text-[11px] text-[#75695f]">
+            <div className="text-[12px] text-[#75695f]">
               {row.warehouseId?.code || ""}
             </div>
           </div>
@@ -739,21 +723,21 @@ function ViewInventory() {
       },
       {
         name: "On Hand",
-        width: "100px",
+        width: "75px",
         selector: (row) => row.onHand ?? 0,
         sortable: true,
         center: true,
       },
       {
         name: "Reserved",
-        width: "105px",
+        width: "90px",
         selector: (row) => row.reserved ?? 0,
         sortable: true,
         center: true,
       },
       {
         name: "Available",
-        width: "110px",
+        width: "90px",
         selector: (row) => row.available ?? 0,
         sortable: true,
         center: true,
@@ -762,23 +746,23 @@ function ViewInventory() {
         ),
       },
       {
-        name: "Low Stock Limit",
-        width: "140px",
+        name: "Low Stock At",
+        width: "85px",
         selector: (row) => row.lowStockThreshold ?? 0,
         center: true,
       },
       {
         name: "Status",
-        width: "150px",
+        width: "130px",
         selector: (row) => row.status || "",
         cell: (row) => renderStatus(row.status),
       },
       {
         name: "Action",
-        minWidth: "360px",
+        minWidth: "245px",
         center: true,
         cell: (row) => (
-          <div className="flex flex-wrap items-center justify-center gap-2 py-2">
+          <div className="flex items-center justify-center gap-1.5 py-2">
             <button
               type="button"
               onClick={() => handleViewDetails(row._id)}
@@ -789,30 +773,27 @@ function ViewInventory() {
             </button>
 
             <button
-              type="button"
+              type="button" title="Adjust stock" aria-label="Adjust stock"
               onClick={() => openAdjustmentModal(row)}
               className={`${actBase} border border-[#6f533b] bg-white text-[#6f533b]`}
             >
               <i className="fa fa-edit"></i>
-              Adjust
             </button>
 
             <button
-              type="button"
+              type="button" title="Edit stock" aria-label="Edit stock"
               onClick={() => handleEditInventory(row)}
               className={`${actBase} border border-[#f3ebe0] bg-[#f3ebe0] text-[#6f533b] hover:bg-[#f3ebe0]`}
             >
               <i className="fa fa-pencil"></i>
-              Edit
             </button>
 
             <button
-              type="button"
+              type="button" title="Delete stock" aria-label="Delete stock"
               onClick={() => handleDeleteInventory(row._id)}
               className={`${actBase} border border-[#fdeaea] bg-[#fdeaea] text-[#d64550] hover:bg-[#d64550] hover:text-white`}
             >
               <i className="fa fa-trash"></i>
-              Delete
             </button>
           </div>
         ),
@@ -860,8 +841,8 @@ function ViewInventory() {
       <div className="mb-4 rounded-2xl border border-[#ebe3d9] bg-white p-6 shadow-[0_4px_18px_rgba(60,45,32,0.04)]">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div className="w-full max-w-[400px]">
-            <label className={labelCls}>Search</label>
-            <input
+            <label htmlFor="viewinventory-search" className={labelCls}>Search</label>
+            <input id="viewinventory-search"
               type="text"
               className={inputCls}
               placeholder="Search product name or SKU"
@@ -893,8 +874,8 @@ function ViewInventory() {
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
-            <label className={labelCls}>Stock Status</label>
-            <select
+            <label htmlFor="viewinventory-stock-status" className={labelCls}>Stock Status</label>
+            <select id="viewinventory-stock-status"
               className={inputCls}
               value={status}
               onChange={(e) => handleStatusChange(e.target.value)}
@@ -907,8 +888,8 @@ function ViewInventory() {
           </div>
 
           <div>
-            <label className={labelCls}>Warehouse</label>
-            <select
+            <label htmlFor="viewinventory-warehouse" className={labelCls}>Warehouse</label>
+            <select id="viewinventory-warehouse"
               className={inputCls}
               value={warehouseId}
               onChange={(e) => handleWarehouseChange(e.target.value)}
@@ -1001,10 +982,10 @@ function ViewInventory() {
           >
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
-                <label className={labelCls}>
+                <label htmlFor="viewinventory-product" className={labelCls}>
                   Product <span className="text-[#d64550]">*</span>
                 </label>
-                <select
+                <select id="viewinventory-product"
                   className={inputCls}
                   name="productId"
                   value={receiveValues.productId}
@@ -1021,12 +1002,12 @@ function ViewInventory() {
               </div>
 
               <div>
-                <label className={labelCls}>
+                <label htmlFor="viewinventory-variant" className={labelCls}>
                   Variant <span className="text-[#d64550]">*</span>
                 </label>
 
 
-                <select
+                <select id="viewinventory-variant"
                   className={inputCls}
                   name="variantId"
                   value={receiveValues.variantId}
@@ -1047,10 +1028,10 @@ function ViewInventory() {
               </div>
 
               <div>
-                <label className={labelCls}>
+                <label htmlFor="viewinventory-warehouse-2" className={labelCls}>
                   Warehouse <span className="text-[#d64550]">*</span>
                 </label>
-                <select
+                <select id="viewinventory-warehouse-2"
                   className={inputCls}
                   name="warehouseId"
                   value={receiveValues.warehouseId}
@@ -1067,10 +1048,10 @@ function ViewInventory() {
               </div>
 
               <div>
-                <label className={labelCls}>
+                <label htmlFor="viewinventory-batch-number" className={labelCls}>
                   Batch Number <span className="text-[#d64550]">*</span>
                 </label>
-                <input
+                <input id="viewinventory-batch-number"
                   type="text"
                   className={inputCls}
                   name="batchNumber"
@@ -1081,10 +1062,10 @@ function ViewInventory() {
               </div>
 
               <div>
-                <label className={labelCls}>
+                <label htmlFor="viewinventory-received-quantity" className={labelCls}>
                   Received Quantity <span className="text-[#d64550]">*</span>
                 </label>
-                <input
+                <input id="viewinventory-received-quantity"
                   type="number"
                   min="1"
                   step="1"
@@ -1097,8 +1078,8 @@ function ViewInventory() {
               </div>
 
               <div>
-                <label className={labelCls}>Low Stock Threshold</label>
-                <input
+                <label htmlFor="viewinventory-low-stock-threshold" className={labelCls}>Low Stock Threshold</label>
+                <input id="viewinventory-low-stock-threshold"
                   type="number"
                   min="0"
                   step="1"
@@ -1110,8 +1091,8 @@ function ViewInventory() {
               </div>
 
               <div>
-                <label className={labelCls}>Manufacturing Date</label>
-                <input
+                <label htmlFor="viewinventory-manufacturing-date" className={labelCls}>Manufacturing Date</label>
+                <input id="viewinventory-manufacturing-date"
                   type="date"
                   className={inputCls}
                   name="manufacturingDate"
@@ -1121,10 +1102,10 @@ function ViewInventory() {
               </div>
 
               <div>
-                <label className={labelCls}>
+                <label htmlFor="viewinventory-expiry-date" className={labelCls}>
                   Expiry Date <span className="text-[#d64550]">*</span>
                 </label>
-                <input
+                <input id="viewinventory-expiry-date"
                   type="date"
                   className={inputCls}
                   name="expiryDate"
@@ -1136,8 +1117,8 @@ function ViewInventory() {
               </div>
 
               <div className="md:col-span-2">
-                <label className={labelCls}>Notes</label>
-                <textarea
+                <label htmlFor="viewinventory-notes" className={labelCls}>Notes</label>
+                <textarea id="viewinventory-notes"
                   className={inputCls}
                   name="notes"
                   rows="3"
@@ -1271,8 +1252,8 @@ function ViewInventory() {
           >
             <div className="space-y-4">
               <div>
-                <label className={labelCls}>Product</label>
-                <input
+                <label htmlFor="viewinventory-product-2" className={labelCls}>Product</label>
+                <input id="viewinventory-product-2"
                   type="text"
                   className={inputCls}
                   value={editingInventory.productId?.name || "N/A"}
@@ -1281,8 +1262,8 @@ function ViewInventory() {
               </div>
 
               <div>
-                <label className={labelCls}>SKU</label>
-                <input
+                <label htmlFor="viewinventory-sku" className={labelCls}>SKU</label>
+                <input id="viewinventory-sku"
                   type="text"
                   className={inputCls}
                   value={
@@ -1295,8 +1276,8 @@ function ViewInventory() {
               </div>
 
               <div>
-                <label className={labelCls}>Warehouse</label>
-                <input
+                <label htmlFor="viewinventory-warehouse-3" className={labelCls}>Warehouse</label>
+                <input id="viewinventory-warehouse-3"
                   type="text"
                   className={inputCls}
                   value={editingInventory.warehouseId?.name || "N/A"}
@@ -1305,8 +1286,8 @@ function ViewInventory() {
               </div>
 
               <div>
-                <label className={labelCls}>Low Stock Threshold *</label>
-                <input
+                <label htmlFor="viewinventory-low-stock-threshold-2" className={labelCls}>Low Stock Threshold *</label>
+                <input id="viewinventory-low-stock-threshold-2"
                   type="number"
                   className={inputCls}
                   min="0"
